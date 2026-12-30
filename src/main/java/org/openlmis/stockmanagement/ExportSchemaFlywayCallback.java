@@ -72,7 +72,7 @@ public class ExportSchemaFlywayCallback extends BaseCallback {
 
   // Has its own method, so that a test can run the callback without starting a process.
   Process start(String command) throws IOException {
-    return Runtime.getRuntime().exec(command);
+    return Runtime.getRuntime().exec(command.split(" "));
   }
 
   private static class StreamGobbler implements Runnable {

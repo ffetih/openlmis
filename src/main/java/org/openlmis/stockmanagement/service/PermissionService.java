@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.service;
 
-import static org.apache.commons.lang3.StringUtils.startsWith;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_NO_FOLLOWING_PERMISSION;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_PERMISSION_CHECK_FAILED;
 
@@ -23,6 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.Strings;
 import org.openlmis.stockmanagement.dto.referencedata.FacilityDto;
 import org.openlmis.stockmanagement.dto.referencedata.ProgramDto;
 import org.openlmis.stockmanagement.dto.referencedata.ResultDto;
@@ -205,7 +205,7 @@ public class PermissionService {
       return new ResultDto<>(true);
     }
 
-    if (startsWith(clientId, apiKeyPrefix)) {
+    if (Strings.CS.startsWith(clientId, apiKeyPrefix)) {
       return new ResultDto<>(allowApiKey);
     }
 

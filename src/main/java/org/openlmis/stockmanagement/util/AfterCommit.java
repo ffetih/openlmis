@@ -15,6 +15,8 @@
 
 package org.openlmis.stockmanagement.util;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -23,13 +25,16 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  */
 public final class AfterCommit {
 
+  private static final Logger LOGGER = LoggerFactory.getLogger(AfterCommit.class);
+
   private AfterCommit() {
     throw new UnsupportedOperationException();
   }
 
   /**
    * Runs the task when the transaction is saved, and never when it is rolled back. Without a
-   * transaction it runs now.
+   * transaction it runs now. An error after the commit goes to the log only: the data is saved, and
+   * the caller must not think that it is not.
    *
    * @param task what to do
    */
@@ -41,7 +46,11 @@ public final class AfterCommit {
     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
       @Override
       public void afterCommit() {
-        task.run();
+        try {
+          task.run();
+        } catch (RuntimeException ex) {
+          LOGGER.error("The data is saved, but the task after the commit failed", ex);
+        }
       }
     });
   }

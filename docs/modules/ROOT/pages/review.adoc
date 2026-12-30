@@ -53,7 +53,8 @@ not `CollectionUtils`. As a prefix it finds both.
 
 *A call without an end.* `RestTemplate` has no timeout. When another service takes the connection and says nothing, the thread waits forever, and with it
 often a connection to the database. A few of those, and this service does not answer either. Now it waits 5 seconds for a connection and 60 for an
-answer. The test has a server that accepts everything and never replies.
+answer. The test has a server that accepts everything and never replies. Both numbers can be changed without a new build, with `SERVICE_CONNECT_TIMEOUT` and
+`SERVICE_READ_TIMEOUT`. A shorter time protects the database better, but a slow answer becomes an error. So measure first.
 
 *A cache that was never there.* `AuthService` had `@Cacheable` for the token, and nobody had written `@EnableCaching`. Spring says nothing about that. So
 every call to another service was two calls, the first one for a new token.
@@ -80,6 +81,9 @@ now:     save the event -> more work -> commit -> email
 ----
 
 `AfterCommit` registers the email with the transaction of Spring. The text is still made before the commit, because it needs data from the database.
+
+When this task fails, for example because the service stops, the error goes to the log only. The event is saved, and an error would make somebody send it
+again.
 
 == One question instead of many
 

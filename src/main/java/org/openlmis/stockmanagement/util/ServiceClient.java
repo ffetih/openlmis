@@ -30,11 +30,7 @@ public class ServiceClient {
 
   private final RestClient restClient;
 
-  public ServiceClient() {
-    this(RestClients.create());
-  }
-
-  ServiceClient(RestClient restClient) {
+  public ServiceClient(RestClient restClient) {
     this.restClient = restClient;
   }
 

@@ -18,7 +18,6 @@ package org.openlmis.stockmanagement.service.notifier;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
-import org.apache.commons.lang3.text.StrSubstitutor;
 import org.openlmis.stockmanagement.domain.card.StockCard;
 import org.openlmis.stockmanagement.dto.referencedata.SupervisoryNodeDto;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
@@ -31,11 +30,16 @@ import org.slf4j.profiler.Profiler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.util.PropertyPlaceholderHelper;
 
 @Component
 public class StockCardNotifier extends BaseNotifier {
 
   private static final XLogger XLOGGER = XLoggerFactory.getXLogger(StockCardNotifier.class);
+
+  // a name without a value stays in the text as it is
+  private static final PropertyPlaceholderHelper PLACEHOLDERS =
+      new PropertyPlaceholderHelper("${", "}");
 
   @Autowired
   private SupervisingUsersReferenceDataService supervisingUsersReferenceDataService;
@@ -64,7 +68,6 @@ public class StockCardNotifier extends BaseNotifier {
     Collection<UserDto> recipients = getEditors(stockCard, rightId);
 
     Map<String, String> valuesMap = params.getSubstitutionMap();
-    StrSubstitutor sub = new StrSubstitutor(valuesMap);
 
     profiler.start("NOTIFY_RECIPIENTS");
     for (UserDto recipient : recipients) {
@@ -72,7 +75,8 @@ public class StockCardNotifier extends BaseNotifier {
         valuesMap.put("username", recipient.getUsername());
         XLOGGER.debug("Recipient username = {}", recipient.getUsername());
         notificationService.notify(recipient,
-            sub.replace(params.getMessageSubject()), sub.replace(params.getMessageContent()));
+            PLACEHOLDERS.replacePlaceholders(params.getMessageSubject(), valuesMap::get),
+            PLACEHOLDERS.replacePlaceholders(params.getMessageContent(), valuesMap::get));
       }
     }
 

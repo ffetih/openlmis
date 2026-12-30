@@ -22,7 +22,7 @@ import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.openlmis.stockmanagement.dto.StockEventCancellationErrorDto;
 import org.openlmis.stockmanagement.dto.StockEventCancellationLineErrorDto;
 import org.openlmis.stockmanagement.exception.AuthenticationException;
@@ -169,6 +169,6 @@ public class GlobalErrorHandling extends AbstractErrorHandling {
 
   private boolean isReversesUniqueViolation(SQLException sql) {
     return UNIQUE_VIOLATION.equals(sql.getSQLState())
-        && StringUtils.contains(sql.getMessage(), REVERSES_UNIQUE_INDEX);
+        && Strings.CS.contains(sql.getMessage(), REVERSES_UNIQUE_INDEX);
   }
 }

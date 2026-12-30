@@ -65,7 +65,8 @@ public abstract class BaseCommunicationService<T> {
   @Value("${request.maxUrlLength}")
   private int maxUrlLength;
 
-  private ServiceClient serviceClient = new ServiceClient();
+  @Autowired
+  private ServiceClient serviceClient;
 
   protected abstract String getServiceUrl();
 

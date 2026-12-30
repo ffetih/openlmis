@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IteratorUtils;
@@ -55,7 +56,7 @@ public class Resource2Db {
    * @throws NullPointerException if template is null.
    */
   public Resource2Db(JdbcTemplate template) {
-    Validate.notNull(template);
+    Objects.requireNonNull(template);
     this.template = template;
   }
 
@@ -67,7 +68,7 @@ public class Resource2Db {
    */
   public void updateDbFromSql(Resource resource) throws IOException {
     XLOGGER.entry(resource.getDescription());
-    Validate.notNull(resource);
+    Objects.requireNonNull(resource);
     List<String> sqlLines = resourceToStrings(resource);
     updateDbFromSqlStrings(sqlLines);
     XLOGGER.exit();
@@ -94,7 +95,7 @@ public class Resource2Db {
   public void insertToDbFromCsv(String tableName, Resource resource) throws IOException {
     XLOGGER.entry(tableName, resource);
     Validate.notBlank(tableName);
-    Validate.notNull(resource);
+    Objects.requireNonNull(resource);
     insertToDbFromBatchedPair(tableName, resourceCsvToBatchedPair(resource));
     XLOGGER.exit();
   }

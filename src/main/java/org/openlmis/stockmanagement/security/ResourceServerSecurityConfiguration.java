@@ -17,7 +17,6 @@ package org.openlmis.stockmanagement.security;
 
 import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
-import org.openlmis.stockmanagement.util.RestClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,6 +28,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -88,6 +88,7 @@ public class ResourceServerSecurityConfiguration {
   /**
    * TokenAuthenticationProvider bean initializer.
    *
+   * @param restClient             calls the auth service
    * @param checkTokenUrl          url to check tokens against
    * @param clientId               client's id
    * @param clientSecret           client's secret
@@ -97,12 +98,13 @@ public class ResourceServerSecurityConfiguration {
    */
   @Bean
   public TokenAuthenticationProvider tokenAuthenticationProvider(
+      RestClient restClient,
       @Value("${auth.server.url}") String checkTokenUrl,
       @Value("${auth.server.clientId}") String clientId,
       @Value("${auth.server.clientSecret}") String clientSecret,
       @Value("${auth.resourceId}") String resourceId,
       @Value("${auth.server.invalidToken.retryLimit}") int invalidTokenRetryLimit) {
-    return new TokenAuthenticationProvider(RestClients.create(), checkTokenUrl, clientId,
+    return new TokenAuthenticationProvider(restClient, checkTokenUrl, clientId,
         clientSecret, resourceId, invalidTokenRetryLimit);
   }
 
