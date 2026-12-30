@@ -1,17 +1,17 @@
 # OpenLMIS Stock Management Service
+[![build](https://github.com/ffetih/openlmis/actions/workflows/build.yml/badge.svg)](https://github.com/ffetih/openlmis/actions/workflows/build.yml)
+
 This service allows users to create/update stock cards and stock movements.
 
 ## Prerequisites
-* Java 1.8+
-* Docker 1.11+
-* Docker Compose 1.6+
+* Docker with Docker Compose 2
 
-All other dependencies, such as Java, are delivered automatically via the Docker image. It is unnecessary to install them locally to run the service, though often helpful to do so for the sake of development. See the _Tech_ section of [openlmis/dev](https://hub.docker.com/r/openlmis/dev/) for a list of these optional dependencies.
+Java 25, Gradle and Node come with the Docker image in `docker/dev`. A Java 25 of your own is only needed for the IDE.
 
 ## Quick Start
 1. Fork/clone this repository from GitHub.
  ```shell
- git clone https://github.com/OpenLMIS/openlmis-stockmanagement.git
+ git clone https://github.com/ffetih/openlmis.git
  ```
 2. Add an environment file called `.env` to the root folder of the project, with the required 
 project settings and credentials. For a starter environment file, you can use [this 
@@ -19,7 +19,7 @@ one](https://raw.githubusercontent.com/OpenLMIS/openlmis-ref-distro/master/setti
  ```shell
  curl -o .env -L https://raw.githubusercontent.com/OpenLMIS/openlmis-ref-distro/master/settings-sample.env
  ```
-3. Develop w/ Docker by running `docker-compose run --service-ports stockmanagement`.
+3. Develop w/ Docker by running `docker compose run --service-ports stockmanagement`.
 See [Developing w/ Docker](#devdocker).
 4. You should now be in an interactive shell inside the newly created development 
 environment, start the Service with: `./gradlew bootRun`
@@ -39,9 +39,13 @@ will be generated under `src/main/resources/db/migration`. Put your
 migration SQL into it.
 - `test` to run unit tests
 - `integrationTest` to run integration tests
-- `sonarqube` to execute the SonarQube analysis.
 
 The **test results** are shown in the console.
+
+Two scripts do the same as the build on GitHub. Both remove the database container and its data.
+
+- `scripts/test-all.sh` runs every test and compares the result with `scripts/baseline-tests.txt`.
+- `scripts/image.sh` builds the image of the service, starts it and asks it a few questions.
 
 While Gradle is our usual build tool, OpenLMIS v3+ is a collection of 
 Independent Services where each Gradle build produces 1 Service. 
@@ -56,11 +60,9 @@ and deployment of OpenLMIS Services. This helps keep development to
 deployment environments clean, consistent and reproducible and 
 therefore using Docker is recommended for all OpenLMIS projects.
 
-To enable development in Docker, OpenLMIS publishes a couple Docker 
-Images:
+There are two images for the development:
 
-- [openlmis/dev](https://hub.docker.com/r/openlmis/dev/) - for Service 
-development.  Includes the JDK & Gradle plus common build tools.
+- `docker/dev/Dockerfile` has the JDK, Node and the tools of the build.
 - [openlmis/postgres](https://hub.docker.com/r/openlmis/postgres/) - for 
 quickly standing up a shared PostgreSQL DB
 
@@ -80,26 +82,17 @@ Before starting the development environment, make sure you have a `.env` file as
 Quick Start instructions.
 
 ```shell
-> docker-compose run --service-ports stockmanagement
+> docker compose run --service-ports stockmanagement
 $ ./gradlew clean build
 $ ./gradlew bootRun
 ```
 
 ### <a name="buildimage">Build Deployment Image</a>
-The specialized docker-compose.builder.yml is geared toward CI and build 
-servers for automated building, testing and docker image generation of 
-the service.
-
-Before building the deployment image, make sure you have a `.env` file as outlined in the Quick
-Start instructions.
-
-```shell
-> docker-compose -f docker-compose.builder.yml run builder
-> docker-compose -f docker-compose.builder.yml build image
-```
+`scripts/image.sh` builds the image and tries it.
 
 ### Publish to Docker Repository
-TODO
+GitHub does this after every push to `modernize`, see `.github/workflows/build.yml`. The image is
+`ghcr.io/ffetih/openlmis-stockmanagement`, and its tag is the start of the commit id.
 
 ### <a name="dockerfiles">Docker's file details</a>
 A brief overview of the purpose behind each docker related file
@@ -116,9 +109,6 @@ inside of a single Service:  building a development environment.
 Wires this Service together with a DB for testing, a gradle cache
 volume and maps tomcat's port directly to the host. More on how this
 file works: https://docs.docker.com/compose/extends/
-- `docker-compose.builder.yml`:  an alternative docker-compose file
-suitable for CI type of environments to test & build this Service
-and generate a publishable/deployment ready Image of the service.
 - `docker-compose.prod.yml`:  Docker-compose file suitable for production.
 Contains nginx-proxy image and virtual host configuration of each service.
 
@@ -126,7 +116,7 @@ Contains nginx-proxy image and virtual host configuration of each service.
 1. Enter desired `VIRTUAL_HOST` for each service in the `docker-compose.prod.yml` file.
 2. Start up containers
 ```shell
-> docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+> docker compose -f docker-compose.yml -f docker-compose.prod.yml up
 ```
 3. The application should be available at port 80.
 
@@ -145,13 +135,10 @@ compose instructions have been provided to demonstrate this.
 
 1. Build the deployment image. (See [Build Deployment Image](#buildimage))
 2. Get a logback.xml file and modify it to suit your log level configuration.
-3. Modify `docker-compose.builder.yml` to point to your logback.xml location.
-  a. Under `volumes`, where it shows two logback.xml locations separated by a colon, change the 
-  location before the colon.
-4. Run the command below.
+3. Start the image with that file:
 
 ```shell
-> docker-compose -f docker-compose.builder.yml run --service-ports stockmanagement
+> docker run -v ./logback.xml:/logback.xml -e JAVA_OPTS=-Dlogging.config=/logback.xml openlmis/stockmanagement
 ```
 
 ### <a name="internationalization">Internationalization (i18n)</a>
@@ -167,15 +154,8 @@ message file.
 
 See the MessageController class for examples on how to get messages.
 
-Additionally, [Transifex](https://www.transifex.com/) has been integrated into the development and 
-build process. In order to sync with the project's resources in Transifex, you must provide 
-values for the following keys: `TRANSIFEX_USER`, `TRANSIFEX_PASSWORD`.
-
-For the development environment in Docker, you can sync with Transifex by running the
-`sync_transifex.sh` script. This will upload your source messages file to the Transifex project 
-and download translated messages files.
-
-The build process has syncing with Transifex seamlessly built-in.
+The translations come from the [Transifex](https://www.transifex.com/) project of OpenLMIS. This fork does not
+synchronize them.
 
 ### <a name="debugging">Debugging</a>
 To debug the Spring Boot application, use the `--debug-jvm` option.

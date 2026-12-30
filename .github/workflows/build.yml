@@ -1,0 +1,55 @@
+name: build
+on:
+  push:
+    branches: [modernize]
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/openlmis-stockmanagement
+    steps:
+      - uses: actions/checkout@v7
+
+      # the same scripts as on a laptop, so what is green there is green here
+      - name: Run all tests and compare them with the baseline
+        run: |
+          set -o pipefail
+          scripts/test-all.sh | tee result.txt
+      - name: Show the result
+        if: always()
+        run: |
+          tail -n 5 result.txt >> "$GITHUB_STEP_SUMMARY"
+          cp ../openlmis-test-all.log build/ || true
+      - name: Build the image and try it
+        run: scripts/image.sh
+
+      - name: Keep the reports of a failed build
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            build/reports
+            build/openlmis-test-all.log
+
+      - name: Push the image
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in "${GITHUB_SHA::8}" latest; do
+            docker tag openlmis/stockmanagement "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          echo "Image: \`$IMAGE:${GITHUB_SHA::8}\`" >> "$GITHUB_STEP_SUMMARY"

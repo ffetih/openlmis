@@ -24,7 +24,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 7c | xref:boot-4-prepare.adoc[Get ready for Spring Boot 4] | done
 | 7d | xref:postgres-17.adoc[PostgreSQL 12 to 17] | done
 | 7e | xref:boot-4.adoc[Spring Boot 4.2, Hibernate 7, Jackson 3] | done
-| 8 | Jenkins to GitHub Actions | planned
+| 8 | xref:github-actions.adoc[Jenkins to GitHub Actions] | done
 | 9 | Deployment with Argo CD, and Kubernetes in place of Consul | planned
 |===
 

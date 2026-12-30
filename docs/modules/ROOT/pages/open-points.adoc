@@ -1,0 +1,40 @@
+= Open points
+
+What is known, and not done. With the reason, so nobody has to find it out again.
+
+== JasperReports stays at 6.5
+
+Version 7.1 is out, and 6.5 is old. Still it stays, because this service does not make every report itself. The report of the physical
+inventory goes to another service:
+
+----
+stockmanagement -- compiled report, a Java object of JasperReports 6 --> report service --> PDF
+----
+
+Version 7 cannot read compiled reports of version 6, and the other way round neither. So both services have to change at the same time, and
+the report service is not in this repository. No test would notice it, because in the tests that service is WireMock.
+
+There is more to move than a version number:
+
+* Version 7 cannot read the old `.jrxml` files either.
+* The database holds compiled reports, also those that a country uploaded itself.
+
+When the report service is ready, this is the way, with code and not by hand:
+
+. *Still with version 6:* a Flyway migration in Java turns every compiled report in the database into its source, the `.jrxml`. Only version 6
+can read the old objects. `JasperTemplateService.convertJasperToXml` does it already for one report.
+. The service keeps the source from then on and compiles it when it needs it. A compiled report is like frozen food in a freezer that
+only one kitchen can open. The source is the recipe.
+. *With version 7:* a converter changes the source from the old format to the new one, in the database and for every upload.
+https://github.com/cleydyr/biblivre/pull/1173[Biblivre] has written one, under the GPL.
+
+Until then: compiled reports are Java objects, and reading such objects from a stranger is dangerous. Here they come only from the own
+database, and the API takes only `.jrxml`.
+
+== Smaller ones
+
+* The API returns `PageImpl` of Spring Data as JSON. Spring warns that the format may change. A class of our own, such as `PageDto`, would be
+safe.
+* `RestTemplate` is marked for removal since Spring 7.1. The new one is `RestClient`.
+* The tests use JUnit 4. Spring calls its support for that deprecated.
+* With `@Builder` of Lombok some default values are ignored, see xref:java-17.adoc[step 5b].

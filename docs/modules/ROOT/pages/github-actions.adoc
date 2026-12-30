@@ -1,0 +1,62 @@
+= Step 8: Jenkins to GitHub Actions
+
+Until now the tests ran only on my computer. From now on GitHub runs them after every push, with the same two scripts:
+
+----
+push -> scripts/test-all.sh -> scripts/image.sh -> image in the registry of GitHub
+        all 1046 tests,        starts the image,    only for a push to the
+        by name                asks it 5 questions  branch, not for a pull request
+----
+
+== Why scripts and not steps?
+
+The workflow could start Gradle and a database itself. Then there would be two ways to test, one here and one there, and one day they
+would differ. "It works on my machine" is exactly that. Now the workflow is a few lines around the scripts, and the scripts run
+anywhere where Docker is.
+
+It also means that the next change of the build server is small. The `Jenkinsfile` had 234 lines that only Jenkins understands.
+
+== What became of the old build?
+
+[cols="2,3"]
+|===
+| Jenkins | Now
+
+| Build, unit and integration tests
+| `scripts/test-all.sh`. New: a test that disappears stops the build too.
+
+| Reports of Checkstyle, PMD and the tests
+| The build stops when one of them finds something. The reports are kept when it fails.
+
+| Build and push the image
+| `scripts/image.sh`, and a push to `ghcr.io`. New: the image has to start and answer before it is pushed. The tests never did that,
+and in steps 5b, 6 and 7e it was done by hand.
+
+| `-STAGING` images, deploy to a test server
+| Gone. Step 9 does this with Argo CD.
+
+| Demo data, translations from Transifex, messages in Slack
+| Gone. They belong to the servers and accounts of OpenLMIS.
+
+| Diagram of the database, with SchemaSpy
+| Gone. It went to a web server of OpenLMIS.
+
+| SonarCloud, a workflow of GitHub already
+| Gone. The project there belongs to OpenLMIS, and a fork has no token for it.
+|===
+
+== The tag of the image
+
+----
+ghcr.io/ffetih/openlmis-stockmanagement:56cdeec7
+----
+
+The tag is the start of the commit id. `latest` exists too, but only for people who want to try it. `latest` means something else every day,
+so nobody can say what runs on a server. With the commit id everybody can look it up, and going back means to use the tag from before.
+Argo CD needs that in step 9.
+
+== Safety
+
+* The workflow may only read, and only the job that pushes the image may write packages.
+* There is no password to keep. GitHub makes a token for every run, and it ends with the run.
+* A pull request runs the tests, but pushes nothing.
