@@ -283,6 +283,36 @@ public class StockCardServiceIntegrationTest extends BaseIntegrationTest {
   }
 
   @Test
+  public void shouldAskOnceForFacilitiesOfStockCard() {
+    when(userReferenceDataService.findUsersByIds(any()))
+        .thenReturn(Collections.emptyList());
+
+    Node facilityNode = new Node();
+    facilityNode.setReferenceId(randomUUID());
+    facilityNode.setRefDataFacility(true);
+    nodeRepository.save(facilityNode);
+
+    StockEventDto stockEventDto = createStockEventDto();
+    stockEventDto.getLineItems().get(0).setReasonId(reason.getId());
+    stockEventDto.getLineItems().get(0).setSourceId(facilityNode.getId());
+    stockEventDto.getLineItems().get(0).setDestinationId(facilityNode.getId());
+
+    FacilityDto facility = FacilityDto.builder().id(facilityNode.getReferenceId()).build();
+    when(facilityReferenceDataService.findByIds(anySet()))
+        .thenReturn(Collections.singletonMap(facility.getId(), facility));
+
+    StockEvent savedEvent = save(stockEventDto, randomUUID());
+    StockCard savedCard = stockCardRepository.findByOriginEvent(savedEvent);
+    StockCardDto foundCardDto = stockCardService.findStockCardById(savedCard.getId());
+
+    StockCardLineItemDto lineItemDto = foundCardDto.getLineItems().get(0);
+    assertThat(lineItemDto.getSource(), is(facility));
+    assertThat(lineItemDto.getDestination(), is(facility));
+    verify(facilityReferenceDataService).findByIds(Collections.singleton(facility.getId()));
+    verify(facilityReferenceDataService, never()).findOne(facility.getId());
+  }
+
+  @Test
   public void shouldGetRefdataAndConvertOrganizationsWhenFindStockCardsByIds() {
     when(userReferenceDataService.findUsersByIds(any()))
         .thenReturn(Collections.emptyList());

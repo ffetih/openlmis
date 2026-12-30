@@ -92,7 +92,8 @@ public class OrderableLotDuplicationValidatorTest extends BaseValidatorTest {
       LotDto lotDto = new LotDto();
       lotDto.setId(lineItem.getLotId());
       lotDto.setLotCode("LOT-1");
-      when(lotReferenceDataService.findOne(lineItem.getLotId())).thenReturn(lotDto);
+      when(lotReferenceDataService.findByIds(singletonList(lineItem.getLotId())))
+          .thenReturn(singletonList(lotDto));
     }
 
     setContext(eventDto);

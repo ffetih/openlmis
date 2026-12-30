@@ -19,6 +19,7 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.NOTIFICATION_STOCKOUT_CONTENT;
@@ -49,6 +50,7 @@ import org.openlmis.stockmanagement.service.referencedata.LotReferenceDataServic
 import org.openlmis.stockmanagement.util.Message;
 import org.openlmis.stockmanagement.util.Message.LocalizedMessage;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @RunWith(MockitoJUnitRunner.class)
 public class StockoutNotifierTest {
@@ -116,6 +118,18 @@ public class StockoutNotifierTest {
     
     ReflectionTestUtils.setField(stockoutNotifier, "urlToInitiateRequisition",
         URL_TO_INITIATE_REQUISITION);
+  }
+
+  @Test
+  public void shouldNotNotifyBeforeCommit() {
+    TransactionSynchronizationManager.initSynchronization();
+    try {
+      stockoutNotifier.notifyStockEditors(stockCard, rightId);
+
+      verify(stockCardNotifier, never()).notifyStockEditors(any(), any(), any());
+    } finally {
+      TransactionSynchronizationManager.clearSynchronization();
+    }
   }
 
   @Test
