@@ -11,7 +11,7 @@ labels:
 # the start of the commit id, see .github/workflows/build.yml
 images:
   - name: ghcr.io/ffetih/openlmis-stockmanagement
-    newTag: latest
+    newTag: "e6657de8"
 
 # the name of a generated ConfigMap ends with a hash, so a change starts the pods again
 configMapGenerator:
@@ -22,7 +22,8 @@ configMapGenerator:
       - DATABASE_URL=jdbc:postgresql://postgres:5432/open_lmis
       - BASE_URL=http://openlmis.localhost:8090
       - TIME_ZONE_ID=UTC
-      - JAVA_OPTS=-XX:MaxRAMPercentage=75
+      # Logback reads its file before Spring Boot does, so both have to know the other one
+      - JAVA_OPTS=-XX:MaxRAMPercentage=75 -Dlogback.configurationFile=/config/logback.xml
       - LOGGING_CONFIG=/config/logback.xml
       # the database may start later than the service
       - SPRING_FLYWAY_CONNECTRETRIES=30
