@@ -48,7 +48,7 @@ dependencies {
     implementation 'org.webjars.npm:api-console:3.0.17'
     implementation 'org.apache.commons:commons-lang3'
     implementation 'org.apache.commons:commons-csv:1.4'
-    implementation 'org.apache.commons:commons-collections4:4.1'
+    implementation 'org.apache.commons:commons-collections4:4.5.0'
     implementation 'commons-io:commons-io:2.5'
     implementation "net.sf.jasperreports:jasperreports:7.1.1"
     implementation "net.sf.jasperreports:jasperreports-fonts:7.1.1"

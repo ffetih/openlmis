@@ -15,7 +15,7 @@
 
 package org.openlmis.stockmanagement.service;
 
-import static org.apache.commons.collections.CollectionUtils.isNotEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
 import static org.openlmis.stockmanagement.domain.reason.StockCardLineItemReason.physicalBalance;
 import static org.openlmis.stockmanagement.domain.reason.StockCardLineItemReason.physicalCredit;
 import static org.openlmis.stockmanagement.domain.reason.StockCardLineItemReason.physicalDebit;

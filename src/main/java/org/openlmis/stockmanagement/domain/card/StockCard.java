@@ -16,12 +16,10 @@
 package org.openlmis.stockmanagement.domain.card;
 
 import static jakarta.persistence.CascadeType.ALL;
-import static org.apache.commons.beanutils.BeanUtils.cloneBean;
 import static org.openlmis.stockmanagement.domain.card.StockCardLineItemComparators.byId;
 import static org.openlmis.stockmanagement.domain.card.StockCardLineItemComparators.byOccurredDate;
 import static org.openlmis.stockmanagement.domain.card.StockCardLineItemComparators.byProcessedDate;
 import static org.openlmis.stockmanagement.domain.card.StockCardLineItemComparators.byReasonPriority;
-import static org.openlmis.stockmanagement.i18n.MessageKeys.SERVER_ERROR_SHALLOW_COPY;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,7 +31,6 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -51,10 +48,9 @@ import org.openlmis.stockmanagement.domain.event.StockEvent;
 import org.openlmis.stockmanagement.domain.identity.IdentifiableByOrderableLot;
 import org.openlmis.stockmanagement.dto.StockEventDto;
 import org.openlmis.stockmanagement.dto.StockEventLineItemDto;
-import org.openlmis.stockmanagement.exception.ValidationMessageException;
-import org.openlmis.stockmanagement.util.Message;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 
 @NamedQuery(name = StockCard.QUERY_FIND_LOT_IDENT_BY_PROG_FACILITY,
     query = "SELECT new org.openlmis.stockmanagement.domain.identity.OrderableLotIdentity("
@@ -154,17 +150,12 @@ public class StockCard extends BaseEntity implements IdentifiableByOrderableLot 
     clone.setFacilityId(facilityId);
     clone.setLineItems(new HashSet<>());
     clone.setActive(isActive);
-    try {
-      if (lineItems != null) {
-        for (StockCardLineItem lineItem : this.getLineItems()) {
-          clone.getLineItems().add((StockCardLineItem) cloneBean(lineItem));
-        }
+    if (lineItems != null) {
+      for (StockCardLineItem lineItem : this.getLineItems()) {
+        StockCardLineItem copy = new StockCardLineItem();
+        BeanUtils.copyProperties(lineItem, copy);
+        clone.getLineItems().add(copy);
       }
-    } catch (InvocationTargetException | NoSuchMethodException
-      | InstantiationException | IllegalAccessException ex) {
-      //if this exception is ever seen in front end, that means our code has a bug. we only put
-      //this here to satisfy checkstyle/pmd and to make sure potential bug is not hidden.
-      throw new ValidationMessageException(new Message(SERVER_ERROR_SHALLOW_COPY, ex));
     }
 
     return clone;

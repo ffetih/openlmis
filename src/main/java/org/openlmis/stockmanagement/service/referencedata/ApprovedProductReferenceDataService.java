@@ -16,7 +16,7 @@
 package org.openlmis.stockmanagement.service.referencedata;
 
 import static java.util.Collections.singletonList;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isEmpty;
 
 import java.util.ArrayList;
 import java.util.Collection;

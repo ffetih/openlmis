@@ -17,7 +17,7 @@ package org.openlmis.stockmanagement.dto;
 
 import static java.time.ZonedDateTime.now;
 import static java.util.Collections.emptyList;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isEmpty;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.collect.Sets;

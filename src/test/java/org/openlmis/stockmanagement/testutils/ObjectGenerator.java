@@ -33,9 +33,9 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import org.apache.commons.beanutils.PropertyUtils;
 import org.assertj.core.util.Lists;
 import org.openlmis.stockmanagement.dto.ObjectReferenceDto;
+import org.springframework.beans.BeanUtils;
 
 /**
  * The <strong>ObjectGenerator</strong> will create a random object for the given type.
@@ -77,7 +77,7 @@ public final class ObjectGenerator {
       throw new IllegalStateException("Missing no args constructor", exp);
     }
 
-    for (PropertyDescriptor descriptor : PropertyUtils.getPropertyDescriptors(clazz)) {
+    for (PropertyDescriptor descriptor : BeanUtils.getPropertyDescriptors(clazz)) {
       if ("class".equals(descriptor.getName())) {
         continue;
       }
@@ -89,7 +89,7 @@ public final class ObjectGenerator {
 
       try {
         Object value = generateValue(clazz, descriptor.getPropertyType());
-        PropertyUtils.setProperty(instance, descriptor.getName(), value);
+        descriptor.getWriteMethod().invoke(instance, value);
       } catch (Exception exp) {
         throw new IllegalStateException(
             "Can't set value for property: " + descriptor.getName(), exp

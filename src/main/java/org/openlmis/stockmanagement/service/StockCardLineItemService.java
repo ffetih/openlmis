@@ -15,7 +15,7 @@
 
 package org.openlmis.stockmanagement.service;
 
-import static org.apache.commons.collections.CollectionUtils.isNotEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERRRO_EVENT_SOH_EXCEEDS_LIMIT;
 
 import org.openlmis.stockmanagement.domain.card.StockCard;

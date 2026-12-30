@@ -31,8 +31,6 @@ public abstract class MessageKeys {
   public static final String STOCK_CARD_PHYSICAL_INVENTORY =
       SERVICE_PREFIX + ".stockCard.physicalInventory";
   //server errors
-  public static final String SERVER_ERROR_SHALLOW_COPY
-      = SERVICE_PREFIX + ".error.shallowCopy";
   private static final String ERROR_PREFIX = SERVICE_PREFIX + ".error";
   public static final String ERROR_USER_NOT_FOUND = ERROR_PREFIX + ".user.notFound";
   public static final String ERROR_INVALID_PARAMS = ERROR_PREFIX + ".invalid.params";
