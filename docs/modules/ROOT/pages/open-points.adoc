@@ -6,7 +6,6 @@ What is known, and not done. With the reason, so nobody has to find it out again
 
 * The API returns `PageImpl` of Spring Data as JSON. Spring warns that the format may change. A class of our own, such as `PageDto`, would be
 safe.
-* `RestTemplate` is marked for removal since Spring 7.1. The new one is `RestClient`.
 * The integration tests share one database, and some find the data of others. A new test class can break old ones, only because the order changes.
 * The tests use JUnit 4. Spring calls its support for that deprecated.
 * With `@Builder` of Lombok some default values are ignored, see xref:java-17.adoc[step 5b].

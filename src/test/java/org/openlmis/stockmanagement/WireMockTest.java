@@ -30,11 +30,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 public class WireMockTest {
 
@@ -43,20 +42,23 @@ public class WireMockTest {
   private class WireMockTestClient {
     String resourceUrl = "http://localhost:8080/api/resource";
 
+    RestClient restClient = RestClient.builder()
+        .requestFactory(new SimpleClientHttpRequestFactory())
+        .build();
+
     String getResource() {
-      RestTemplate restTemplate = new RestTemplate();
-      return restTemplate.getForObject(resourceUrl, String.class);
+      return restClient.get().uri(resourceUrl).retrieve().body(String.class);
     }
 
     void postMessage(String message) {
-      RestTemplate restTemplate = new RestTemplate();
-      HttpHeaders headers = new HttpHeaders();
-      headers.setContentType(MediaType.APPLICATION_JSON);
-
       String messageJson = "{\"message\": \"" + message + "\"}";
-      HttpEntity<String> entity = new HttpEntity<>(messageJson, headers);
       try {
-        restTemplate.postForEntity(resourceUrl, entity, Object.class);
+        restClient.post()
+            .uri(resourceUrl)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(messageJson)
+            .retrieve()
+            .toBodilessEntity();
       } catch (HttpClientErrorException exception) {
         logger.debug(exception.getMessage());
       }

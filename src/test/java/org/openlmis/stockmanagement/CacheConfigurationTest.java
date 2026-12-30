@@ -27,21 +27,21 @@ import java.net.URI;
 import java.util.Map;
 import org.junit.Test;
 import org.openlmis.stockmanagement.service.AuthService;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.RestTemplate;
 
 public class CacheConfigurationTest {
 
-  private final RestTemplate restTemplate = mock(RestTemplate.class);
+  private final ServiceClient serviceClient = mock(ServiceClient.class);
 
   @Test
   public void shouldAskForTokenOnlyWhenThereIsNone() {
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class)))
         .thenReturn(ResponseEntity.ok(Map.of(AuthService.ACCESS_TOKEN, "first")))
         .thenReturn(ResponseEntity.ok(Map.of(AuthService.ACCESS_TOKEN, "second")));
@@ -56,7 +56,7 @@ public class CacheConfigurationTest {
 
       // Spring puts a proxy with the cache around the service
       AuthService authService = context.getBean(AuthService.class);
-      ReflectionTestUtils.setField(authService, "restTemplate", restTemplate);
+      ReflectionTestUtils.setField(authService, "serviceClient", serviceClient);
 
       assertEquals("first", authService.obtainAccessToken());
       assertEquals("first", authService.obtainAccessToken());
@@ -65,7 +65,7 @@ public class CacheConfigurationTest {
       assertEquals("second", authService.obtainAccessToken());
     }
 
-    verify(restTemplate, times(2)).exchange(
+    verify(serviceClient, times(2)).exchange(
         any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class));
   }
 }

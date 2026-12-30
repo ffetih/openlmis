@@ -67,5 +67,4 @@ now:     token, lots,         orderables,         facility
 use it: the permissions of a user, what can be fulfilled by what, and the emails. They had worked only because there was no cache. So first those three
 learned to ask for a new token and try once more, and then the cache was switched on.
 
-`RestTemplate` itself stays for now. `RestClient` would do the same work, and nearly all tests of these classes imitate `RestTemplate`. It has to change
-with Spring 8.
+After that the client itself was replaced, see xref:rest-client.adoc[RestTemplate to RestClient].

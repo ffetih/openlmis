@@ -22,16 +22,16 @@ import java.util.Map;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.openlmis.stockmanagement.util.RequestHelper;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestOperations;
 
 @Service
 public class NotificationService {
@@ -43,7 +43,7 @@ public class NotificationService {
   @Value("${notification.url}")
   private String notificationUrl;
 
-  private RestOperations restTemplate = RestTemplates.create();
+  private ServiceClient serviceClient = new ServiceClient();
 
   /**
    * Send an email notification.
@@ -83,8 +83,9 @@ public class NotificationService {
   }
 
   private void send(NotificationDto request) {
-    restTemplate.postForObject(
+    serviceClient.exchange(
         RequestHelper.createUri(notificationUrl + "/api/notifications"),
+        HttpMethod.POST,
         RequestHelper.createEntity(request, authService.obtainAccessToken()),
         Object.class);
   }

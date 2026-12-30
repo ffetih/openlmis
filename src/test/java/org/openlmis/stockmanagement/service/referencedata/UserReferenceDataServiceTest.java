@@ -31,6 +31,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.net.URI;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -38,7 +39,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.jupiter.api.Assertions;
@@ -85,7 +85,7 @@ public class UserReferenceDataServiceTest extends BaseReferenceDataServiceTest<U
     super.setUp();
     service = (UserReferenceDataService) prepareService();
 
-    when(restTemplate.exchange(any(String.class), any(HttpMethod.class), any(HttpEntity.class),
+    when(serviceClient.exchange(any(URI.class), any(HttpMethod.class), any(HttpEntity.class),
         any(Class.class))).thenReturn(stringArrayResponse);
     when(stringArrayResponse.getBody()).thenReturn(new String[]{PERMISSION_STRING});
   }
@@ -125,8 +125,8 @@ public class UserReferenceDataServiceTest extends BaseReferenceDataServiceTest<U
     doThrow(HttpClientErrorException.create(
         HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
         .doReturn(stringArrayResponse)
-        .when(restTemplate)
-        .exchange(any(String.class), any(HttpMethod.class), any(HttpEntity.class),
+        .when(serviceClient)
+        .exchange(any(URI.class), any(HttpMethod.class), any(HttpEntity.class),
             any(Class.class));
 
     assertTrue(service.getPermissionStrings(userId, ETAG).isModified());

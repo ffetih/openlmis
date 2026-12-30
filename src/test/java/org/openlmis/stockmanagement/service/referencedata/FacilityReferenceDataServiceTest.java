@@ -69,7 +69,7 @@ public class FacilityReferenceDataServiceTest extends BaseReferenceDataServiceTe
     assertEquals(1, response.size());
     assertTrue(response.containsValue(facility));
 
-    verify(restTemplate).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
+    verify(serviceClient).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(FacilityDto.class)));
 
     URI uri = uriCaptor.getValue();
@@ -88,7 +88,7 @@ public class FacilityReferenceDataServiceTest extends BaseReferenceDataServiceTe
 
     assertTrue(response.isPresent());
 
-    verify(restTemplate).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
+    verify(serviceClient).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(FacilityDto.class)));
 
     URI uri = uriCaptor.getValue();

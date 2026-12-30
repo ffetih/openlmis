@@ -24,7 +24,6 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -40,8 +39,8 @@ import org.springframework.security.oauth2.server.resource.authentication.Bearer
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
 /**
  * Asks the auth server of OpenLMIS who is behind a token. The opaque token support of Spring
@@ -57,7 +56,7 @@ public class TokenAuthenticationProvider implements AuthenticationProvider {
   private static final String CLIENT_ID = "client_id";
   private static final String USER_ID = "referenceDataUserId";
 
-  private final RestTemplate restTemplate;
+  private final RestClient restClient;
   private final String checkTokenUrl;
   private final HttpHeaders headers = new HttpHeaders();
   private final String resourceId;
@@ -66,17 +65,17 @@ public class TokenAuthenticationProvider implements AuthenticationProvider {
   /**
    * Creates the provider.
    *
-   * @param restTemplate           used to call the auth server
+   * @param restClient             used to call the auth server
    * @param checkTokenUrl          url to check tokens against
    * @param clientId               id of this service at the auth server
    * @param clientSecret           secret of this service at the auth server
    * @param resourceId             a token made for other resources only is refused
    * @param invalidTokenRetryLimit how often to ask again when a token is invalid
    */
-  public TokenAuthenticationProvider(RestTemplate restTemplate, String checkTokenUrl,
+  public TokenAuthenticationProvider(RestClient restClient, String checkTokenUrl,
                                      String clientId, String clientSecret, String resourceId,
                                      int invalidTokenRetryLimit) {
-    this.restTemplate = restTemplate;
+    this.restClient = restClient;
     this.checkTokenUrl = checkTokenUrl;
     this.headers.setBasicAuth(clientId, clientSecret);
     this.headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -118,8 +117,12 @@ public class TokenAuthenticationProvider implements AuthenticationProvider {
     form.add("token", token);
 
     try {
-      return restTemplate.postForObject(
-          checkTokenUrl, new HttpEntity<>(form, headers), Map.class);
+      return restClient.post()
+          .uri(checkTokenUrl)
+          .headers(requestHeaders -> requestHeaders.addAll(headers))
+          .body(form)
+          .retrieve()
+          .body(Map.class);
     } catch (HttpClientErrorException.BadRequest invalidToken) {
       return Collections.emptyMap();
     } catch (RestClientException cause) {

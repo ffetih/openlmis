@@ -20,7 +20,7 @@ import static org.openlmis.stockmanagement.util.RequestHelper.createUri;
 import java.util.Base64;
 import java.util.Map;
 import org.openlmis.stockmanagement.util.RequestParameters;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -29,7 +29,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestOperations;
 
 @Service
 public class AuthService {
@@ -45,7 +44,7 @@ public class AuthService {
   @Value("${auth.server.authorizationUrl}")
   private String authorizationUrl;
 
-  private RestOperations restTemplate = RestTemplates.create();
+  private ServiceClient serviceClient = new ServiceClient();
 
   /**
    * Retrieves access token from the auth service.
@@ -66,7 +65,7 @@ public class AuthService {
         .init()
         .set("grant_type", "client_credentials");
 
-    ResponseEntity<?> response = restTemplate.exchange(
+    ResponseEntity<?> response = serviceClient.exchange(
         createUri(authorizationUrl, params), HttpMethod.POST, request, Object.class
     );
 

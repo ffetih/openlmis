@@ -42,6 +42,7 @@ import org.openlmis.stockmanagement.service.referencedata.DataRetrievalException
 import org.openlmis.stockmanagement.testutils.ObjectGenerator;
 import org.openlmis.stockmanagement.util.DynamicPageTypeReference;
 import org.openlmis.stockmanagement.util.PageDto;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -50,7 +51,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestTemplate;
 
 @SuppressWarnings("PMD.TooManyMethods")
 @RunWith(MockitoJUnitRunner.class)
@@ -61,7 +61,7 @@ public abstract class BaseCommunicationServiceTest<T> {
   public final ExpectedException expectedException = ExpectedException.none();
 
   @Mock
-  protected RestTemplate restTemplate;
+  protected ServiceClient serviceClient;
 
   @Mock
   protected AuthService authService;
@@ -122,7 +122,7 @@ public abstract class BaseCommunicationServiceTest<T> {
   protected BaseCommunicationService<T> prepareService() {
     BaseCommunicationService<T> service = getService();
     ReflectionTestUtils.setField(service, "authService", authService);
-    ReflectionTestUtils.setField(service, "restTemplate", restTemplate);
+    ReflectionTestUtils.setField(service, "serviceClient", serviceClient);
     ReflectionTestUtils.setField(service, "maxUrlLength", 2000);
 
     return service;
@@ -150,15 +150,15 @@ public abstract class BaseCommunicationServiceTest<T> {
   }
 
   protected void mockPageResponseEntity(Object dto) {
-    ResponseEntity<PageDto<T>> response = stubRestTemplateAndGetPageResponseEntity();
+    ResponseEntity<PageDto<T>> response = stubServiceClientAndGetPageResponseEntity();
     doReturn(new PageDto<>(new PageImpl<>(singletonList(dto))))
         .when(response)
         .getBody();
   }
 
-  private ResponseEntity<PageDto<T>> stubRestTemplateAndGetPageResponseEntity() {
+  private ResponseEntity<PageDto<T>> stubServiceClientAndGetPageResponseEntity() {
     ResponseEntity<PageDto<T>> response = mock(ResponseEntity.class);
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         any(URI.class),
         any(HttpMethod.class),
         any(HttpEntity.class),
@@ -169,13 +169,13 @@ public abstract class BaseCommunicationServiceTest<T> {
   }
 
   protected void mockArrayResponse(T[] responseArray) {
-    when(restTemplate.exchange(any(URI.class), any(HttpMethod.class), any(HttpEntity.class),
+    when(serviceClient.exchange(any(URI.class), any(HttpMethod.class), any(HttpEntity.class),
         any(Class.class))).thenReturn(arrayResponse);
     when(arrayResponse.getBody()).thenReturn(responseArray);
   }
 
   protected void mockRequestFail(Exception exception) {
-    when(restTemplate.exchange(any(URI.class), any(HttpMethod.class),
+    when(serviceClient.exchange(any(URI.class), any(HttpMethod.class),
         any(HttpEntity.class), any(Class.class)))
         .thenThrow(exception);
   }

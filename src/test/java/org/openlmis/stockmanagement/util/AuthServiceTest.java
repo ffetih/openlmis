@@ -40,7 +40,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.RestTemplate;
 
 @RunWith(MockitoJUnitRunner.class)
 public class AuthServiceTest {
@@ -51,7 +50,7 @@ public class AuthServiceTest {
   );
 
   @Mock
-  private RestTemplate restTemplate;
+  private ServiceClient serviceClient;
 
   @Captor
   private ArgumentCaptor<HttpEntity<String>> entityStringCaptor;
@@ -61,7 +60,7 @@ public class AuthServiceTest {
   @Before
   public void setUp() throws Exception {
     authService = new AuthService();
-    ReflectionTestUtils.setField(authService, "restTemplate", restTemplate);
+    ReflectionTestUtils.setField(authService, "serviceClient", serviceClient);
     ReflectionTestUtils.setField(authService, "clientId", "trusted-client");
     ReflectionTestUtils.setField(authService, "clientSecret", "secret");
     ReflectionTestUtils.setField(authService, "authorizationUrl", AUTHORIZATION_URL);
@@ -72,7 +71,7 @@ public class AuthServiceTest {
     ResponseEntity<Object> response = mock(ResponseEntity.class);
     Map<String, String> body = Map.of(AuthService.ACCESS_TOKEN, TOKEN);
 
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         eq(AUTHORIZATION_URI), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class)
     )).thenReturn(response);
 
@@ -81,7 +80,7 @@ public class AuthServiceTest {
     String token = authService.obtainAccessToken();
     assertThat(token, is(equalTo(TOKEN)));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         eq(AUTHORIZATION_URI), eq(HttpMethod.POST), entityStringCaptor.capture(), eq(Object.class)
     );
 

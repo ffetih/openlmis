@@ -1,0 +1,70 @@
+= Step 13c: RestTemplate to RestClient
+
+Spring 7.1 marks `RestTemplate` for removal, and Spring 8 will not have it. This service calls all the others with it: auth, reference data,
+notification. So it had to go, and nothing else should change.
+
+== The problem was not the code
+
+Only four classes used it. But thirteen test classes imitated it, like this:
+
+[source,java]
+----
+when(restTemplate.exchange(any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(LotDto.class)))
+    .thenReturn(response);
+----
+
+`RestClient` has no method like that. It is a chain, and to imitate a chain, every link needs its own mock:
+
+[source,java]
+----
+restClient.get().uri(uri).headers(...).retrieve().toEntity(LotDto.class);
+----
+
+All those tests would have to be written again, together with the code. Then nobody can say anymore if a red test means a bug or a wrong test.
+
+== One small class in between
+
+`ServiceClient` has the one method the service really needs, with the same parameters as before. Behind it is `RestClient`:
+
+----
+before:   AuthService, BaseCommunicationService, ...  -->  RestTemplate
+now:      AuthService, BaseCommunicationService, ...  -->  ServiceClient  -->  RestClient
+----
+
+[source,java]
+----
+public <T> ResponseEntity<T> exchange(URI uri, HttpMethod method, HttpEntity<?> request, Class<T> type) {
+  return send(uri, method, request).toEntity(type);
+}
+----
+
+So in the tests almost only a name changed, `restTemplate` to `serviceClient`. What they check stayed the same, and that is the proof.
+
+It helps next time too. When Spring has another new client, one class changes.
+
+== What was the same, and what was not
+
+[cols="2,2,3"]
+|===
+| | RestTemplate | RestClient
+
+| A 401 or a 500 | `HttpClientErrorException`, `HttpServerErrorException` | the same classes, so every `catch` stayed
+| No connection, or no answer in time | `ResourceAccessException` | the same
+| 304, for the permissions that did not change | not an error | the same
+| The header `Accept` | set from the type of the answer | *not set*. Now it is `application/json` for all calls
+| A POST without a body | sends `Content-Length: 0` | *does not*. `ServiceClient` does it
+| Which HTTP library | `HttpURLConnection` | *takes what it finds* in the classpath. Now it is written down, with the timeouts
+| Converters for JSON | change a list | `withJsonConverter(...)`
+|===
+
+The three lines in bold are the dangerous ones. The code compiles without them, and a mock does not notice.
+
+== Steps, for another project
+
+. Find every use, also in the tests. The tests decide how much work it is.
+. Put one class of your own in front, with the old parameters.
+. Let the code and the tests use that class. Run all tests.
+. Write tests for that class with `MockRestServiceServer`: headers, body, a generic type, an error, and 304.
+. Compare the defaults of both clients, not only the methods.
+
+`TokenAuthenticationProvider` uses `RestClient` directly. It has one call, and its test had a real server from the beginning.

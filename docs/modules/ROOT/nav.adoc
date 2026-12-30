@@ -25,6 +25,7 @@
 ** xref:reports-here.adoc[10c. Print the reports here]
 ** xref:libraries.adoc[11. The older libraries]
 ** xref:clean-db.adoc[13a. Delete only on request]
+** xref:rest-client.adoc[13c. RestTemplate to RestClient]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
 * xref:open-points.adoc[Open points]

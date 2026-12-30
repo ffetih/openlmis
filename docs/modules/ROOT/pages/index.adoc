@@ -44,6 +44,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 12 | PostgreSQL 17 to 18, with an image of our own | planned
 | 13a | xref:clean-db.adoc[Delete the database only when somebody asks] | done
 | 13b | xref:review.adoc[What a review found] | started
+| 13c | xref:rest-client.adoc[RestTemplate to RestClient] | done
 |===
 
 == The way of working

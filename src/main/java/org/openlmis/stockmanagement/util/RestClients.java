@@ -16,11 +16,12 @@
 package org.openlmis.stockmanagement.util;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
@@ -29,7 +30,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Creates the clients for the other services of OpenLMIS.
  */
-public final class RestTemplates {
+public final class RestClients {
 
   // Jackson 3 refuses null for a boolean or an int. The other services were never checked for that.
   private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults()
@@ -43,7 +44,7 @@ public final class RestTemplates {
 
   private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
 
-  private RestTemplates() {
+  private RestClients() {
     throw new UnsupportedOperationException();
   }
 
@@ -63,22 +64,22 @@ public final class RestTemplates {
    *
    * @return a new client
    */
-  public static RestTemplate create() {
-    return create(CONNECT_TIMEOUT, READ_TIMEOUT);
+  public static RestClient create() {
+    return builder(CONNECT_TIMEOUT, READ_TIMEOUT).build();
   }
 
-  static RestTemplate create(Duration connectTimeout, Duration readTimeout) {
+  static RestClient.Builder builder(Duration connectTimeout, Duration readTimeout) {
     SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
     requestFactory.setConnectTimeout(connectTimeout);
     requestFactory.setReadTimeout(readTimeout);
 
-    RestTemplate restTemplate = new RestTemplate(requestFactory);
-    restTemplate.getMessageConverters().replaceAll(converter ->
-        converter instanceof JacksonJsonHttpMessageConverter
-            ? new JacksonJsonHttpMessageConverter(MAPPER) : converter);
-    // JasperReports brings Jackson for XML, and Spring would offer XML to the other services
-    restTemplate.getMessageConverters().removeIf(converter ->
-        converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
-    return restTemplate;
+    return RestClient.builder()
+        .requestFactory(requestFactory)
+        .defaultHeaders(headers -> headers.setAccept(List.of(MediaType.APPLICATION_JSON)))
+        .configureMessageConverters(converters -> converters
+            .withJsonConverter(new JacksonJsonHttpMessageConverter(MAPPER))
+            // JasperReports brings Jackson for XML, and the other services talk JSON
+            .configureMessageConvertersList(list -> list.removeIf(converter ->
+                converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML))));
   }
 }

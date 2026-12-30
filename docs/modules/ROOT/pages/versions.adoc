@@ -14,7 +14,7 @@ What the service was built with, and what it is built with now.
 | JasperReports | 6.5.1 | 7.1.1 | xref:jasper-7.adoc[10b]
 | Build | Jenkins | GitHub Actions | xref:github-actions.adoc[8]
 | Runs with | Docker Compose and Consul | Kubernetes and Argo CD | xref:consul.adoc[9a], xref:kubernetes.adoc[9b], xref:argocd.adoc[9c]
-| Tests | 1032 | 1078 | xref:baseline.adoc[0]
+| Tests | 1032 | 1082 | xref:baseline.adoc[0]
 |===
 
 == The libraries
