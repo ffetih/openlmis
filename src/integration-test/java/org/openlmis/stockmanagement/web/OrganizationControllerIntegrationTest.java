@@ -18,6 +18,7 @@ package org.openlmis.stockmanagement.web;
 import static java.util.Arrays.asList;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -178,6 +179,36 @@ public class OrganizationControllerIntegrationTest extends BaseWebTest {
 
     //then
     resultActions.andExpect(status().isBadRequest());
+  }
+
+  @Test
+  public void shouldReturn200WhenOrganizationKeepsItsName() throws Exception {
+    UUID id = UUID.randomUUID();
+    Organization saved = createOrganization("Same Name");
+    saved.setId(UUID.fromString(id.toString()));
+    when(organizationRepository.existsById(id)).thenReturn(true);
+    when(organizationRepository.findByName("Same Name")).thenReturn(saved);
+    when(organizationRepository.save(any(Organization.class))).thenReturn(saved);
+
+    updateName(id, "Same Name").andExpect(status().isOk());
+  }
+
+  @Test
+  public void shouldReturn400WhenAnotherOrganizationHasTheName() throws Exception {
+    UUID id = UUID.randomUUID();
+    Organization another = createOrganization("Another Name");
+    another.setId(UUID.randomUUID());
+    when(organizationRepository.existsById(id)).thenReturn(true);
+    when(organizationRepository.findByName("Another Name")).thenReturn(another);
+
+    updateName(id, "Another Name").andExpect(status().isBadRequest());
+  }
+
+  private ResultActions updateName(UUID id, String name) throws Exception {
+    return mvc.perform(put(ORGANIZATION_API + id)
+        .param(ACCESS_TOKEN, ACCESS_TOKEN_VALUE)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectToJsonString(createOrganization(name))));
   }
 
   private Organization createOrganization(String name) {

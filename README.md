@@ -187,22 +187,18 @@ KIT_UNPACK_REASON_ID=9b4b653a-f319-4a1b-bb80-8d6b4dd6cc12
 # The ID of the reason in Stock Management that should be used to increment stock of constituents of an unpacked kit.
 UNPACKED_FROM_KIT_REASON_ID=0676fdea-9ba8-4e6d-ae26-bb14f0dcfecd
 ```
-## Production by Spring Profile
+## Clean the database by Spring Profile
 
-By default when this service is started, it will clean its schema in the database before migrating
-it. This is meant for use during the normal development cycle. For production data, this obviously
-is not desired as it would remove all of the production data. To change the default clean & migrate
-behavior to just be a migrate behavior (which is still desired for production use), we use a Spring
-Profile named `production`. To use this profile, it must be marked as Active. The easiest way to
-do so is to add to the .env file:
+When this service starts, it migrates its schema in the database and keeps the data. For development it can also delete all of its data
+first. That happens only with the Spring Profile `clean-db`:
 
-```java
-spring_profiles_active=production
+```shell
+spring_profiles_active=demo-data,clean-db
 ```
 
-This will set the similarly named environment variable and limit the profile in use.  The
-expected use-case for this is when this service is deployed through the
-[Reference Distribution](https://github.com/openlmis/openlmis-ref-distro).
+`docker-compose.override.yml` sets this for the development environment. Together with the profile `production` nothing is ever deleted.
+
+In OpenLMIS it is the other way round: every start deletes the data, unless the profile `production` is active.
 
 ### Demo Data
 A basic set of demo data is included with this service, defined under 
@@ -213,7 +209,7 @@ environment variable.
 When building locally from the development environment, you may run:
 
 ```shell
-$ export spring_profiles_active=demo-data
+$ export spring_profiles_active=demo-data,clean-db
 $ ./gradlew bootRun
 ```
 

@@ -1,0 +1,44 @@
+= Step 13a: Delete the database only when somebody asks
+
+The service deleted all its data at every start, unless the profile `production` was active. One forgotten line, or one typing mistake in it, and the
+stock of a whole country is gone. Nothing would look wrong: the service starts, and it is green.
+
+A dangerous thing should need a decision, and forgetting should be safe.
+
+[cols="2,1,1"]
+|===
+| Profiles | before | now
+
+| none | deletes | keeps
+| `demo-data` | deletes | keeps
+| `production` | keeps | keeps
+| `clean-db` | deletes | *deletes*
+| `clean-db,production` | keeps | keeps
+|===
+
+== Two locks
+
+The strategy that deletes exists only with the profile:
+
+[source,java]
+----
+@Profile("clean-db & !production")
+----
+
+And Flyway itself forbids `clean()` since version 9. xref:boot-3.adoc[Step 6] switched that off for everybody. Now only the file
+`application-clean-db.properties` does, so another call of `clean()` fails without the profile.
+
+== Who needs it
+
+* *Development:* `docker-compose.override.yml` sets `demo-data,clean-db`. The demo data can only be loaded into empty tables.
+* *The integration tests:* they share one database, and every group of tests starts with an empty one.
+
+The sample settings of OpenLMIS have a profile `refresh-db`. That sounds right, but it means something else: it fills some tables again, and it can be
+active in production.
+
+== The proof
+
+A unit test asks for every line of the table above. And `scripts/image.sh` starts the real image twice with the same database: first with
+`demo-data,clean-db`, then without any profile. The number of stock cards must be the same.
+
+`deploy/` keeps the profile `production`. After a rollback to an older image it is still needed.

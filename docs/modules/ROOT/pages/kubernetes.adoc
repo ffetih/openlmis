@@ -26,6 +26,8 @@ spring_profiles_active=production
 Without this profile the service *deletes the database at every start*. That is useful for development, and nobody notices it there. In
 Kubernetes a pod starts again whenever it wants: a new version, a new node, too little memory. Every time all stock would be gone.
 
+Since xref:clean-db.adoc[step 13a] it is the other way round, and the service deletes only when somebody asks for it.
+
 == Three questions, three probes
 
 [cols="1,2,2"]

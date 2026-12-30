@@ -198,7 +198,7 @@ public class PhysicalInventoryService {
         .findByProgramIdAndFacilityIdAndIsDraft(dto.getProgramId(), dto.getFacilityId(), true);
     if (found != null
         && !found.isEmpty()
-        && physicalInventoryToUpdate != found.get(0).getId()) {
+        && !found.get(0).getId().equals(physicalInventoryToUpdate)) {
       throw new ValidationMessageException(
           new Message(ERROR_PHYSICAL_INVENTORY_DRAFT_EXISTS,
               dto.getProgramId(),

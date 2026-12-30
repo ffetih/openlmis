@@ -1,0 +1,50 @@
+= Step 13b: What a review found
+
+After step 11 the code was read once more from the beginning. Most of this is older than the modernization. The order is by damage, not by size.
+
+[cols="3,3,1"]
+|===
+| What | Then | State
+
+| Every start deletes the database without the profile `production` | xref:clean-db.adoc[only with `clean-db`] | done
+| An organization cannot be updated when its name stays the same: two UUIDs are compared with `!=` | `equals` | done
+| The same `!=` for the draft of a physical inventory. It works only because Hibernate keeps the same object | `equals` | done
+| `xlsx` is sent with the type of a PDF, and so is `XLS` | the right type | done
+| One failed connection stops the emails to everybody else | catch it for each receiver | done
+| Checkstyle does not see a static import of the helpers of Spring | a prefix in the rule | done
+| Calls to other services wait forever | timeouts, with `RestClient` | planned
+| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | planned
+| The email about a stockout can leave before the commit | after the commit | planned
+| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
+| One call for each lot and each facility | one call for all | planned
+| The reports are compiled again for each request | keep them | planned
+| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions, Dependabot | planned
+| Lists of permissions are in the log | `DEBUG` | planned
+| With more than one pod every pod sends the emails about expiry | a lock, before `replicas: 2` | later
+| Virtual threads | after the transactions, or they all wait for the database | later
+|===
+
+== The small ones
+
+*The same number, and still not equal.* `!=` asks if two UUIDs are the same object, not if they have the same value. A request brings a new object, so
+an organization could only be updated together with its name. The unit test for the inventory was green all the time, because it used one object for
+both sides. Now it makes a second UUID from the text of the first.
+
+[source,java]
+----
+UUID a = UUID.fromString(text);
+UUID b = UUID.fromString(text);
+a == b        // false, two objects
+a.equals(b)   // true, one value
+----
+
+A green test proves something only when it asks the right question.
+
+*One failure, one receiver.* The code caught an answer like 500, but not a connection that never came. The second one stopped the loop, and everybody
+after that receiver got no email. Now it is written to the log, and the next one is tried.
+
+*The type of the file.* `xlsx` was missing in a list of `if` and fell into the last `else`, which was PDF. The types are in a map now, so a missing one
+cannot look like another one.
+
+*A static import is another import.* The rule `IllegalImport` of xref:libraries.adoc[step 11] compared the whole name, and `CollectionUtils.isEmpty` is
+not `CollectionUtils`. As a prefix it finds both.

@@ -17,7 +17,7 @@ images:
 configMapGenerator:
   - name: stockmanagement
     literals:
-      # without this profile the service deletes the database at every start
+      # images from before step 13a delete the database at every start without this profile
       - spring_profiles_active=production
       - DATABASE_URL=jdbc:postgresql://postgres:5432/open_lmis
       - BASE_URL=http://openlmis.localhost:8090

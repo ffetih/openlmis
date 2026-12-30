@@ -55,7 +55,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles({"test", "test-run"})
+@ActiveProfiles({"test", "test-run", "clean-db"})
 @DirtiesContext
 @SuppressWarnings("PMD.TooManyMethods")
 public abstract class BaseWebIntegrationTest {

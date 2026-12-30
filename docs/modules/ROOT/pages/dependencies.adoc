@@ -1,0 +1,98 @@
+= Clean dependencies
+
+An upgrade changes versions. That is only half of the work. The other half is to ask of every library: who needs it, and why is it here?
+
+*Result:* the running service has 178 libraries. After the upgrade there were 187. Only two still have the version they had at the beginning.
+
+[cols="1,3,1"]
+|===
+| Libraries | After | Commit
+
+| 151 | before the modernization | `cebbcc24`
+| 187 | the upgrades, up to JasperReports 7.1 | `1c74577d`
+| 182 | without Guava | `ecefb7f8`
+| 178 | without the library for one class | branch `review`
+|===
+
+== The rules
+
+=== 1. One library for one job
+
+`isEmpty` came from Commons and from Spring, `isNullOrEmpty` from Guava. Everybody had used what they knew. Nobody was wrong, but there was no rule.
+
+Now there is one: *first the JDK, then Apache Commons.* Checkstyle has it too, so it does not depend on the next review.
+xref:libraries.adoc#_one_set_of_helpers[What replaced what]
+
+=== 2. One version of one library
+
+Commons Collections was there as version 3 and version 4. JasperReports 7 does not bring version 3 any more, so only 4 is left.
+And `slf4j`, `lombok` or `postgresql` have no number in `build.gradle`: Spring Boot knows the version that was tested with the others.
+
+=== 3. A written version wins, even when it is too old
+
+----
+commons-io:commons-io:2.18.0 -> 2.5
+----
+
+The plugin `io.spring.dependency-management` takes the number from `build.gradle`, also when another library needs a newer one. The build is green, and the
+service fails at run time with `NoClassDefFoundError`. So write a number only when Spring Boot has none, and then keep it current.
+
+=== 4. Versions from the same time
+
+Where Spring Boot has no version, take one from the same months. Libraries that were current together have usually met before.
+
+=== 5. A tool for tests stays in the tests
+
+WireMock was a normal dependency. The real service carried a fake web server, with a Jetty of 2010. Now it is `testImplementation`.
+
+=== 6. No library for one class
+
+`openlmis-service-util` was there for one small class, `Version`. It brought JPA 2.1 of 2013, Joda Money and the old `javax.validation`. The class is
+in this service now, and four libraries are gone.
+
+An `exclude` would have been possible as well. But it only hides the question why the library is there.
+
+=== 7. No version of `javax` next to `jakarta`
+
+They do not disturb each other, because the packages have different names. But an IDE offers both, and the wrong import compiles.
+
+== Why there are more libraries than before
+
+It looks wrong: so much was removed, and the number went up. Most of it is the same code in smaller boxes. These are the largest groups of the new ones:
+
+[cols="1,2,4"]
+|===
+| New | Group | Why
+
+| 28 | Spring Boot | version 4 is split: `spring-boot-webmvc`, `spring-boot-flyway`, `spring-boot-security` instead of one large autoconfigure
+| 16 | Batik | draws SVG for JasperReports
+| 9 | Micrometer and Prometheus | the new client is split too
+| 6 | JasperReports | PDF, Excel and the compiler are modules of their own
+| 3 | Apache POI | for the old format `xls`
+| 3 | Jackson 3 | next to Jackson 2, which some libraries still need
+|===
+
+So the number alone says little. Better questions are: is it current, and does somebody know why it is here?
+
+== What stays, and why
+
+[cols="1,3"]
+|===
+| Library | Reason
+
+| `antlr` 2.7.7 | JasperReports needs it for JSON. It comes with `jasperreports-excel-poi`, so it goes when the format `xls` goes.
+| `api-console` 3.0.17 | shows the documentation of the API
+| Jackson 2 | JasperReports and others are not on Jackson 3 yet
+|===
+
+== How to look
+
+----
+./gradlew dependencies --configuration runtimeClasspath                        # the whole tree
+./gradlew dependencyInsight --configuration runtimeClasspath --dependency antlr   # who brings it?
+scripts/dependencies.sh                                                        # the tables of the next page
+----
+
+An arrow in the tree means that another version was taken: `2.18.0 -> 2.5` is a warning, `2.5 -> 2.22.0` is usually fine.
+
+All versions are in xref:versions.adoc[Before and after].
