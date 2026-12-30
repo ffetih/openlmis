@@ -56,6 +56,14 @@ Two things are different in the JDK. `Set.of` and `Map.of` have no fixed order, 
 gave the type `DEBIT` two times and failed, and has an `EnumSet` now. `List.of` with one array
 makes a list of its elements, not a list with the array. There the test uses `singletonList`.
 
+== A library for one class
+
+The list of all versions showed `hibernate-jpa-2.1-api`, the `javax.persistence` of 2013, next to JPA 3.2. Nobody had asked for it. It came with
+`openlmis-service-util`, together with `joda-money` and the old `javax.validation`.
+
+This service used one class of that library: `Version`, for the address `/stockmanagement`. The class is here now, and the library is gone with
+everything it brought. The answer is the same as before.
+
 == What stays old
 
 The tools of the tests: WireMock 1.58 and the RAML tester. Their newer versions have other names and other methods, and nothing depends on them in the

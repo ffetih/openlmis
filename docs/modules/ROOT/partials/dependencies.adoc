@@ -1,8 +1,8 @@
 // written by scripts/dependencies.sh, do not edit
-// before 151, now 182: changed 84, gone 62, new 93, same 5
+// before 151, now 178: changed 83, gone 66, new 93, same 2
 
-Before there were 151 libraries, now there are 182. Of those, 84 have another version,
-93 are new and 5 are the same. 62 are gone.
+Before there were 151 libraries, now there are 178. Of those, 83 have another version,
+93 are new and 2 are the same. 66 are gone.
 
 === What build.gradle asks for
 
@@ -27,7 +27,7 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 | org.flywaydb:flyway-core | 6.0.8 | -
 | org.flywaydb:flyway-database-postgresql | - | 12.11.0
 | org.hibernate:hibernate-java8 | 5.4.9.Final | -
-| org.openlmis:openlmis-service-util | 3.0.0 | 3.0.0
+| org.openlmis:openlmis-service-util | 3.0.0 | -
 | org.postgresql:postgresql | 42.6.2 | 42.7.15
 | org.projectlombok:lombok | 1.18.10 | 1.18.48
 | org.slf4j:slf4j-ext | 1.7.29 | 2.0.20
@@ -47,7 +47,7 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 
 === Everything, with what comes along
 
-.Another version (84)
+.Another version (83)
 [%collapsible]
 ====
 [cols="3,1,1"]
@@ -73,7 +73,6 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 | jakarta.transaction:jakarta.transaction-api | 1.3.3 | 2.0.1
 | jakarta.validation:jakarta.validation-api | 2.0.1 | 3.1.1
 | jakarta.xml.bind:jakarta.xml.bind-api | 2.3.2 | 4.0.5
-| javax.validation:validation-api | 2.0.1.Final | 1.1.0.Final
 | net.bytebuddy:byte-buddy | 1.10.4 | 1.18.17
 | net.minidev:accessors-smart | 1.2 | 2.6.1
 | net.minidev:json-smart | 2.3 | 2.6.1
@@ -241,7 +240,7 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 |===
 ====
 
-.Gone (62)
+.Gone (66)
 [%collapsible]
 ====
 [cols="3,1"]
@@ -266,6 +265,7 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 | javax.activation:javax.activation-api | 1.2.0
 | javax.inject:javax.inject | 1
 | javax.interceptor:javax.interceptor-api | 1.2
+| javax.validation:validation-api | 2.0.1.Final
 | javax.xml.bind:jaxb-api | 2.3.1
 | javax.xml.stream:stax-api | 1.0-2
 | net.sf.jopt-simple:jopt-simple | 4.9
@@ -285,18 +285,21 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 | org.dom4j:dom4j | 2.1.1
 | org.eclipse.jdt.core.compiler:ecj | 4.4.2
 | org.hibernate.common:hibernate-commons-annotations | 5.1.0.Final
+| org.hibernate.javax.persistence:hibernate-jpa-2.1-api | 1.0.0.Final
 | org.hibernate:hibernate-core | 5.4.9.Final
 | org.hibernate:hibernate-java8 | 5.4.9.Final
 | org.javassist:javassist | 3.24.0-GA
 | org.jboss:jandex | 2.1.1.Final
 | org.jfree:jcommon | 1.0.23
 | org.jfree:jfreechart | 1.0.19
+| org.joda:joda-money | 0.12
 | org.jvnet.staxex:stax-ex | 1.8.1
 | org.latencyutils:LatencyUtils | 2.0.3
 | org.mortbay.jetty:jetty | 6.1.26
 | org.mortbay.jetty:jetty-util | 6.1.26
 | org.mortbay.jetty:servlet-api | 2.5-20081211
 | org.olap4j:olap4j | 0.9.7.309-JS-3
+| org.openlmis:openlmis-service-util | 3.0.0
 | org.skyscreamer:jsonassert | 1.5.0
 | org.springframework.boot:spring-boot-starter-aop | 2.2.2.RELEASE
 | org.springframework.boot:spring-boot-starter-json | 2.2.2.RELEASE
@@ -311,15 +314,12 @@ Before there were 151 libraries, now there are 182. Of those, 84 have another ve
 |===
 ====
 
-.The same (5)
+.The same (2)
 [%collapsible]
 ====
 [cols="3,1"]
 |===
 | antlr:antlr | 2.7.7
-| org.hibernate.javax.persistence:hibernate-jpa-2.1-api | 1.0.0.Final
-| org.joda:joda-money | 0.12
-| org.openlmis:openlmis-service-util | 3.0.0
 | org.webjars.npm:api-console | 3.0.17
 |===
 ====
