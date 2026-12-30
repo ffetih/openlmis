@@ -38,10 +38,6 @@ public final class RestClients {
       .disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
       .build();
 
-  // a call without an end keeps a thread, and often a connection to the database too
-  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-  private static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
-
   private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
 
   private RestClients() {
@@ -61,11 +57,14 @@ public final class RestClients {
 
   /**
    * Creates a client that reads and writes JSON in the way of Jackson 2, and does not wait forever.
+   * A call without an end keeps a thread, and often a connection to the database too.
    *
+   * @param connectTimeout how long to wait for a connection
+   * @param readTimeout    how long to wait for an answer
    * @return a new client
    */
-  public static RestClient create() {
-    return builder(CONNECT_TIMEOUT, READ_TIMEOUT).build();
+  public static RestClient create(Duration connectTimeout, Duration readTimeout) {
+    return builder(connectTimeout, readTimeout).build();
   }
 
   static RestClient.Builder builder(Duration connectTimeout, Duration readTimeout) {

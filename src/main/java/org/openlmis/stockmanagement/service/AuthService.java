@@ -21,6 +21,7 @@ import java.util.Base64;
 import java.util.Map;
 import org.openlmis.stockmanagement.util.RequestParameters;
 import org.openlmis.stockmanagement.util.ServiceClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -44,7 +45,8 @@ public class AuthService {
   @Value("${auth.server.authorizationUrl}")
   private String authorizationUrl;
 
-  private ServiceClient serviceClient = new ServiceClient();
+  @Autowired
+  private ServiceClient serviceClient;
 
   /**
    * Retrieves access token from the auth service.

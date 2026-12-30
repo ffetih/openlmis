@@ -15,6 +15,7 @@
 
 package org.openlmis.stockmanagement.util;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -50,6 +51,17 @@ public class AfterCommitTest {
     verify(task, never()).run();
 
     TransactionSynchronizationUtils.triggerAfterCommit();
+    verify(task).run();
+  }
+
+  @Test
+  public void shouldNotFailAfterCommit() {
+    doThrow(new IllegalStateException("the service stops")).when(task).run();
+    TransactionSynchronizationManager.initSynchronization();
+
+    AfterCommit.run(task);
+    TransactionSynchronizationUtils.triggerAfterCommit();
+
     verify(task).run();
   }
 

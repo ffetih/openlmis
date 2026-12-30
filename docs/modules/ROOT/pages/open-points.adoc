@@ -7,10 +7,17 @@ What is known, and not done. With the reason, so nobody has to find it out again
 *A stock event keeps its transaction open while it asks other services.* It takes a lock and a connection to the database, and then it asks for the
 program, the facility, the products and the lots. With xref:review.adoc[timeouts, one token and one call for many ids] this is much shorter than before,
 but it is still there. To change it, everything has to be asked first, and the order of locks and checks is what keeps the stock right. That is a change of
-the heart of this service, and it needs tests with several events at the same time first.
+the heart of this service, and it needs tests with several events at the same time first. The order of the work:
+
+. Set `spring.jpa.open-in-view=false`, and repair what breaks. Nobody has set it, so it is on, and a request can keep its connection until the answer is
+sent, also after the transaction. Without this step the next ones do not help. Lazy data that is read outside of a transaction will fail.
+. Write tests that send several events for the same facility and program at once.
+. Ask the other services before the lock, and read the stock cards after it. The other way round the stock is wrong.
+. Ask them at the same time, not one after the other.
 
 *Virtual threads.* One line in the configuration, and not before the point above. Today the number of threads limits how many requests wait for the
-database. With virtual threads all of them would wait there, for the ten connections of the pool.
+database. With virtual threads all of them would wait there, for the ten connections of the pool. The emails need a limit of their own then: today at
+most eight are sent at the same time, and with virtual threads that limit is gone. A load test before and after has to show the gain.
 
 *More than one pod.* Every pod would send the emails about lots that expire. That needs a lock in the database first, for example ShedLock.
 

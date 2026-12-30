@@ -33,7 +33,6 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
 
 public class CacheConfigurationTest {
 
@@ -51,12 +50,12 @@ public class CacheConfigurationTest {
           "auth.server.clientId", "client",
           "auth.server.clientSecret", "secret",
           "auth.server.authorizationUrl", "http://localhost/api/oauth/token")));
+      context.registerBean(ServiceClient.class, () -> serviceClient);
       context.register(CacheConfiguration.class, AuthService.class);
       context.refresh();
 
       // Spring puts a proxy with the cache around the service
       AuthService authService = context.getBean(AuthService.class);
-      ReflectionTestUtils.setField(authService, "serviceClient", serviceClient);
 
       assertEquals("first", authService.obtainAccessToken());
       assertEquals("first", authService.obtainAccessToken());

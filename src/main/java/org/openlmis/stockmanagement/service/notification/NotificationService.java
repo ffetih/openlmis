@@ -43,7 +43,8 @@ public class NotificationService {
   @Value("${notification.url}")
   private String notificationUrl;
 
-  private ServiceClient serviceClient = new ServiceClient();
+  @Autowired
+  private ServiceClient serviceClient;
 
   /**
    * Send an email notification.

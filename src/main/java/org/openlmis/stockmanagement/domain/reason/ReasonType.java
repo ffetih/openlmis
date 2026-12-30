@@ -15,8 +15,6 @@
 
 package org.openlmis.stockmanagement.domain.reason;
 
-import static org.apache.commons.lang3.StringUtils.equalsIgnoreCase;
-
 import lombok.Getter;
 
 public enum ReasonType {
@@ -46,7 +44,7 @@ public enum ReasonType {
    */
   public static ReasonType fromString(String arg) {
     for (ReasonType status : values()) {
-      if (equalsIgnoreCase(arg, status.name())) {
+      if (status.name().equalsIgnoreCase(arg)) {
         return status;
       }
     }

@@ -824,6 +824,7 @@ test org.openlmis.stockmanagement.service.report.ReportServiceTest shouldNotTake
 test org.openlmis.stockmanagement.service.report.ReportServiceTest shouldPrintEveryFormat PASSED
 test org.openlmis.stockmanagement.service.report.ReportServiceTest shouldRefuseUnknownFormat PASSED
 test org.openlmis.stockmanagement.service.report.ReportServiceTest shouldTakeHeaderAndTextsOfTheCountry PASSED
+test org.openlmis.stockmanagement.util.AfterCommitTest shouldNotFailAfterCommit PASSED
 test org.openlmis.stockmanagement.util.AfterCommitTest shouldNotRunAfterRollback PASSED
 test org.openlmis.stockmanagement.util.AfterCommitTest shouldRunNowWithoutTransaction PASSED
 test org.openlmis.stockmanagement.util.AfterCommitTest shouldWaitForCommit PASSED

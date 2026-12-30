@@ -15,8 +15,6 @@
 
 package org.openlmis.stockmanagement.domain.reason;
 
-import static org.apache.commons.lang3.StringUtils.equalsIgnoreCase;
-
 public enum ReasonCategory {
   TRANSFER, ADJUSTMENT, PHYSICAL_INVENTORY, AGGREGATION;
 
@@ -29,7 +27,7 @@ public enum ReasonCategory {
    */
   public static ReasonCategory fromString(String arg) {
     for (ReasonCategory status : values()) {
-      if (equalsIgnoreCase(arg, status.name())) {
+      if (status.name().equalsIgnoreCase(arg)) {
         return status;
       }
     }
