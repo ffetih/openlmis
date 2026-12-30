@@ -4,8 +4,8 @@ What is known, and not done. With the reason, so nobody has to find it out again
 
 == JasperReports stays at 6.5
 
-Version 7.1 is out, and 6.5 is old. Still it stays, because this service does not make every report itself. The report of the physical
-inventory goes to another service:
+Version 7.1 is out, and 6.5 is old. Still it stays, because this service does not print its reports itself. It compiles them and sends
+them to another service:
 
 ----
 stockmanagement -- compiled report, a Java object of JasperReports 6 --> report service --> PDF
@@ -29,6 +29,10 @@ only one kitchen can open. The source is the recipe.
 has none for free, but OpenXava has a stylesheet for it, `jrxml6to7.xsl`, under the LGPL. In a trial with 581 example reports it converted
 488, and 409 of the 411 that could be compared had the same text at the same place. It needs two corrections, and it does not know tables.
 Two of the five templates here have a table, `stockCard` and `stockCardSummary`. Those need Jaspersoft Studio 7, or a new rule in the stylesheet.
+
+The first part of the safety net is there. `ReportTemplatesTest` prints all five templates with fixed data and compares every text, with its place,
+font and background, with a recorded file. Before, two of them were only compiled and never printed, and one was not even that. A new version has to
+print the same.
 
 Until then: compiled reports are Java objects, and reading such objects from a stranger is dangerous. Here they come only from the own
 database, and the API takes only `.jrxml`.
