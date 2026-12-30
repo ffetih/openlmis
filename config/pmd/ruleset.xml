@@ -24,7 +24,8 @@
 
     <rule ref="rulesets/java/codesize.xml/CyclomaticComplexity">
         <properties>
-            <property name="reportLevel" value="11"/>
+            <!-- one more than with PMD 5, because PMD 6 also counts "throw" -->
+            <property name="methodReportLevel" value="12"/>
         </properties>
     </rule>
     <rule ref="rulesets/java/codesize.xml/TooManyMethods"/>

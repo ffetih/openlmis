@@ -43,6 +43,7 @@ import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.repository.ValidReasonAssignmentRepository;
 
 @RunWith(MockitoJUnitRunner.class)
+@SuppressWarnings("PMD.TooManyMethods")
 public class PhysicalInventoryAdjustmentReasonsValidatorTest extends BaseValidatorTest {
 
   @Rule

@@ -75,11 +75,11 @@ public final class PermissionStringDto {
     StringBuilder builder = new StringBuilder(rightName);
 
     if (null != facilityId) {
-      builder = builder.append("|").append(facilityId);
+      builder = builder.append('|').append(facilityId);
     }
 
     if (null != programId) {
-      builder = builder.append("|").append(programId);
+      builder = builder.append('|').append(programId);
     }
 
     return builder.toString();

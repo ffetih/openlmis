@@ -81,7 +81,7 @@ dependencies {
     testImplementation "com.jayway.restassured:rest-assured:2.7.0"
     testImplementation "guru.nidi.raml:raml-tester:0.8.15"
     testImplementation "org.raml:raml-parser:0.8.37"
-    testImplementation "nl.jqno.equalsverifier:equalsverifier:2.4"
+    testImplementation "nl.jqno.equalsverifier:equalsverifier-nodep:3.19.4"
     testImplementation "be.joengenduvel.java.verifiers:to-string:1.0.2"
 
     runtimeOnly fileTree(dir: '/extensions/', include: '*.jar')
@@ -195,10 +195,10 @@ checkstyle {
 }
 
 pmd {
-    toolVersion = '5.4.0'
-    incrementalAnalysis = false // needs PMD 6
+    toolVersion = '6.55.0'
     consoleOutput = true
     ignoreFailures = false
+    ruleSets = [] // or Gradle adds its own rules to the file
     ruleSetFiles = files("config/pmd/ruleset.xml")
     reportsDir = file("build/reports/pmd")
 }
