@@ -22,7 +22,8 @@ This site is the history of that work: for every step what changed, why, and wha
 | 7a | xref:gradle-9.adoc[Gradle 7.6 to 9.9, PMD 6 to 7] | done
 | 7b | xref:java-25.adoc[Java 17 to 25] | done
 | 7c | xref:boot-4-prepare.adoc[Get ready for Spring Boot 4] | done
-| 7d | Spring Boot 4, Hibernate 7 | planned
+| 7d | xref:postgres-17.adoc[PostgreSQL 12 to 17] | done
+| 7e | Spring Boot 4, Hibernate 7 | planned
 | 8 | Jenkins to GitHub Actions | planned
 | 9 | Deployment with Argo CD, and Kubernetes in place of Consul | planned
 |===

@@ -29,7 +29,7 @@ The versions are Spring Boot 3.5.16 and 4.2.1, with Spring Framework 7.1, Spring
 
 | Hibernate 7.4 supports PostgreSQL 14 and later. With an older one it only writes a warning.
 | Look for "version" and "not supported" in the log of the start.
-| *Yes.* The database is PostgreSQL 12.
+| Done in 7d, it was PostgreSQL 12.
 
 | Names of settings changed. Spring Boot ignores a name that it does not know.
 | Add `spring-boot-properties-migrator` for one start and read the log. Then remove it again.

@@ -1,0 +1,127 @@
+= Step 7d: PostgreSQL 12 to 17
+
+Hibernate 7.4, which comes with Spring Boot 4, supports PostgreSQL 14 and later. With version 12 it would start and only write a
+warning. That is the kind of problem nobody sees, so the database goes first, and alone.
+
+PostgreSQL 12 has had no security updates since November 2024. So this step is due anyway.
+
+== What changed?
+
+One line in four compose files:
+
+[source,yaml]
+----
+image: openlmis/postgres:12-debezium   # before
+image: openlmis/postgres:17            # after
+----
+
+The image comes from OpenLMIS and is new, from December 2026. It is based on the official image of PostGIS. The OpenLMIS team has
+tested the old services with it, and describes the upgrade in the https://github.com/OpenLMIS/postgres[repository of the image].
+
+Why not version 18? OpenLMIS runs all its services on one database server. The version has to be one that the others use too.
+
+== Why not the plain postgres image?
+
+It would work, with two additions:
+
+[cols="2,1,1,2"]
+|===
+| | `postgres:17` | `openlmis/postgres:17` | Does this service need it?
+
+| The database `open_lmis`
+| no
+| yes
+| Yes
+
+| The extension `uuid-ossp`
+| off
+| on
+| Yes. A migration uses `uuid_generate_v4()`, and no migration turns the extension on.
+
+| PostGIS
+| no
+| yes
+| No, other services of OpenLMIS do.
+
+| `wal_level = logical`, for Debezium
+| off
+| on
+| No, the reporting of OpenLMIS does.
+|===
+
+The image of OpenLMIS stays for now, for two reasons. All services of OpenLMIS share one database server, so a test should
+use the same one as production. And the old image came from there too, so only the version changes in this step.
+
+It has a price. Updates depend on somebody else: `12-debezium` was not built again after 2021. And it exists only for `amd64`.
+
+In step 9 the service runs alone in Kubernetes. Then the plain image is enough:
+
+[source,yaml]
+----
+db:
+  image: postgres:17
+  environment:
+    POSTGRES_DB: open_lmis
+  volumes:
+    - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql   # CREATE EXTENSION "uuid-ossp";
+----
+
+NOTE: Since version 13 PostgreSQL has `gen_random_uuid()` without any extension. New migrations should use that. The old migration
+cannot change, because Flyway keeps a checksum of every file that ran and stops when it is different.
+
+== How to upgrade a database with data
+
+The tests do not cover this. Every run starts with an empty database, so a new image is enough. A server with data does not start
+with the files of another major version. There are three ways:
+
+[cols="1,2,2,2"]
+|===
+| | Dump and restore | `pg_upgrade` | Logical replication
+
+| How
+| Write everything to a file, read it into the new server.
+| Convert the files of the old server.
+| The new server copies the old one while it runs, then the clients switch.
+
+| Time without service
+| Long, it grows with the data.
+| Minutes, with `--link`.
+| Seconds.
+
+| Way back
+| Easy, the old server is untouched.
+| Easy with a copy. With `--link` not any more, once the new server has started.
+| Easy, the old server is untouched.
+
+| Good for
+| Small databases, and a jump over many versions.
+| Large databases.
+| When the service must not stop. The most work: sequences and changes of the schema are not copied.
+|===
+
+For a small database the first way is the best one:
+
+[source,bash]
+----
+# with the pg_dump of the new version, and with the service stopped
+pg_dump    -h old -U postgres -Fc -f open_lmis.dump open_lmis
+pg_restore -h new -U postgres -d open_lmis --clean --if-exists open_lmis.dump
+psql       -h new -U postgres -d open_lmis -c 'ANALYZE;'
+----
+
+=== What people forget
+
+*After `pg_upgrade`, the indexes on text.* The new image has a newer C library, and that sorts text in another way. An old index is
+then like a dictionary in the order of another alphabet: the row is there, but the search does not find it. `REINDEX DATABASE
+open_lmis;` repairs it. A restore builds all indexes again, so it does not have this problem.
+
+*After `pg_upgrade`, the extensions.* PostGIS stays at the old version until `SELECT postgis_extensions_upgrade();`.
+
+*After a restore, the statistics.* Without `ANALYZE` the server does not know how large the tables are, and the first queries are slow.
+
+*The passwords.* Since version 14 a new password is stored with SCRAM and no longer with MD5. Very old drivers cannot log in with that.
+The driver here can.
+
+*A rehearsal.* Do it once with a copy of the real data, measure the time, and compare the number of rows of the large tables.
+
+OpenLMIS describes `pg_upgrade` from 14 to 17 step by step in the https://github.com/OpenLMIS/postgres[repository of the image].
