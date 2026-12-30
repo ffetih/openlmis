@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [modernize]
+    branches: ['**']
     paths-ignore: ['docs/**', 'deploy/**', '**.md']
   pull_request:
   workflow_dispatch:
@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    # a branch of this repository was built by its push already
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -48,7 +50,7 @@ jobs:
             build/openlmis-test-all.log
 
       - name: Push the image
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/modernize'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for tag in "${GITHUB_SHA::8}" latest; do

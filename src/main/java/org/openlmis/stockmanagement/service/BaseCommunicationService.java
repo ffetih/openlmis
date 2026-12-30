@@ -36,7 +36,7 @@ import org.openlmis.stockmanagement.util.Merger;
 import org.openlmis.stockmanagement.util.PageDto;
 import org.openlmis.stockmanagement.util.RequestHelper;
 import org.openlmis.stockmanagement.util.RequestParameters;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +48,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestOperations;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.type.MapType;
 import tools.jackson.databind.type.TypeFactory;
@@ -66,7 +65,7 @@ public abstract class BaseCommunicationService<T> {
   @Value("${request.maxUrlLength}")
   private int maxUrlLength;
 
-  private RestOperations restTemplate = RestTemplates.create();
+  private ServiceClient serviceClient = new ServiceClient();
 
   protected abstract String getServiceUrl();
 
@@ -123,13 +122,13 @@ public abstract class BaseCommunicationService<T> {
         .setAll(parameters);
 
     try {
-      return runWithTokenRetry(() -> restTemplate.exchange(
+      return runWithTokenRetry(() -> serviceClient.exchange(
           RequestHelper.createUri(url, params),
           HttpMethod.GET,
           createEntity(),
           type)).getBody();
     } catch (HttpStatusCodeException ex) {
-      // rest template will handle 404 as an exception, instead of returning null
+      // the client handles 404 as an exception, instead of returning null
       if (HttpStatus.NOT_FOUND == ex.getStatusCode()) {
         logger.warn(
             "{} matching params does not exist. Params: {}",
@@ -177,14 +176,15 @@ public abstract class BaseCommunicationService<T> {
   protected <P> ServiceResponse<List<P>> tryFindAll(String resourceUrl, Class<P[]> type,
       String etag) {
     String url = getServiceUrl() + getUrl() + resourceUrl;
-    logger.info("permissionStrings url: {}", url);
+    logger.debug("permissionStrings url: {}", url);
 
     try {
-      RequestHeaders headers = RequestHeaders.init().setIfNoneMatch(etag);
-      ResponseEntity<P[]> response = restTemplate.exchange(
-          url, HttpMethod.GET, RequestHelper.createEntity(null, addAuthHeader(headers)), type
-      );
-      logger.info("permissionStrings responseEntity: {}", response);
+      ResponseEntity<P[]> response = runWithTokenRetry(() -> serviceClient.exchange(
+          RequestHelper.createUri(url),
+          HttpMethod.GET,
+          RequestHelper.createEntity(null, createHeadersWithAuth().setIfNoneMatch(etag)),
+          type));
+      logger.debug("permissionStrings responseEntity: {}", response);
 
       if (response.getStatusCode() == HttpStatus.NOT_MODIFIED) {
         return new ServiceResponse<>(null, response.getHeaders(), false);
@@ -265,7 +265,7 @@ public abstract class BaseCommunicationService<T> {
       Class<P> type) {
     String url = getServiceUrl() + getUrl() + resourceUrl;
 
-    ResponseEntity<ResultDto<P>> response = runWithTokenRetry(() -> restTemplate.exchange(
+    ResponseEntity<ResultDto<P>> response = runWithTokenRetry(() -> serviceClient.exchange(
         RequestHelper.createUri(url, parameters),
         HttpMethod.GET,
         createEntity(),
@@ -281,11 +281,11 @@ public abstract class BaseCommunicationService<T> {
     TypeFactory factory = objectMapper.getTypeFactory();
     MapType mapType = factory.constructMapType(HashMap.class, keyType, valueType);
 
-    HttpEntity<Object> entity = createEntity();
     List<Map<K, V>> maps = new ArrayList<>();
 
     for (URI uri : RequestHelper.splitRequest(url, parameters, maxUrlLength)) {
-      ResponseEntity<Map> response = restTemplate.exchange(uri, HttpMethod.GET, entity, Map.class);
+      ResponseEntity<Map> response = runWithTokenRetry(
+          () -> serviceClient.exchange(uri, HttpMethod.GET, createEntity(), Map.class));
       Map<K, V> map = objectMapper.convertValue(response.getBody(), mapType);
       maps.add(map);
     }
@@ -302,7 +302,7 @@ public abstract class BaseCommunicationService<T> {
     List<E[]> arrays = new ArrayList<>();
 
     for (URI uri : RequestHelper.splitRequest(url, parameters, maxUrlLength)) {
-      arrays.add(restTemplate.exchange(uri, method, entity, type).getBody());
+      arrays.add(serviceClient.exchange(uri, method, entity, type).getBody());
     }
 
     E[] body = Merger
@@ -324,7 +324,7 @@ public abstract class BaseCommunicationService<T> {
     List<PageDto<E>> pages = new ArrayList<>();
 
     for (URI uri : RequestHelper.splitRequest(url, parameters, maxUrlLength)) {
-      pages.add(restTemplate.exchange(uri, method, entity, parameterizedType).getBody());
+      pages.add(serviceClient.exchange(uri, method, entity, parameterizedType).getBody());
     }
 
     PageDto<E> body = Merger
@@ -346,7 +346,7 @@ public abstract class BaseCommunicationService<T> {
   protected T createResource(Object payload) {
     URI uri = RequestHelper.createUri(getServiceUrl() + getUrl());
     return runWithTokenRetry(
-        () -> restTemplate.exchange(uri, HttpMethod.POST, createEntity(payload), getResultClass()))
+        () -> serviceClient.exchange(uri, HttpMethod.POST, createEntity(payload), getResultClass()))
         .getBody();
   }
 
@@ -364,12 +364,6 @@ public abstract class BaseCommunicationService<T> {
 
   private <E> HttpEntity<E> createEntity() {
     return RequestHelper.createEntity(createHeadersWithAuth());
-  }
-
-  private RequestHeaders addAuthHeader(RequestHeaders headers) {
-    return null == headers
-        ? RequestHeaders.init().setAuth(authService.obtainAccessToken())
-        : headers.setAuth(authService.obtainAccessToken());
   }
 
   private RequestHeaders createHeadersWithAuth() {

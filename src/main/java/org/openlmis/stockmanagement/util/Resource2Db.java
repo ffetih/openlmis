@@ -74,6 +74,16 @@ public class Resource2Db {
   }
 
   /**
+   * Checks if there is anything in a table.
+   * @param tableName the name of the table (incl schema).
+   * @return true if the table has no rows.
+   */
+  public boolean isEmpty(String tableName) {
+    return Boolean.TRUE.equals(template.queryForObject(
+        "SELECT NOT EXISTS (SELECT 1 FROM " + tableName + ")", Boolean.class));
+  }
+
+  /**
    * Insert into the database (a table) from a Resource with CSV data.
    * @param tableName the name of the table (incl schema) to load the data into.
    * @param resource the Resource as a CSV, with a header, that has the data to load.

@@ -51,14 +51,14 @@ public abstract class BaseReferenceDataServiceTest<T> extends BaseCommunicationS
 
     // when
     when(response.getBody()).thenReturn(instance);
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(service.getResultClass())
     )).thenReturn(response);
 
     T found = service.findOne(id);
 
     // then
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET),
             entityCaptor.capture(), eq(service.getResultClass())
     );
@@ -80,14 +80,14 @@ public abstract class BaseReferenceDataServiceTest<T> extends BaseCommunicationS
     UUID id = UUID.randomUUID();
 
     // when
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(service.getResultClass())
     )).thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND));
 
     T found = service.findOne(id);
 
     // then
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET),
             entityCaptor.capture(), eq(service.getResultClass())
     );
@@ -109,7 +109,7 @@ public abstract class BaseReferenceDataServiceTest<T> extends BaseCommunicationS
     UUID id = UUID.randomUUID();
 
     // when
-    when(restTemplate.exchange(
+    when(serviceClient.exchange(
         any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(service.getResultClass())
     )).thenThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST));
 

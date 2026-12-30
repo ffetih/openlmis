@@ -19,7 +19,7 @@ mkdir -p build/schema
 # one plain image, because the registry of GitHub refuses a new package with attestations
 docker build --progress=plain --provenance=false --sbom=false -t $image . || exit 1
 
-$compose up -d db log || exit 1
+$compose up -d --build db log || exit 1
 for _ in $(seq 60); do $compose exec -T db pg_isready -qh localhost && break; sleep 2; done
 
 failed=0
@@ -31,7 +31,7 @@ check() {
 
 count() { $compose exec -T db psql -U postgres -d open_lmis -Atc "select count(*) from stockmanagement.stock_cards"; }
 
-# the first start loads the demo data, the second one has no profile and must not touch them
+# the first start loads the demo data, the second one must not delete them, and not load them again
 profiles=demo-data,clean-db
 # run.sh starts the jar in another way when there is a folder for extensions
 for extensions in "" "mkdir -p extensions;"; do
@@ -53,7 +53,7 @@ for extensions in "" "mkdir -p extensions;"; do
   echo "$cards stock cards with the profiles: ${profiles:-none}"
   [ "${cards:-0}" -gt 0 ] && [ "$cards" = "${before:-$cards}" ] || { echo "  expected ${before:-some}"; failed=1; }
   before=$cards
-  profiles=
+  profiles=demo-data
 
   # 143 is the answer of Java to a polite stop, 137 is a kill after ten seconds
   docker stop sm >/dev/null

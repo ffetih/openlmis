@@ -72,7 +72,7 @@ public class ProgramReferenceDataServiceTest extends BaseReferenceDataServiceTes
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(program));
 
-    verify(restTemplate).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
+    verify(serviceClient).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         eq(ProgramDto[].class));
 
     URI uri = uriCaptor.getValue();
@@ -92,7 +92,7 @@ public class ProgramReferenceDataServiceTest extends BaseReferenceDataServiceTes
 
     assertTrue(response.isPresent());
 
-    verify(restTemplate).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
+    verify(serviceClient).exchange(uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         eq(ProgramDto[].class));
 
     URI uri = uriCaptor.getValue();

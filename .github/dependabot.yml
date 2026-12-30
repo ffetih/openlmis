@@ -1,0 +1,25 @@
+# Once a month, and small updates together: a pull request for each library is noise that nobody reads.
+# In a fork it has to be switched on: Settings, Advanced Security, Dependabot version updates
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      small:
+        update-types: [minor, patch]
+    ignore:
+      # newer versions have other names and other methods, see docs, step 11
+      - dependency-name: com.github.tomakehurst:wiremock
+      - dependency-name: guru.nidi.raml:raml-tester
+      - dependency-name: org.raml:raml-parser
+  - package-ecosystem: docker
+    directories: [/, /docker/dev, /docker/postgres]
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

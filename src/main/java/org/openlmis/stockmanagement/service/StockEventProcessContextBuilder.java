@@ -235,14 +235,14 @@ public class StockEventProcessContextBuilder {
   }
 
   private List<LotDto> getLots(StockEventDto eventDto) {
-    return eventDto
+    List<UUID> lotIds = eventDto
         .getLineItems()
         .stream()
-        .filter(item -> item.getLotId() != null)
         .map(StockEventLineItemDto::getLotId)
+        .filter(Objects::nonNull)
         .distinct()
-        .map(lotReferenceDataService::findOne)
         .collect(Collectors.toList());
+    return lotReferenceDataService.findByIds(lotIds);
   }
 
   private List<StockCardLineItemReason> getCardReasons(StockEventDto eventDto) {

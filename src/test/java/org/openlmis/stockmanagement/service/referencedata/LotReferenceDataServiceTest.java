@@ -75,7 +75,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(lot));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(LotDto.class)));
 
@@ -97,7 +97,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(lot));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(LotDto.class)));
 
@@ -119,7 +119,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(lot));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(LotDto.class)));
 
@@ -140,7 +140,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(lot));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(LotDto.class)));
 
@@ -154,14 +154,14 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
   @Test
   public void createShouldPostLotAndReturnCreatedInstance() {
     LotDto created = LotDto.builder().id(UUID.randomUUID()).lotCode("NEW1").build();
-    when(restTemplate.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
+    when(serviceClient.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
         eq(LotDto.class))).thenReturn(new ResponseEntity<>(created, HttpStatus.CREATED));
 
     LotDto response = service.create(LotDto.builder().lotCode("NEW1").build());
 
     assertEquals(created, response);
 
-    verify(restTemplate).exchange(uriCaptor.capture(), eq(HttpMethod.POST), entityCaptor.capture(),
+    verify(serviceClient).exchange(uriCaptor.capture(), eq(HttpMethod.POST), entityCaptor.capture(),
         eq(LotDto.class));
     assertEquals(serviceUrl + service.getUrl(), uriCaptor.getValue().toString());
     assertAuthHeader(entityCaptor.getValue());
@@ -171,7 +171,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
   public void createShouldTranslateClientErrorToValidationMessageException() {
     HttpStatusCodeException conflict = mock(HttpStatusCodeException.class);
     when(conflict.getStatusCode()).thenReturn(HttpStatus.CONFLICT);
-    when(restTemplate.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
+    when(serviceClient.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
         eq(LotDto.class))).thenThrow(conflict);
 
     expectedException.expect(ValidationMessageException.class);
@@ -184,7 +184,7 @@ public class LotReferenceDataServiceTest extends BaseReferenceDataServiceTest<Lo
     HttpStatusCodeException serverError = mock(HttpStatusCodeException.class);
     when(serverError.getStatusCode()).thenReturn(HttpStatus.INTERNAL_SERVER_ERROR);
     when(serverError.getResponseBodyAsString()).thenReturn("boom");
-    when(restTemplate.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
+    when(serviceClient.exchange(any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class),
         eq(LotDto.class))).thenThrow(serverError);
 
     expectedException.expect(DataRetrievalException.class);

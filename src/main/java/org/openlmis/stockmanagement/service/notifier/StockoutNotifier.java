@@ -30,6 +30,7 @@ import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.openlmis.stockmanagement.dto.referencedata.LotDto;
 import org.openlmis.stockmanagement.i18n.MessageService;
 import org.openlmis.stockmanagement.service.referencedata.LotReferenceDataService;
+import org.openlmis.stockmanagement.util.AfterCommit;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,7 +53,7 @@ public class StockoutNotifier {
 
   /**
    * Notify users with a certain right for the facility/program that facility has stocked out of a
-   * product.
+   * product. The emails leave when the stock event is saved.
    *
    * @param stockCard StockCard for a product
    * @param rightId right UUID
@@ -62,7 +63,7 @@ public class StockoutNotifier {
         getMessage(NOTIFICATION_STOCKOUT_SUBJECT),
         getMessage(NOTIFICATION_STOCKOUT_CONTENT),
         constructSubstitutionMap(stockCard));
-    stockCardNotifier.notifyStockEditors(stockCard, rightId, params);
+    AfterCommit.run(() -> stockCardNotifier.notifyStockEditors(stockCard, rightId, params));
   }
 
   Map<String, String> constructSubstitutionMap(StockCard stockCard) {

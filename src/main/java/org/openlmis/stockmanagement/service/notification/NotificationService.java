@@ -22,15 +22,16 @@ import java.util.Map;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.openlmis.stockmanagement.util.RequestHelper;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestOperations;
 
 @Service
 public class NotificationService {
@@ -42,7 +43,7 @@ public class NotificationService {
   @Value("${notification.url}")
   private String notificationUrl;
 
-  private RestOperations restTemplate = RestTemplates.create();
+  private ServiceClient serviceClient = new ServiceClient();
 
   /**
    * Send an email notification.
@@ -54,13 +55,9 @@ public class NotificationService {
    */
   public boolean notify(UserDto user, String subject, String content) {
     NotificationDto request = buildNotification(user, subject, content);
-    String url = notificationUrl + "/api/notifications";
 
     try {
-      restTemplate.postForObject(
-          RequestHelper.createUri(url),
-          RequestHelper.createEntity(request, authService.obtainAccessToken()),
-          Object.class);
+      sendWithTokenRetry(request);
     } catch (HttpStatusCodeException ex) {
       logger.error(
           "Unable to send notification. Error code: {}, response message: {}",
@@ -73,6 +70,24 @@ public class NotificationService {
       return false;
     }
     return true;
+  }
+
+  private void sendWithTokenRetry(NotificationDto request) {
+    try {
+      send(request);
+    } catch (HttpClientErrorException.Unauthorized ex) {
+      // the token has (most likely) expired - clear the cache and retry once
+      authService.clearTokenCache();
+      send(request);
+    }
+  }
+
+  private void send(NotificationDto request) {
+    serviceClient.exchange(
+        RequestHelper.createUri(notificationUrl + "/api/notifications"),
+        HttpMethod.POST,
+        RequestHelper.createEntity(request, authService.obtainAccessToken()),
+        Object.class);
   }
 
   private NotificationDto buildNotification(UserDto user, String subject, String content) {

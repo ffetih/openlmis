@@ -135,11 +135,17 @@ public class TestDataInitializer implements CommandLineRunner {
   }
 
   /**
-   * Initializes test data.
+   * Initializes test data, but only in an empty database.
    * @param args command line arguments
    */
   public void run(String... args) throws IOException {
     XLOGGER.entry();
+
+    if (!loader.isEmpty(STOCK_EVENTS_TABLE)) {
+      XLOGGER.warn("There are stock events already, so the demo data are not loaded");
+      XLOGGER.exit();
+      return;
+    }
 
     loader.insertToDbFromCsv(STOCK_CARD_LINE_ITEM_REASONS_TABLE, stockCardLineItemReasonsResource);
     loader.insertToDbFromCsv(

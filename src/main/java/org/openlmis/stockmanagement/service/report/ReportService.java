@@ -44,7 +44,7 @@ import net.sf.jasperreports.pdf.JRPdfExporter;
 import net.sf.jasperreports.poi.export.JRXlsExporter;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.RestClients;
 import org.springframework.stereotype.Service;
 
 /**
@@ -104,7 +104,7 @@ public class ReportService {
         (value instanceof JasperReport || value instanceof DecimalFormat ? objects : data)
             .put(key, value));
 
-    Map<String, Object> result = RestTemplates.toJsonAndBack(data);
+    Map<String, Object> result = RestClients.toJsonAndBack(data);
     result.putAll(objects);
     return result;
   }

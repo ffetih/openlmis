@@ -19,6 +19,9 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -35,12 +38,14 @@ import org.mockito.junit.MockitoJUnitRunner;
 import org.openlmis.stockmanagement.dto.referencedata.OrderableFulfillDto;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.openlmis.stockmanagement.testutils.OrderableFulfillDtoDataBuilder;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpClientErrorException;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -56,7 +61,7 @@ public class OrderableFulfillReferenceDataServiceTest {
   private AuthService authService;
 
   @Mock
-  private RestTemplate restTemplate;
+  private ServiceClient serviceClient;
 
   @InjectMocks
   private OrderableFulfillReferenceDataService service;
@@ -69,7 +74,7 @@ public class OrderableFulfillReferenceDataServiceTest {
 
     when(objectMapper.getTypeFactory()).thenReturn(factory);
     when(authService.obtainAccessToken()).thenReturn("token");
-    ReflectionTestUtils.setField(service, "restTemplate", restTemplate);
+    ReflectionTestUtils.setField(service, "serviceClient", serviceClient);
   }
 
   @Test
@@ -78,7 +83,7 @@ public class OrderableFulfillReferenceDataServiceTest {
     map.put(UUID.randomUUID(), new OrderableFulfillDtoDataBuilder().build());
 
     doReturn(new ResponseEntity<>(map, HttpStatus.OK))
-        .when(restTemplate)
+        .when(serviceClient)
         .exchange(any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(Map.class));
 
     when(objectMapper.convertValue(any(Object.class), any(JavaType.class)))
@@ -87,5 +92,22 @@ public class OrderableFulfillReferenceDataServiceTest {
     Map<UUID, OrderableFulfillDto> result = service.findByIds(Collections.singletonList(id));
 
     assertEquals(result, map);
+  }
+
+  @Test
+  public void shouldRetryWithNewToken() {
+    doThrow(HttpClientErrorException.create(
+        HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
+        .doReturn(new ResponseEntity<>(new HashMap<>(), HttpStatus.OK))
+        .when(serviceClient)
+        .exchange(any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(Map.class));
+
+    when(objectMapper.convertValue(any(Object.class), any(JavaType.class)))
+        .thenReturn(new HashMap<>());
+
+    service.findByIds(Collections.singletonList(id));
+
+    verify(authService).clearTokenCache();
+    verify(authService, times(2)).obtainAccessToken();
   }
 }

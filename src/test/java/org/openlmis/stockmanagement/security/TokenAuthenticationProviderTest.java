@@ -28,7 +28,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * The details of the answer. What a client gets is in TokenCheckIntegrationTest.
@@ -37,10 +37,10 @@ public class TokenAuthenticationProviderTest {
 
   private static final String URL = "http://localhost/check_token";
 
-  private final RestTemplate restTemplate = new RestTemplate();
-  private final MockRestServiceServer authServer = MockRestServiceServer.createServer(restTemplate);
+  private final RestClient.Builder builder = RestClient.builder();
+  private final MockRestServiceServer authServer = MockRestServiceServer.bindTo(builder).build();
   private final TokenAuthenticationProvider provider = new TokenAuthenticationProvider(
-      restTemplate, URL, "client", "secret", "stockmanagement", 0);
+      builder.build(), URL, "client", "secret", "stockmanagement", 0);
 
   @Test
   public void shouldAcceptActiveToken() {

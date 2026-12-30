@@ -218,7 +218,7 @@ public class StockCardService extends StockCardBaseService {
     if (cardDto.hasLot()) {
       cardDto.setLot(lotReferenceDataService.findOne(cardDto.getLot().getId()));
     }
-    assignSourceDestinationReasonNameForLineItems(cardDto);
+    assignSourceDestinationReasonNameForLineItems(singletonList(cardDto));
     return cardDto;
   }
 
@@ -258,23 +258,13 @@ public class StockCardService extends StockCardBaseService {
         : lotReferenceDataService.findByIds(lotIds).stream()
             .collect(Collectors.toMap(LotDto::getId, Function.identity()));
 
-    Set<UUID> facilityNodeIds = collectFacilityNodeIds(dtos);
-    Map<UUID, FacilityDto> facilities = facilityNodeIds.isEmpty()
-        ? emptyMap()
-        : facilityRefDataService.findByIds(facilityNodeIds);
-
     dtos.forEach(dto -> {
       dto.setOrderable(orderables.get(dto.getOrderable().getId()));
       if (dto.hasLot()) {
         dto.setLot(lots.get(dto.getLot().getId()));
       }
-      dto.getLineItems().forEach(lineItemDto -> {
-        StockCardLineItem lineItem = lineItemDto.getLineItem();
-        assignReasonName(lineItem);
-        lineItemDto.setSource(resolveNodeFacility(lineItem.getSource(), facilities));
-        lineItemDto.setDestination(resolveNodeFacility(lineItem.getDestination(), facilities));
-      });
     });
+    assignSourceDestinationReasonNameForLineItems(dtos);
 
     return dtos;
   }
@@ -302,7 +292,7 @@ public class StockCardService extends StockCardBaseService {
     if (node.isRefDataFacility()) {
       return facilities.get(node.getReferenceId());
     }
-    return getFromRefDataOrConvertOrg(node);
+    return convertOrganization(node);
   }
 
   /**
@@ -319,11 +309,11 @@ public class StockCardService extends StockCardBaseService {
     Page<StockCard> page;
     if (!authentication.isClientOnly()) {
       UserDto user = authenticationHelper.getCurrentUser();
-      LOGGER.info("list of ids:" + ids);
+      LOGGER.debug("list of ids: {}", ids);
 
       PermissionStrings.Handler handler = permissionService.getPermissionStrings(user.getId());
       Set<PermissionStringDto> permissionStrings = handler.get();
-      LOGGER.info("list of permission strings:" + permissionStrings);
+      LOGGER.debug("list of permission strings: {}", permissionStrings);
 
       Set<UUID> facilityIds = new HashSet<>();
       Set<UUID> programIds = new HashSet<>();
@@ -336,8 +326,8 @@ public class StockCardService extends StockCardBaseService {
             facilityIds.add(permission.getFacilityId());
             programIds.add(permission.getProgramId());
           });
-      LOGGER.info("list of facility ids:" + facilityIds);
-      LOGGER.info("list of program ids:" + programIds);
+      LOGGER.debug("list of facility ids: {}", facilityIds);
+      LOGGER.debug("list of program ids: {}", programIds);
 
       if (isEmpty(ids)) {
         page = cardRepository.findByFacilityIdInAndProgramIdIn(facilityIds, programIds, pageable);
@@ -402,13 +392,18 @@ public class StockCardService extends StockCardBaseService {
     return cardRepository.save(card);
   }
 
-  private void assignSourceDestinationReasonNameForLineItems(StockCardDto stockCardDto) {
-    stockCardDto.getLineItems().forEach(lineItemDto -> {
+  private void assignSourceDestinationReasonNameForLineItems(List<StockCardDto> dtos) {
+    Set<UUID> facilityNodeIds = collectFacilityNodeIds(dtos);
+    Map<UUID, FacilityDto> facilities = facilityNodeIds.isEmpty()
+        ? emptyMap()
+        : facilityRefDataService.findByIds(facilityNodeIds);
+
+    dtos.forEach(dto -> dto.getLineItems().forEach(lineItemDto -> {
       StockCardLineItem lineItem = lineItemDto.getLineItem();
       assignReasonName(lineItem);
-      lineItemDto.setSource(getFromRefDataOrConvertOrg(lineItem.getSource()));
-      lineItemDto.setDestination(getFromRefDataOrConvertOrg(lineItem.getDestination()));
-    });
+      lineItemDto.setSource(resolveNodeFacility(lineItem.getSource(), facilities));
+      lineItemDto.setDestination(resolveNodeFacility(lineItem.getDestination(), facilities));
+    }));
   }
 
   private void assignReasonName(StockCardLineItem lineItem) {
@@ -422,22 +417,13 @@ public class StockCardService extends StockCardBaseService {
     }
   }
 
-  private FacilityDto getFromRefDataOrConvertOrg(Node node) {
-    if (node == null) {
-      return null;
-    }
-
-    if (node.isRefDataFacility()) {
-      LOGGER.debug("Calling ref data to retrieve facility info for line item");
-      return facilityRefDataService.findOne(node.getReferenceId());
+  private FacilityDto convertOrganization(Node node) {
+    Organization org = organizationRepository.findById(node.getReferenceId()).orElse(null);
+    if (null != org) {
+      return FacilityDto.createFrom(org);
     } else {
-      Organization org = organizationRepository.findById(node.getReferenceId()).orElse(null);
-      if (null != org) {
-        return FacilityDto.createFrom(org);
-      } else {
-        LOGGER.warn("Could not find any organization matching node id {}", node.getReferenceId());
-        return FacilityDto.createFrom(new Organization());
-      }
+      LOGGER.warn("Could not find any organization matching node id {}", node.getReferenceId());
+      return FacilityDto.createFrom(new Organization());
     }
   }
 

@@ -12,14 +12,14 @@ After step 11 the code was read once more from the beginning. Most of this is ol
 | `xlsx` is sent with the type of a PDF, and so is `XLS` | the right type | done
 | One failed connection stops the emails to everybody else | catch it for each receiver | done
 | Checkstyle does not see a static import of the helpers of Spring | a prefix in the rule | done
-| Calls to other services wait forever | timeouts, with `RestClient` | planned
-| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | planned
-| The email about a stockout can leave before the commit | after the commit | planned
-| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
-| One call for each lot and each facility | one call for all | planned
-| The reports are compiled again for each request | keep them | planned
-| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions, Dependabot | planned
-| Lists of permissions are in the log | `DEBUG` | planned
+| Calls to other services wait forever | timeouts: 5 seconds to connect, 60 to answer | done
+| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | done
+| The email about a stockout can leave before the commit | after the commit | done
+| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | xref:open-points.adoc[later]
+| One call for each lot and each facility | one call for all | done
+| The reports are compiled again for each request | keep them | done
+| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions for all branches, Dependabot | done
+| Lists of permissions are in the log | `DEBUG` | done
 | With more than one pod every pod sends the emails about expiry | a lock, before `replicas: 2` | later
 | Virtual threads | after the transactions, or they all wait for the database | later
 |===
@@ -48,3 +48,55 @@ cannot look like another one.
 
 *A static import is another import.* The rule `IllegalImport` of xref:libraries.adoc[step 11] compared the whole name, and `CollectionUtils.isEmpty` is
 not `CollectionUtils`. As a prefix it finds both.
+
+== Calls to other services
+
+*A call without an end.* `RestTemplate` has no timeout. When another service takes the connection and says nothing, the thread waits forever, and with it
+often a connection to the database. A few of those, and this service does not answer either. Now it waits 5 seconds for a connection and 60 for an
+answer. The test has a server that accepts everything and never replies.
+
+*A cache that was never there.* `AuthService` had `@Cacheable` for the token, and nobody had written `@EnableCaching`. Spring says nothing about that. So
+every call to another service was two calls, the first one for a new token.
+
+----
+before:  token, lots,  token, orderables,  token, facility
+now:     token, lots,         orderables,         facility
+----
+
+*The order mattered.* A token expires. With a cache the old one is still used, and the answer is 401. The code for that existed, but three places did not
+use it: the permissions of a user, what can be fulfilled by what, and the emails. They had worked only because there was no cache. So first those three
+learned to ask for a new token and try once more, and then the cache was switched on.
+
+After that the client itself was replaced, see xref:rest-client.adoc[RestTemplate to RestClient].
+
+== The email that came too early
+
+The email about a stockout started in the middle of the transaction, in another thread. When something failed after that, the stock event was rolled
+back, and the email was already gone. Nobody can roll back an email.
+
+----
+before:  save the event -> email -> more work -> commit, or rollback
+now:     save the event -> more work -> commit -> email
+----
+
+`AfterCommit` registers the email with the transaction of Spring. The text is still made before the commit, because it needs data from the database.
+
+== One question instead of many
+
+A stock event with 200 lots asked the reference data 200 times, once for each lot. The method for many ids existed already, and another part of the code
+used it. The same was true for the facilities of a stock card: every line asked for its source and its destination, also when it was always the same one.
+
+A lot that does not exist is simply missing in the answer. Before, it was a `null` in the list.
+
+== Things around the code
+
+*Branches.* GitHub Actions built only `modernize`, so a branch was tested on one laptop. Now every branch is built. Only `modernize` pushes an image.
+
+*Versions.* This whole project exists because nobody looked for some years. Dependabot looks every month now. Small updates come together in one pull
+request, and the tests decide. Large ones come alone, because somebody has to read about them first.
+
+*The log.* The permissions of a user were written to the log at every request. That is a lot of text, and it does not belong there. It is `DEBUG` now.
+Three messages had no value in them, because they used `%s` or nothing where SLF4J wants `{}`.
+
+*Reports.* The reports in the jar were compiled again for every PDF. They cannot change while the service runs, so once is enough. Those from the
+database are still compiled each time, because somebody can upload a new one.

@@ -1,5 +1,9 @@
 // written by scripts/dependencies.sh, do not edit
 // before 151, now 178: changed 83, gone 66, new 93, same 2
+// older than wanted: com.fasterxml.jackson.core:jackson-annotations 2.22 -> 2.21
+// older than wanted: com.fasterxml.jackson.core:jackson-core 2.22.4 -> 2.21.9
+// older than wanted: com.fasterxml.jackson.core:jackson-databind 2.22.4 -> 2.21.9
+// older than wanted: com.fasterxml.jackson.dataformat:jackson-dataformat-xml 2.22.4 -> 2.21.9
 
 Before there were 151 libraries, now there are 178. Of those, 83 have another version,
 93 are new and 2 are the same. 66 are gone.
@@ -321,5 +325,22 @@ Before there were 151 libraries, now there are 178. Of those, 83 have another ve
 |===
 | antlr:antlr | 2.7.7
 | org.webjars.npm:api-console | 3.0.17
+|===
+====
+
+=== Older than another library wants
+
+The version of Spring Boot or of `build.gradle` won. Most of the time that is fine.
+
+.Older (4)
+[%collapsible]
+====
+[cols="3,1,1"]
+|===
+| *Library* | *wanted* | *taken*
+| com.fasterxml.jackson.core:jackson-annotations | 2.22 | 2.21
+| com.fasterxml.jackson.core:jackson-core | 2.22.4 | 2.21.9
+| com.fasterxml.jackson.core:jackson-databind | 2.22.4 | 2.21.9
+| com.fasterxml.jackson.dataformat:jackson-dataformat-xml | 2.22.4 | 2.21.9
 |===
 ====

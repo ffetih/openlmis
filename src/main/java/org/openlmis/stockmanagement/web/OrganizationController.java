@@ -92,7 +92,7 @@ public class OrganizationController {
   public ResponseEntity<Organization> updateOrganization(
       @PathVariable("id") UUID id, @RequestBody Organization organization) {
     permissionService.canManageOrganizations();
-    LOGGER.debug("Try to update organization with id: ", id.toString());
+    LOGGER.debug("Try to update organization with id: {}", id);
     checkIsValidUpdateModel(id, organization);
     organization.setId(id);
     return new ResponseEntity<>(organizationRepository.save(organization), OK);

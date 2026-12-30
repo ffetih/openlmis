@@ -18,7 +18,7 @@ image: openlmis/postgres:17            # after
 The image comes from OpenLMIS and is new, from December 2026. It is based on the official image of PostGIS. The OpenLMIS team has
 tested the old services with it, and describes the upgrade in the https://github.com/OpenLMIS/postgres[repository of the image].
 
-Why not version 18? OpenLMIS runs all its services on one database server. The version has to be one that the others use too.
+Why not version 18? That came later, in xref:postgres-18.adoc[step 12]. OpenLMIS runs all its services on one database server. The version has to be one that the others use too.
 
 == Why not the plain postgres image?
 

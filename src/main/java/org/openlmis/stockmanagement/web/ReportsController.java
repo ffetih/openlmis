@@ -84,8 +84,8 @@ public class ReportsController {
       @RequestParam("facility") UUID facility,
       @RequestParam(defaultValue = "en") String lang,
       @RequestParam(required = false, defaultValue = "true") Boolean showInDoses) {
-    LOGGER.info("Try to generate stock card summaries report by program %s and facility %s.",
-        program.toString(), facility.toString());
+    LOGGER.info("Try to generate stock card summaries report by program {} and facility {}.",
+        program, facility);
     permissionService.canViewStockCard(program, facility);
     byte[] report =
         reportService.generateStockCardSummariesReport(program, facility, lang, showInDoses);

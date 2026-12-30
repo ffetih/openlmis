@@ -66,7 +66,7 @@ public class OrderableReferenceDataServiceTest extends BaseReferenceDataServiceT
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(product));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(OrderableDto.class)));
 
@@ -87,7 +87,7 @@ public class OrderableReferenceDataServiceTest extends BaseReferenceDataServiceT
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(product));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(OrderableDto.class)));
 
@@ -108,7 +108,7 @@ public class OrderableReferenceDataServiceTest extends BaseReferenceDataServiceT
     assertThat(response, hasSize(1));
     assertThat(response, hasItem(product));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(OrderableDto.class)));
 

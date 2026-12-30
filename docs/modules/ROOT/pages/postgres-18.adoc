@@ -1,0 +1,75 @@
+= Step 12: PostgreSQL 17 to 18, with an image of our own
+
+xref:postgres-17.adoc[Step 7d] stayed with version 17 and with the image of OpenLMIS, because all services of OpenLMIS share one server. Here this
+service runs alone, with its own database. So both reasons are gone.
+
+== The image
+
+[source,dockerfile]
+----
+FROM postgres:18
+ENV POSTGRES_DB=open_lmis
+COPY init.sql /docker-entrypoint-initdb.d/   # CREATE EXTENSION "uuid-ossp";
+----
+
+That is all this service needs. PostGIS and the settings for Debezium belong to other services.
+
+The tests, `scripts/image.sh` and Kubernetes use the same image. Before, the tests had one from OpenLMIS and the cluster had the plain one with a
+ConfigMap. GitHub Actions builds it only when its folder changes, and the tag is the version with the commit: `18-1a2b3c4d`.
+
+== The folder has moved
+
+The official image keeps its data in another place since version 18:
+
+[cols="1,2,2"]
+|===
+| | up to 17 | from 18
+
+| `PGDATA` | `/var/lib/postgresql/data` | `/var/lib/postgresql/18/docker`
+| Mount the volume at | `/var/lib/postgresql/data` | `/var/lib/postgresql`
+|===
+
+A volume at the old place is not found, and the image stops with an error. That is good. A database that starts empty and says nothing would be worse.
+
+The new way has the version in the path. So two versions fit on one disk, and that is the way back.
+
+== The upgrade in Kubernetes
+
+A new major version does not read the files of the old one. The database is small, so: dump and restore.
+
+The difficult part is Argo CD. It keeps the cluster equal to Git, so nobody can stop the service by hand: a moment later it runs again. And it must be
+stopped. A service that finds an empty database creates all tables, and then the restore fails.
+
+So every step is a commit:
+
+[cols="1,3,3"]
+|===
+| | Commit | By hand
+
+| 1 | `replicas: 0` for the service |
+| 2 | | count the rows, and write the dump to a file
+| 3 | the image and the mount of version 18 |
+| 4 | | restore, `ANALYZE`, count again and compare
+| 5 | `replicas: 1` |
+|===
+
+[source,bash]
+----
+db="kubectl -n openlmis exec -i postgres-0 --"
+$db psql -U postgres -d open_lmis -At < scripts/count-rows.sql > before.txt
+$db pg_dump -U postgres -Fc open_lmis > open_lmis.dump
+
+# version 18 starts, with an empty database
+
+$db pg_restore -U postgres --exit-on-error -d open_lmis < open_lmis.dump
+$db psql -U postgres -d open_lmis -c 'ANALYZE'
+$db psql -U postgres -d open_lmis -At < scripts/count-rows.sql > after.txt
+diff before.txt after.txt && echo SAME
+----
+
+*The way back:* the files of version 17 are still on the same disk, in the folder `pgdata`. `git revert` of commit 3 starts the old database with the old
+data. After some days without trouble the folder can go.
+
+== What did not change
+
+No line of Java, and no migration. All tests ran with version 18 before the cluster saw it.

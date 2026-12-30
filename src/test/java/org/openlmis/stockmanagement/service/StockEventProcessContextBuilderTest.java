@@ -20,6 +20,7 @@ import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.UUID;
 import org.junit.After;
 import org.junit.Before;
@@ -124,7 +125,8 @@ public class StockEventProcessContextBuilderTest {
     when(orderableReferenceDataService
         .findAll())
         .thenReturn(approvedProductDtos);
-    when(lotReferenceDataService.findOne(lotId)).thenReturn(lot);
+    when(lotReferenceDataService.findByIds(Collections.singletonList(lotId)))
+        .thenReturn(Collections.singletonList(lot));
 
     //when
     StockEventProcessContext context = contextBuilder.buildContext(stockEventDto);

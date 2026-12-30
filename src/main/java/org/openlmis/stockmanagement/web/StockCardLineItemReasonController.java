@@ -148,7 +148,7 @@ public class StockCardLineItemReasonController extends BaseController {
     reasonService.checkUpdateReasonIdExists(reasonId);
 
     profiler.start("CONVERT_TO_DOMAIN");
-    LOGGER.debug("Try to update stock card line item reason with id: ", reasonId.toString());
+    LOGGER.debug("Try to update stock card line item reason with id: {}", reasonId);
     reason.setId(reasonId);
     StockCardLineItemReason domain = StockCardLineItemReason.newInstance(reason);
 

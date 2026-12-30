@@ -22,6 +22,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.service.notification.NotificationChannelDto.EMAIL;
@@ -39,11 +40,14 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.service.AuthService;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestTemplate;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NotificationServiceTest {
@@ -57,7 +61,7 @@ public class NotificationServiceTest {
   private AuthService authService;
 
   @Mock
-  private RestTemplate restTemplate;
+  private ServiceClient serviceClient;
 
   @InjectMocks
   private NotificationService notificationService;
@@ -66,7 +70,7 @@ public class NotificationServiceTest {
   public void setUp() {
     when(authService.obtainAccessToken()).thenReturn(ACCESS_TOKEN);
 
-    ReflectionTestUtils.setField(notificationService, "restTemplate", restTemplate);
+    ReflectionTestUtils.setField(notificationService, "serviceClient", serviceClient);
     ReflectionTestUtils.setField(notificationService, "notificationUrl", BASE_URL);
   }
 
@@ -78,8 +82,7 @@ public class NotificationServiceTest {
 
     ArgumentCaptor<HttpEntity> captor = ArgumentCaptor.forClass(HttpEntity.class);
 
-    verify(restTemplate).postForObject(eq(
-        new URI(NOTIFICATION_URL)),
+    verify(serviceClient).exchange(eq(new URI(NOTIFICATION_URL)), eq(HttpMethod.POST),
         captor.capture(), eq(Object.class));
 
     assertEquals(
@@ -93,10 +96,25 @@ public class NotificationServiceTest {
 
   @Test
   public void shouldNotThrowWhenServiceDoesNotAnswer() {
-    when(restTemplate.postForObject(any(URI.class), any(), eq(Object.class)))
+    when(serviceClient.exchange(
+        any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class)))
         .thenThrow(new ResourceAccessException("Connection refused"));
 
     assertFalse(notificationService.notify(mock(UserDto.class), MAIL_SUBJECT, MAIL_CONTENT));
+  }
+
+  @Test
+  public void shouldRetryWithNewToken() {
+    when(serviceClient.exchange(
+        any(URI.class), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class)))
+        .thenThrow(HttpClientErrorException.create(
+            HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
+        .thenReturn(null);
+
+    assertTrue(notificationService.notify(mock(UserDto.class), MAIL_SUBJECT, MAIL_CONTENT));
+
+    verify(authService).clearTokenCache();
+    verify(authService, times(2)).obtainAccessToken();
   }
 
   private NotificationDto getNotificationRequest(UserDto user) {

@@ -17,7 +17,7 @@ package org.openlmis.stockmanagement.security;
 
 import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.RestClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -102,7 +102,7 @@ public class ResourceServerSecurityConfiguration {
       @Value("${auth.server.clientSecret}") String clientSecret,
       @Value("${auth.resourceId}") String resourceId,
       @Value("${auth.server.invalidToken.retryLimit}") int invalidTokenRetryLimit) {
-    return new TokenAuthenticationProvider(RestTemplates.create(), checkTokenUrl, clientId,
+    return new TokenAuthenticationProvider(RestClients.create(), checkTokenUrl, clientId,
         clientSecret, resourceId, invalidTokenRetryLimit);
   }
 

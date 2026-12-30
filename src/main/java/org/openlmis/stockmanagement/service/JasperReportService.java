@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import net.sf.jasperreports.engine.JRException;
@@ -76,6 +77,7 @@ public class JasperReportService {
   private final StockCardSummariesService stockCardSummariesService;
   private final ReportService reportService;
   private final MessageService messageService;
+  private final Map<String, JasperReport> compiledReports = new ConcurrentHashMap<>();
 
   @Value("${dateFormat}")
   private String dateFormat;
@@ -282,7 +284,12 @@ public class JasperReportService {
     return orderable.getNetContent();
   }
 
+  // these reports are part of the jar, so they never change
   JasperReport compileReportFromTemplateUrl(String templateUrl) {
+    return compiledReports.computeIfAbsent(templateUrl, this::compile);
+  }
+
+  private JasperReport compile(String templateUrl) {
     try (InputStream inputStream = getClass().getResourceAsStream(templateUrl)) {
 
       return JasperCompileManager.compileReport(inputStream);

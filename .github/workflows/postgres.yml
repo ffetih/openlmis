@@ -1,0 +1,30 @@
+# The image of the database. It changes rarely, so it has a build and a version of its own.
+name: postgres
+on:
+  push:
+    branches: [modernize]
+    paths: ['docker/postgres/**', '.github/workflows/postgres.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/openlmis-postgres
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build, try and push the image
+        run: |
+          tag="18-${GITHUB_SHA::8}"
+          # one plain image, like the one of the service
+          docker build --pull --provenance=false --sbom=false -t "$IMAGE:$tag" docker/postgres
+
+          docker run -d --name db -e POSTGRES_PASSWORD=test "$IMAGE:$tag"
+          for _ in $(seq 60); do docker exec db pg_isready -qh localhost && break; sleep 1; done
+          docker exec db psql -U postgres -d open_lmis -Atc "select version(), uuid_generate_v4()"
+
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$tag"
+          echo "Image: \`$IMAGE:$tag\`" >> "$GITHUB_STEP_SUMMARY"

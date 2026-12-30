@@ -20,7 +20,7 @@ import static org.openlmis.stockmanagement.util.RequestHelper.createUri;
 import java.util.Base64;
 import java.util.Map;
 import org.openlmis.stockmanagement.util.RequestParameters;
-import org.openlmis.stockmanagement.util.RestTemplates;
+import org.openlmis.stockmanagement.util.ServiceClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -29,11 +29,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestOperations;
 
 @Service
 public class AuthService {
   public static final String ACCESS_TOKEN = "access_token";
+  public static final String TOKEN_CACHE = "token";
 
   @Value("${auth.server.clientId}")
   private String clientId;
@@ -44,14 +44,14 @@ public class AuthService {
   @Value("${auth.server.authorizationUrl}")
   private String authorizationUrl;
 
-  private RestOperations restTemplate = RestTemplates.create();
+  private ServiceClient serviceClient = new ServiceClient();
 
   /**
    * Retrieves access token from the auth service.
    *
    * @return token.
    */
-  @Cacheable("token")
+  @Cacheable(cacheNames = AuthService.TOKEN_CACHE, sync = true)
   public String obtainAccessToken() {
     String plainCreds = clientId + ":" + clientSecret;
     String base64Creds = Base64.getEncoder().encodeToString(plainCreds.getBytes());
@@ -65,14 +65,14 @@ public class AuthService {
         .init()
         .set("grant_type", "client_credentials");
 
-    ResponseEntity<?> response = restTemplate.exchange(
+    ResponseEntity<?> response = serviceClient.exchange(
         createUri(authorizationUrl, params), HttpMethod.POST, request, Object.class
     );
 
     return ((Map<String, String>) response.getBody()).get(ACCESS_TOKEN);
   }
 
-  @CacheEvict(cacheNames = "token", allEntries = true)
+  @CacheEvict(cacheNames = AuthService.TOKEN_CACHE, allEntries = true)
   public void clearTokenCache() {
     // Intentionally blank
   }

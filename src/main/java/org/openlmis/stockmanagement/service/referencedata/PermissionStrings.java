@@ -54,7 +54,7 @@ public class PermissionStrings {
     public synchronized Set<PermissionStringDto> get() {
       ServiceResponse<List<String>> response = userReferenceDataService
           .getPermissionStrings(userId, etag);
-      LOGGER.info("permissionStrings response:" + response);
+      LOGGER.debug("permissionStrings response: {}", response);
 
       if (response.isModified()) {
         permissionStrings = PermissionStringDto.from(response.getBody());

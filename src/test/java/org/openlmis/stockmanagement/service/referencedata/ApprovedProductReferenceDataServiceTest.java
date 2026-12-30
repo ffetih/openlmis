@@ -78,7 +78,7 @@ public class ApprovedProductReferenceDataServiceTest
     assertEquals(1, result.getOrderablesPage().getTotalElements());
     assertEquals(approvedProduct.getOrderable(), result.getOrderablesPage().getContent().get(0));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(ApprovedProductDto.class)));
 
@@ -109,7 +109,7 @@ public class ApprovedProductReferenceDataServiceTest
     assertEquals(1, result.getOrderablesPage().getTotalElements());
     assertEquals(approvedProduct.getOrderable(), result.getOrderablesPage().getContent().get(0));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET), entityCaptor.capture(),
         refEq(new DynamicPageTypeReference<>(ApprovedProductDto.class)));
 

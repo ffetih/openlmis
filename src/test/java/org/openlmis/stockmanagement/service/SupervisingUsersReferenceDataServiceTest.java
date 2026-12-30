@@ -61,7 +61,7 @@ public class SupervisingUsersReferenceDataServiceTest
     assertThat(userDtos, hasSize(1));
     assertThat(userDtos, hasItem(userDto));
 
-    verify(restTemplate).exchange(
+    verify(serviceClient).exchange(
         uriCaptor.capture(), eq(HttpMethod.GET),
         entityCaptor.capture(), eq(UserDto[].class)
     );
