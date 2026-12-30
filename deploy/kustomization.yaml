@@ -11,7 +11,7 @@ labels:
 # the start of the commit id, see .github/workflows/build.yml
 images:
   - name: ghcr.io/ffetih/openlmis-stockmanagement
-    newTag: "cc52d73b"
+    newTag: "3f68f44d"
 
 # the name of a generated ConfigMap ends with a hash, so a change starts the pods again
 configMapGenerator:
