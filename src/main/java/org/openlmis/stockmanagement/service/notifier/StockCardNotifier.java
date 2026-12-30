@@ -18,7 +18,7 @@ package org.openlmis.stockmanagement.service.notifier;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
-import org.apache.commons.lang.text.StrSubstitutor;
+import org.apache.commons.lang3.text.StrSubstitutor;
 import org.openlmis.stockmanagement.domain.card.StockCard;
 import org.openlmis.stockmanagement.dto.referencedata.SupervisoryNodeDto;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;

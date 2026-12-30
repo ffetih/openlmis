@@ -17,8 +17,8 @@ package org.openlmis.stockmanagement.service;
 
 import static org.openlmis.stockmanagement.util.RequestHelper.createUri;
 
+import java.util.Base64;
 import java.util.Map;
-import org.apache.commons.codec.binary.Base64;
 import org.openlmis.stockmanagement.util.RequestParameters;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
@@ -54,9 +54,7 @@ public class AuthService {
   @Cacheable("token")
   public String obtainAccessToken() {
     String plainCreds = clientId + ":" + clientSecret;
-    byte[] plainCredsBytes = plainCreds.getBytes();
-    byte[] base64CredsBytes = Base64.encodeBase64(plainCredsBytes);
-    String base64Creds = new String(base64CredsBytes);
+    String base64Creds = Base64.getEncoder().encodeToString(plainCreds.getBytes());
 
     HttpHeaders headers = new HttpHeaders();
     headers.add("Authorization", "Basic " + base64Creds);

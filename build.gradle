@@ -28,17 +28,6 @@ repositories {
     maven { url "https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts"}
 }
 
-dependencyManagement {
-    dependencies {
-        // REST-assured 2.7 needs Groovy 2, and Spring Boot 2.7 brings Groovy 3. Only the tests use it.
-        dependencySet(group: 'org.codehaus.groovy', version: '2.5.23') {
-            entry 'groovy'
-            entry 'groovy-json'
-            entry 'groovy-xml'
-        }
-    }
-}
-
 dependencies {
     implementation "org.springframework.boot:spring-boot-starter-actuator"
     implementation "io.micrometer:micrometer-registry-prometheus"
@@ -65,7 +54,6 @@ dependencies {
     implementation "net.sf.jasperreports:jasperreports:6.5.1"
     implementation "net.sf.jasperreports:jasperreports-fonts:6.0.0"
     implementation "org.slf4j:slf4j-ext"
-    implementation "com.github.tomakehurst:wiremock:1.58"
 
     annotationProcessor 'org.projectlombok:lombok:1.18.22'
     implementation group: 'javax.interceptor', name: 'javax.interceptor-api', version: '1.2'
@@ -77,7 +65,8 @@ dependencies {
     testImplementation "org.springframework:spring-test"
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.22'
 
-    testImplementation "com.jayway.restassured:rest-assured:2.7.0"
+    testImplementation "com.github.tomakehurst:wiremock:1.58"
+    testImplementation "io.rest-assured:rest-assured"
     testImplementation "guru.nidi.raml:raml-tester:0.8.15"
     testImplementation "org.raml:raml-parser:0.8.37"
     testImplementation "nl.jqno.equalsverifier:equalsverifier-nodep:3.19.4"

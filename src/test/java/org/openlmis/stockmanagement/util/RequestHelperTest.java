@@ -28,7 +28,7 @@ import com.google.common.collect.Lists;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.util.List;
-import org.apache.commons.lang.RandomStringUtils;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Test;
 import org.openlmis.stockmanagement.service.RequestHeaders;
 import org.springframework.http.HttpEntity;
