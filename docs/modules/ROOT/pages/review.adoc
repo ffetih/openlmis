@@ -15,7 +15,7 @@ After step 11 the code was read once more from the beginning. Most of this is ol
 | Calls to other services wait forever | timeouts: 5 seconds to connect, 60 to answer | done
 | Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | done
 | The email about a stockout can leave before the commit | after the commit | done
-| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
+| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | xref:open-points.adoc[later]
 | One call for each lot and each facility | one call for all | done
 | The reports are compiled again for each request | keep them | done
 | Branches without a pull request are not built, and nobody watches the versions | GitHub Actions for all branches, Dependabot | done

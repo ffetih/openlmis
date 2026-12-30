@@ -16,7 +16,7 @@ updates:
       - dependency-name: guru.nidi.raml:raml-tester
       - dependency-name: org.raml:raml-parser
   - package-ecosystem: docker
-    directories: [/, /docker/dev]
+    directories: [/, /docker/dev, /docker/postgres]
     schedule:
       interval: monthly
   - package-ecosystem: github-actions

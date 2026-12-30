@@ -36,14 +36,14 @@ This site is the history of that work: for every step what changed, why, and wha
 | 9a | xref:consul.adoc[Without Consul] | done
 | 9b | xref:kubernetes.adoc[Kubernetes, with k3d] | done
 | 9c | xref:argocd.adoc[Deployment with Argo CD] | done
-| 9d | The folders of the project | planned
+| 9d | The folders of the project | xref:open-points.adoc[later]
 | 10a | xref:reports-as-source.adoc[Keep reports as source, not compiled] | done
 | 10b | xref:jasper-7.adoc[JasperReports 6.5 to 7.1] | done
 | 10c | xref:reports-here.adoc[Print the reports here, without the report service] | done
 | 11 | xref:libraries.adoc[The older libraries: Guava, Commons IO, Commons CSV] | done
-| 12 | PostgreSQL 17 to 18, with an image of our own | planned
+| 12 | xref:postgres-18.adoc[PostgreSQL 17 to 18, with an image of our own] | done
 | 13a | xref:clean-db.adoc[Delete the database only when somebody asks] | done
-| 13b | xref:review.adoc[What a review found] | started
+| 13b | xref:review.adoc[What a review found] | done
 | 13c | xref:rest-client.adoc[RestTemplate to RestClient] | done
 |===
 

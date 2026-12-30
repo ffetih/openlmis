@@ -19,7 +19,7 @@ mkdir -p build/schema
 # one plain image, because the registry of GitHub refuses a new package with attestations
 docker build --progress=plain --provenance=false --sbom=false -t $image . || exit 1
 
-$compose up -d db log || exit 1
+$compose up -d --build db log || exit 1
 for _ in $(seq 60); do $compose exec -T db pg_isready -qh localhost && break; sleep 2; done
 
 failed=0

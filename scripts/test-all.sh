@@ -9,7 +9,7 @@ mkdir -p build
 
 { docker compose rm -sfv; docker compose down; } >/dev/null 2>&1
 docker compose build stockmanagement || exit 1
-docker compose up -d db log || exit 1
+docker compose up -d --build db log || exit 1
 for _ in $(seq 60); do docker compose exec -T db pg_isready -qh localhost && break; sleep 2; done
 
 log=../openlmis-test-all.log

@@ -2,6 +2,21 @@
 
 What is known, and not done. With the reason, so nobody has to find it out again.
 
+== Larger ones
+
+*A stock event keeps its transaction open while it asks other services.* It takes a lock and a connection to the database, and then it asks for the
+program, the facility, the products and the lots. With xref:review.adoc[timeouts, one token and one call for many ids] this is much shorter than before,
+but it is still there. To change it, everything has to be asked first, and the order of locks and checks is what keeps the stock right. That is a change of
+the heart of this service, and it needs tests with several events at the same time first.
+
+*Virtual threads.* One line in the configuration, and not before the point above. Today the number of threads limits how many requests wait for the
+database. With virtual threads all of them would wait there, for the ten connections of the pool.
+
+*More than one pod.* Every pod would send the emails about lots that expire. That needs a lock in the database first, for example ShedLock.
+
+*The folders of the project.* The folder of a repository tells a visitor what is important, and here it still shows its history. It changes nothing for
+the service.
+
 == Smaller ones
 
 * The API returns `PageImpl` of Spring Data as JSON. Spring warns that the format may change. A class of our own, such as `PageDto`, would be

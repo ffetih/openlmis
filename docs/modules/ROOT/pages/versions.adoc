@@ -10,7 +10,7 @@ What the service was built with, and what it is built with now.
 | Spring Boot | 2.2.2 | 4.2.1 | xref:boot-2.7.adoc[3], xref:boot-3.adoc[6], xref:boot-4.adoc[7e]
 | Security | Spring Security OAuth2 | the resource server of Spring Security | xref:oauth2.adoc[4]
 | Gradle | 5.2 | 9.9.4 | xref:gradle.adoc[1], xref:gradle-7.adoc[5a], xref:gradle-9.adoc[7a]
-| PostgreSQL | 12 | 17 | xref:postgres-17.adoc[7d]
+| PostgreSQL | 12 | 18 | xref:postgres-17.adoc[7d], xref:postgres-18.adoc[12]
 | JasperReports | 6.5.1 | 7.1.1 | xref:jasper-7.adoc[10b]
 | Build | Jenkins | GitHub Actions | xref:github-actions.adoc[8]
 | Runs with | Docker Compose and Consul | Kubernetes and Argo CD | xref:consul.adoc[9a], xref:kubernetes.adoc[9b], xref:argocd.adoc[9c]
