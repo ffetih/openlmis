@@ -7,7 +7,7 @@ mkdir -p build
 
 [ -f .env ] || curl -fsSL -o .env https://raw.githubusercontent.com/OpenLMIS/openlmis-ref-distro/master/settings-sample.env || exit 1
 
-docker compose down -v >/dev/null 2>&1
+{ docker compose rm -sfv; docker compose down; } >/dev/null 2>&1
 docker compose up -d db log || exit 1
 for _ in $(seq 60); do docker compose exec -T db pg_isready -qh localhost && break; sleep 2; done
 
@@ -19,7 +19,7 @@ docker compose run --rm -T stockmanagement sh -c "
   ./gradlew --no-daemon --project-cache-dir /tmp/gradle clean test integrationTest jacocoTestReport --continue; rc=\$?
   chown -R $(id -u):$(id -g) build node_modules; exit \$rc" > "$log" 2>&1
 rc=$?
-docker compose down -v >/dev/null 2>&1
+{ docker compose rm -sfv; docker compose down; } >/dev/null 2>&1
 
 mkdir -p build
 python3 scripts/list-tests.py > build/tests.txt
