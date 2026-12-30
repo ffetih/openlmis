@@ -7,3 +7,4 @@ RUN apk add --no-cache bash fontconfig ttf-dejavu nodejs npm postgresql-client \
 
 ENV GRADLE_USER_HOME=/gradle
 WORKDIR /app
+CMD ["bash"]

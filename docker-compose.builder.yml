@@ -1,4 +1,3 @@
-version: "2"
 services:
   builder:
     image: openlmis/dev:10

@@ -22,7 +22,7 @@ one](https://raw.githubusercontent.com/OpenLMIS/openlmis-ref-distro/master/setti
 3. Develop w/ Docker by running `docker-compose run --service-ports stockmanagement`.
 See [Developing w/ Docker](#devdocker).
 4. You should now be in an interactive shell inside the newly created development 
-environment, start the Service with: `gradle bootRun`
+environment, start the Service with: `./gradlew bootRun`
 5. Go to `http://<yourDockerIPAddress>:8080/` to see the service name 
 and version. Note that you can determine yourDockerIPAddress by running `docker-machine ip`.
 6. Go to `http://<yourDockerIPAddress>:8080/stockmanagement/docs` to see the APIs.
@@ -81,8 +81,8 @@ Quick Start instructions.
 
 ```shell
 > docker-compose run --service-ports stockmanagement
-$ gradle clean build
-$ gradle bootRun
+$ ./gradlew clean build
+$ ./gradlew bootRun
 ```
 
 ### <a name="buildimage">Build Deployment Image</a>
@@ -181,7 +181,7 @@ The build process has syncing with Transifex seamlessly built-in.
 To debug the Spring Boot application, use the `--debug-jvm` option.
 
 ```shell
-$ gradle bootRun --debug-jvm
+$ ./gradlew bootRun --debug-jvm
 ```
 
 This will enable debugging for the application, listening on port 5005, which the container has 
@@ -207,67 +207,6 @@ KIT_UNPACK_REASON_ID=9b4b653a-f319-4a1b-bb80-8d6b4dd6cc12
 # The ID of the reason in Stock Management that should be used to increment stock of constituents of an unpacked kit.
 UNPACKED_FROM_KIT_REASON_ID=0676fdea-9ba8-4e6d-ae26-bb14f0dcfecd
 ```
-## Steps to create test data for performance testing
-
-1. Log on to the server(ssh)
-
-2. Find container id of posgres: `docker ps`
-
-3. Go to DB
-   * `docker exec -it [postgres container id] bash`
-   * `psql -U postgres`
-   * `\connect open_lmis`
-4. Run the following sql
-( You can change the number (1..100) to choose how many orderables to create )
-```sql
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-DO
-$do$
-BEGIN
-FOR i IN 1..100 LOOP 
- INSERT INTO referencedata.orderables(id, dispensingunit, fullproductname, packroundingthreshold, netcontent, code, roundtozero) VALUES
- (gen_random_uuid(), '10 tab strip', 'test' || i, 0, 1, 'c120' || i, 'false');
- INSERT INTO referencedata.program_orderables(id, active, displayorder, dosesperpatient, fullsupply, priceperpack, orderabledisplaycategoryid, orderableid, programid) VALUES
- (gen_random_uuid(), 'true', 0, 1, 'true', 5.20, '15b8ef1f-a5d6-42dd-95bf-bb68a4504e82', (select id from referencedata.orderables where fullproductname = 'test' || i ), 'dce17f2e-af3e-40ad-8e00-3496adef44c3');
- INSERT INTO referencedata.facility_type_approved_products(id, emergencyorderpoint, maxperiodsofstock, minperiodsofstock, facilitytypeid, orderableid, programid) VALUES
- (gen_random_uuid(), 1, 3, 1.5, 'ac1d268b-ce10-455f-bf87-9c667da8f060', (select id from referencedata.orderables where fullproductname = 'test' || i), 'dce17f2e-af3e-40ad-8e00-3496adef44c3');
-END LOOP;
-END
-$do$;
-```
-
-After execution of this sql, there should be 100 new orderables approved for program: "Famility planning" and facility type: "Health Center".
-
-5. Find 'create_stock_cards_and_stock_card_line_items.js' in 'perf_test' directory of this repository.
-
-Run `npm install request --save` in the directory that contains the js file.
-
-Then use nodejs to run the js file.
-`node create_stock_cards_and_stock_card_line_items.js [url, for example: https://test.openlmis.org]`
-
-After execution of this js file, user: "srmanager1" will have access to 126 stock cards.
-
-6. Copy the following sql to the DB and run
- * Make sure the number of `j` equals to the number of the orderables.
- * You can change the number of `i` to choose how many stock card line items created for each stock card.
-```sql
-DO
-$do$
-BEGIN
-FOR j IN 1..100 LOOP
-FOR i IN 1..99 LOOP
-INSERT INTO stockmanagement.stock_card_line_items(id, documentnumber, occurreddate, processeddate, quantity, userid, origineventid, stockcardid)
-VALUES(gen_random_uuid(), 'Testit' || i, '2017-05-17 06:39:50.717','2017-05-17 06:40:14.155', 10, 'c994d1ea-47f7-435d-9d4d-42fb54197698', (select distinct origineventid from stockmanagement.stock_cards where facilityid='176c4276-1fb1-4507-8ad2-cdfba0f47445'), (select id from stockmanagement.stock_cards where orderableid in (select id from referencedata.orderables where fullproductname = 'test' || j)));
-END LOOP;
-END LOOP;
-END
-$do$;
-```
-
-After execution of this sql, there will be 100 stock card line items for each stock card.
-
-7. Now you can go to the web pages, log in as "srmanager1" and conduct performance tests.
-
 ## Production by Spring Profile
 
 By default when this service is started, it will clean its schema in the database before migrating
@@ -295,7 +234,7 @@ When building locally from the development environment, you may run:
 
 ```shell
 $ export spring_profiles_active=demo-data
-$ gradle bootRun
+$ ./gradlew bootRun
 ```
 
 To see how to set environment variables through Docker Compose, see the 
