@@ -54,6 +54,7 @@ dependencies {
     implementation "net.sf.jasperreports:jasperreports-fonts:7.1.1"
     implementation "net.sf.jasperreports:jasperreports-jdt:7.1.1" // compiles the reports
     implementation "net.sf.jasperreports:jasperreports-pdf:7.1.1"
+    implementation "net.sf.jasperreports:jasperreports-excel-poi:7.1.1" // the format xls
     implementation "org.slf4j:slf4j-ext"
 
     annotationProcessor 'org.projectlombok:lombok'

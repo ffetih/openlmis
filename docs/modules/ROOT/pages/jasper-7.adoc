@@ -35,7 +35,7 @@ prints each one twice: from the new file, and from the old one, converted.
 
 Lines and heights are not in that recording. They were compared once as pictures, 6.20.6 against 7.1: no pixel was different.
 
-== What it waits for
+== The other side
 
-Compiled reports go to the report service of OpenLMIS, and that has 6.5.1. It cannot open a report of version 7. This branch goes live only together
-with it, see xref:open-points.adoc[Open points].
+Compiled reports went to the report service of OpenLMIS, and that has 6.5.1. It cannot open a report of version 7. No test noticed it, because in the
+tests that service was a mock. The answer is xref:reports-here.adoc[step 10c].

@@ -17,19 +17,13 @@ package org.openlmis.stockmanagement.service;
 
 import static java.util.Collections.singletonList;
 import static org.apache.commons.collections4.CollectionUtils.isEmpty;
-import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_CLASS_NOT_FOUND;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_GENERATE_REPORT_FAILED;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_IO;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORT_ID_NOT_FOUND;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.STOCK_CARD_PHYSICAL_INVENTORY;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.sql.Connection;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
@@ -41,19 +35,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
-import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
-import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
-import net.sf.jasperreports.engine.design.JasperDesign;
-import net.sf.jasperreports.engine.xml.JRXmlLoader;
-import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.openlmis.stockmanagement.domain.physicalinventory.PhysicalInventoryLineItemAdjustment;
 import org.openlmis.stockmanagement.domain.reason.ReasonCategory;
@@ -90,7 +75,6 @@ public class JasperReportService {
   private final StockCardService stockCardService;
   private final StockCardSummariesService stockCardSummariesService;
   private final ReportService reportService;
-  private final DataSource replicationDataSource;
   private final MessageService messageService;
 
   @Value("${dateFormat}")
@@ -134,8 +118,7 @@ public class JasperReportService {
     params.put("lang", lang);
 
     JasperReport compiledReport = compileReportFromTemplateUrl(CARD_REPORT_URL);
-    return reportService.fillAndExportReport("stockCard",
-        serializeReport(compiledReport), params);
+    return reportService.export(compiledReport, params);
   }
 
   // The same rows as the stock card page: a physical inventory shows its adjustments, or a
@@ -245,8 +228,7 @@ public class JasperReportService {
     params.put("lang", lang);
 
     JasperReport compiledReport = compileReportFromTemplateUrl(CARD_SUMMARY_REPORT_URL);
-    return reportService.fillAndExportReport("stockCardSummary",
-        serializeReport(compiledReport), params);
+    return reportService.export(compiledReport, params);
   }
 
   /**
@@ -269,43 +251,16 @@ public class JasperReportService {
     params.put("showInDoses", showInDoses);
 
     JasperReport compiledReport = compileReportFromTemplateUrl(STOCK_EVENT_REPORT_URL);
-    return reportService.fillAndExportReport("stockEvent",
-        serializeReport(compiledReport), params);
+    return reportService.export(compiledReport, params);
   }
 
   /**
-   * Generate a report based on the Jasper template.
-   * Create compiled report (".jasper" file) from bytes from Template entity, and get URL.
-   * Using compiled report URL to fill in data and export to desired format.
+   * Compiles the report with the lines of a physical inventory. The other report includes it.
    *
-   * @param jasperTemplate template that will be used to generate a report
-   * @param params  map of parameters
-   * @return data of generated report
+   * @return the compiled report
    */
-  public byte[] generateReport(JasperTemplate jasperTemplate, Map<String, Object> params) {
-    return fillAndExportReport(getReportFromTemplateData(jasperTemplate), params);
-  }
-
-  /**
-   * Creates PI line sub-report.
-   * */
-  public JasperDesign createCustomizedPhysicalInventoryLineSubreport() {
-    try (InputStream inputStream = getClass().getResourceAsStream(PI_LINES_REPORT_URL)) {
-      return JRXmlLoader.load(inputStream);
-    } catch (IOException ex) {
-      throw new JasperReportViewException(new Message((ERROR_IO), ex.getMessage()), ex);
-    } catch (JRException ex) {
-      throw new JasperReportViewException(new Message(ERROR_GENERATE_REPORT_FAILED), ex);
-    }
-  }
-
-  /**
-   * Gets compiled physical inventory line subreport bytes.
-   *
-   * @return the compiled physical inventory line subreport bytes
-   */
-  public byte[] getCompiledPhysicalInventoryLineSubreportBytes() {
-    return serializeReport(compileReportFromTemplateUrl(PI_LINES_REPORT_URL));
+  public JasperReport getPhysicalInventoryLines() {
+    return compileReportFromTemplateUrl(PI_LINES_REPORT_URL);
   }
 
   private long getCount(List<StockCardDto> stockCards, Function<StockCardDto, String> mapper) {
@@ -327,52 +282,6 @@ public class JasperReportService {
     return orderable.getNetContent();
   }
 
-  private byte[] serializeReport(JasperReport report) {
-    try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
-         ObjectOutputStream out = new ObjectOutputStream(bos)) {
-      out.writeObject(report);
-      return bos.toByteArray();
-    } catch (IOException ex) {
-      throw new JasperReportViewException(new Message(ERROR_IO, ex.getMessage()), ex);
-    }
-  }
-
-  byte[] fillAndExportReport(JasperReport compiledReport, Map<String, Object> params) {
-
-    byte[] bytes;
-
-    try {
-      JasperPrint jasperPrint;
-      if (params.containsKey(PARAM_DATASOURCE)) {
-        jasperPrint = JasperFillManager.fillReport(compiledReport, params,
-            new JRBeanCollectionDataSource((List<StockCardDto>) params.get(PARAM_DATASOURCE)));
-      } else if (params.containsKey("stockCardSummaries")) {
-        jasperPrint = JasperFillManager.fillReport(compiledReport, params, 
-            new JREmptyDataSource());
-      } else {
-        try (Connection connection = replicationDataSource.getConnection()) {
-          jasperPrint = fillFromDatabase(compiledReport, params, connection);
-        }
-      }
-
-      bytes = exportToPdf(jasperPrint);
-    } catch (Exception e) {
-      throw new JasperReportViewException(ERROR_GENERATE_REPORT_FAILED, e);
-    }
-
-    return bytes;
-  }
-
-  // The static calls of Jasper have their own methods, so that a test can replace them.
-  JasperPrint fillFromDatabase(JasperReport report, Map<String, Object> params,
-      Connection connection) throws JRException {
-    return JasperFillManager.fillReport(report, params, connection);
-  }
-
-  byte[] exportToPdf(JasperPrint print) throws JRException {
-    return JasperExportManager.exportReportToPdf(print);
-  }
-
   JasperReport compileReportFromTemplateUrl(String templateUrl) {
     try (InputStream inputStream = getClass().getResourceAsStream(templateUrl)) {
 
@@ -381,25 +290,6 @@ public class JasperReportService {
       throw new JasperReportViewException(new Message((ERROR_IO), ex.getMessage()), ex);
     } catch (JRException ex) {
       throw new JasperReportViewException(new Message(ERROR_GENERATE_REPORT_FAILED), ex);
-    }
-  }
-
-  /**
-   * Create ".jasper" file with byte array from Template.
-   *
-   * @return Url to ".jasper" file.
-   */
-  JasperReport getReportFromTemplateData(JasperTemplate jasperTemplate) {
-
-    try (ObjectInputStream inputStream =
-             new ObjectInputStream(new ByteArrayInputStream(jasperTemplate.getData()))) {
-
-      return (JasperReport) inputStream.readObject();
-    } catch (IOException ex) {
-      throw new JasperReportViewException(new Message((ERROR_IO), ex.getMessage()), ex);
-    } catch (ClassNotFoundException ex) {
-      throw new JasperReportViewException(
-          new Message(ERROR_CLASS_NOT_FOUND, JasperReport.class.getName()), ex);
     }
   }
 

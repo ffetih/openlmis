@@ -15,168 +15,141 @@
 
 package org.openlmis.stockmanagement.service.report;
 
-import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static java.util.Collections.singletonList;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.Map;
-import net.sf.jasperreports.engine.JasperReport;
+import javax.sql.DataSource;
+import net.sf.jasperreports.engine.JRException;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.rules.TemporaryFolder;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
-import org.openlmis.stockmanagement.service.AuthService;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestOperations;
+import org.openlmis.stockmanagement.testutils.StockCardDtoDataBuilder;
 
-@RunWith(MockitoJUnitRunner.class)
+@SuppressWarnings("PMD.TooManyMethods")
 public class ReportServiceTest {
-  private static final String ACCESS_TOKEN = "token";
-  private static final String BASE_URL = "https://localhost";
-  private static final String REPORT_URL = BASE_URL + "/api/reports/generate";
-  private static final String TEMPLATE_NAME = "templateName";
-  private static final byte[] REPORT_RESULT = "reportResult".getBytes();
 
-  @Mock
-  private AuthService authService;
+  private static final String STOCK_CARD = "/jasperTemplates/stockCard.jrxml";
+  private static final String CSV = "csv";
+  private static final String TITLE = "Stock Card Report";
 
-  @Mock
-  private RestOperations restTemplate;
+  @Rule
+  public TemporaryFolder folder = new TemporaryFolder();
 
-  @InjectMocks
   private ReportService reportService;
-
-  @Captor
-  private ArgumentCaptor<HttpEntity<GenerateReportDto>> entityCaptor;
 
   @Before
   public void setUp() {
-    when(authService.obtainAccessToken()).thenReturn(ACCESS_TOKEN);
-    ReflectionTestUtils.setField(reportService, "reportUrl", BASE_URL);
-    ReflectionTestUtils.setField(reportService, "restTemplate", restTemplate);
+    reportService = new ReportService(mock(DataSource.class),
+        new ReportConfig(folder.getRoot().getPath()));
   }
 
   @Test
-  public void shouldGenerateReportFromTemplate() throws IOException, ClassNotFoundException {
-    JasperTemplate template = mock(JasperTemplate.class);
-    when(template.getName()).thenReturn(TEMPLATE_NAME);
-    when(template.getData()).thenReturn(
-        getClass().getResourceAsStream("/empty-report.jrxml").readAllBytes());
-
-    Map<String, Object> params = new HashMap<>();
-    params.put("param1", "value1");
-
-    ResponseEntity<byte[]> response = mock(ResponseEntity.class);
-    when(response.getBody()).thenReturn(REPORT_RESULT);
-    when(restTemplate.exchange(
-        any(URI.class),
-        eq(HttpMethod.POST),
-        any(HttpEntity.class),
-        eq(byte[].class)
-    )).thenReturn(response);
-
-    byte[] result = reportService.generateReport(template, params);
-
-    assertThat(result, is(REPORT_RESULT));
-    verify(restTemplate).exchange(
-        eq(URI.create(REPORT_URL)),
-        eq(HttpMethod.POST),
-        entityCaptor.capture(),
-        eq(byte[].class)
-    );
-
-    GenerateReportDto request = entityCaptor.getValue().getBody();
-    assertThat(request.getName(), is(TEMPLATE_NAME));
-    try (ObjectInputStream compiled =
-             new ObjectInputStream(new ByteArrayInputStream(request.getTemplate()))) {
-      assertThat(((JasperReport) compiled.readObject()).getName(), is("test"));
-    }
-    assertThat(request.getParams(), is(params));
+  public void shouldPrintEveryFormat() throws IOException {
+    assertThat(print("pdf")).startsWith("%PDF".getBytes(StandardCharsets.US_ASCII));
+    assertThat(print("xlsx")).startsWith("PK".getBytes(StandardCharsets.US_ASCII));
+    assertThat(print("xls")).startsWith(0xD0, 0xCF);
+    assertThat(asText(print(CSV))).contains(TITLE, "Transfer In", "HF1", "13/02/2017");
+    assertThat(asText(print("html"))).contains(TITLE, "Transfer In");
   }
 
   @Test
-  public void shouldFillAndExportReport() {
-    Map<String, Object> params = new HashMap<>();
-    params.put("key", "value");
+  public void shouldGenerateReportFromTemplate() throws IOException {
+    byte[] source = getClass().getResourceAsStream(STOCK_CARD).readAllBytes();
 
-    ResponseEntity<byte[]> response = mock(ResponseEntity.class);
-    when(response.getBody()).thenReturn(REPORT_RESULT);
-    when(restTemplate.exchange(
-        any(URI.class),
-        eq(HttpMethod.POST),
-        any(HttpEntity.class),
-        eq(byte[].class)
-    )).thenReturn(response);
+    byte[] file = reportService.generateReport(
+        new JasperTemplate("name", source, "type", "description"), parameters(CSV));
 
-    String reportName = "report";
-    byte[] reportData = "data".getBytes();
-    byte[] result = reportService.fillAndExportReport(reportName, reportData, params);
-
-    assertThat(result, is(REPORT_RESULT));
-    verify(restTemplate).exchange(
-        eq(URI.create(REPORT_URL)),
-        eq(HttpMethod.POST),
-        entityCaptor.capture(),
-        eq(byte[].class)
-    );
-
-    GenerateReportDto request = entityCaptor.getValue().getBody();
-    assertThat(request.getName(), is(reportName));
-    assertThat(request.getTemplate(), is(reportData));
-    assertThat(request.getParams(), is(params));
+    assertThat(asText(file)).contains(TITLE);
   }
 
   @Test
-  public void shouldThrowExceptionOnHttpError() {
-    expectGenerateReportFailure(HttpStatus.INTERNAL_SERVER_ERROR);
+  public void shouldTakeHeaderAndTextsOfTheCountry() throws IOException {
+    copy("header.jrxml", "GlobalHeaderPortrait.jrxml");
+    write("header_config.properties", "country=Malawi");
+    write("resourceBundles/report_translations.properties", "report.title.stockCard=Bin card");
+    write("resourceBundles/report_translations_pt.properties",
+        "report.title.stockCard=Ficha de estoque");
+
+    assertThat(asText(print(CSV))).contains("Ministry of Health, Malawi", "Bin card");
+
+    Map<String, Object> params = parameters(CSV);
+    params.put("lang", "pt");
+    assertThat(asText(print(params))).contains("Ficha de estoque").doesNotContain("Bin card");
   }
 
   @Test
-  public void shouldThrowExceptionWhenReportServiceRejectsTheServiceToken() {
-    // A 403 means this service and the report service disagree on AUTH_SERVER_CLIENT_ID. It used
-    // to be swallowed, so the user received a 200 with an empty body - a blank PDF.
-    expectGenerateReportFailure(HttpStatus.FORBIDDEN);
+  public void shouldNotTakeCopiedEnglishText() throws IOException {
+    write("resourceBundles/report_translations.properties", "report.title.stockCard=Bin card");
+    write("resourceBundles/report_translations_pt.properties",
+        "report.title.stockCard=" + TITLE);
+
+    Map<String, Object> params = parameters(CSV);
+    params.put("lang", "pt");
+    assertThat(asText(print(params))).contains("Bin card");
   }
 
-  private void expectGenerateReportFailure(HttpStatus upstreamStatus) {
-    String reportName = "report";
-    byte[] reportData = "data".getBytes();
-    Map<String, Object> params = new HashMap<>();
+  @Test
+  public void shouldRefuseUnknownFormat() {
+    assertThatThrownBy(() -> print("doc"))
+        .isInstanceOf(JasperReportViewException.class)
+        .hasRootCauseInstanceOf(IllegalArgumentException.class);
+  }
 
-    when(restTemplate.exchange(
-        any(URI.class),
-        eq(HttpMethod.POST),
-        any(HttpEntity.class),
-        eq(byte[].class)
-    )).thenThrow(new HttpStatusCodeException(upstreamStatus, "Error") {});
+  // the files stay in build/printed, to look at them
+  private byte[] print(String format) throws IOException {
+    byte[] file = print(parameters(format));
+    Path printed = Path.of("build", "printed", "stockCard." + format);
+    Files.createDirectories(printed.getParent());
+    Files.write(printed, file);
+    return file;
+  }
 
+  private byte[] print(Map<String, Object> params) throws IOException {
     try {
-      reportService.fillAndExportReport(reportName, reportData, params);
-      fail("expected JasperReportViewException for upstream " + upstreamStatus);
-    } catch (JasperReportViewException ex) {
-      assertThat(ex.getCause(), instanceOf(HttpStatusCodeException.class));
+      return reportService.export(ReportCompiler.compileReport(
+          getClass().getResourceAsStream(STOCK_CARD).readAllBytes()), params);
+    } catch (JRException ex) {
+      throw new IOException(ex);
     }
+  }
+
+  private Map<String, Object> parameters(String format) {
+    Map<String, Object> params = new HashMap<>();
+    params.put("datasource", singletonList(StockCardDtoDataBuilder.createStockCardDto()));
+    params.put("format", format);
+    params.put("lang", "en");
+    params.put("hasLot", false);
+    params.put("showInDoses", true);
+    params.put("orderableNetContent", 1L);
+    params.put("dateFormat", "dd/MM/yyyy");
+    params.put("decimalFormat", new DecimalFormat("#,###"));
+    return params;
+  }
+
+  private void copy(String resource, String file) throws IOException {
+    Files.write(folder.getRoot().toPath().resolve(file),
+        getClass().getResourceAsStream("/report-config/" + resource).readAllBytes());
+  }
+
+  private void write(String file, String content) throws IOException {
+    Path path = folder.getRoot().toPath().resolve(file);
+    Files.createDirectories(path.getParent());
+    Files.writeString(path, content);
+  }
+
+  private String asText(byte[] file) {
+    return new String(file, StandardCharsets.UTF_8);
   }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the header of a country, still in the format of JasperReports 6 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="header" pageWidth="595" pageHeight="90" whenNoDataType="AllSectionsNoDetail" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="6d0c1a34-8b0a-4f9e-9a4b-2f0f3d6f7c11">
+	<parameter name="country" class="java.lang.String"/>
+	<title>
+		<band height="40">
+			<textField>
+				<reportElement x="20" y="10" width="400" height="20" uuid="f2f4f0f1-0a55-4c0b-8f43-54f7f1c0ab12"/>
+				<textFieldExpression><![CDATA["Ministry of Health, " + $P{country}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+</jasperReport>

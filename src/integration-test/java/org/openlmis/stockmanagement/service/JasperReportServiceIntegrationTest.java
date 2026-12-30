@@ -20,9 +20,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.ObjectOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.DecimalFormat;
@@ -47,12 +45,13 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
 import org.openlmis.stockmanagement.repository.TemplateRepository;
+import org.openlmis.stockmanagement.service.report.ReportConfig;
+import org.openlmis.stockmanagement.service.report.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -94,21 +93,18 @@ public class JasperReportServiceIntegrationTest {
   @Autowired
   private TemplateRepository templateRepository;
 
-  @InjectMocks
-  private JasperReportService service;
+  private ReportService service;
 
   @Spy
   private DataSource dataSource;
 
-  private ByteArrayOutputStream bos = new ByteArrayOutputStream();
-  private ObjectOutputStream out;
   private JasperTemplate template = new JasperTemplate();
   private Map<String, Object> params = new HashMap<>();
 
   @Before
-  public void setUp() throws IOException {
+  public void setUp() {
     MockitoAnnotations.openMocks(this);
-    out = new ObjectOutputStream(bos);
+    service = new ReportService(dataSource, new ReportConfig("/config/reports"));
   }
 
   @Test
@@ -121,10 +117,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void generateReportShouldNotThrowErrorAfterPrintingReport20Times()
       throws JRException, IOException, JasperReportViewException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     for (int i = 0; i <= DOUBLE_HIKARI_DEFAULT_POOL_SIZE; i++) {
@@ -135,10 +128,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void shouldGenerateReportForDatasourceParam()
       throws JRException, IOException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put("datasource", new ArrayList<>());
 
     service.generateReport(template, params);
@@ -147,10 +137,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void shouldGenerateReportWithProperParams()
       throws JRException, IOException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put("dateTimeFormat", DATE_TIME_FORMAT);
     params.put("dateFormat", DATE_FORMAT);
     params.put(FORMAT, PDF);
@@ -161,10 +148,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void shouldCatchJasperReportViewExceptionWhenDatasourceReturnsNull()
       throws JRException, IOException, SQLException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     when(dataSource.getConnection()).thenThrow(NullPointerException.class);
@@ -178,10 +162,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void shouldCatchJasperReportViewExceptionWhenDatasourceReturnsSqlException()
       throws JRException, IOException, SQLException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     when(dataSource.getConnection()).thenThrow(SQLException.class);
@@ -195,10 +176,7 @@ public class JasperReportServiceIntegrationTest {
   @Test
   public void shouldCatchJasperReportViewExceptionWhenDatasourceConnectionIsNotClosed()
       throws JRException, IOException, SQLException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     when(dataSource.getConnection())
@@ -217,10 +195,7 @@ public class JasperReportServiceIntegrationTest {
   public void shouldCatchJasperReportViewExceptionIfNullPointerExceptionIsCaught()
       throws JRException, IOException, SQLException {
     JasperReport compiledReport = getEmptyReport();
-    out.writeObject(compiledReport);
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     when(JasperFillManager.fillReport(compiledReport, params, dataSource.getConnection()))
@@ -236,10 +211,7 @@ public class JasperReportServiceIntegrationTest {
   public void shouldCatchJasperReportViewExceptionIfJreExceptionIsCaught()
       throws JRException, IOException, SQLException {
     JasperReport compiledReport = getEmptyReport();
-    out.writeObject(compiledReport);
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
     params.put(FORMAT, PDF);
 
     when(JasperFillManager.fillReport(compiledReport, params, dataSource.getConnection()))
@@ -255,8 +227,8 @@ public class JasperReportServiceIntegrationTest {
   }
 
   @Test(expected = JasperReportViewException.class)
-  public void shouldThrowJasperReportViewExceptionIfReportIsNotSavedAsObjectOutputStream() {
-    template.setData(bos.toByteArray());
+  public void shouldThrowJasperReportViewExceptionIfTemplateIsEmpty() {
+    template.setData(new byte[0]);
     params.put(FORMAT, PDF);
 
     service.generateReport(template, params);
@@ -265,10 +237,7 @@ public class JasperReportServiceIntegrationTest {
   @Test(expected = JasperReportViewException.class)
   public void shouldThrowJasperReportViewExceptionWhenNoParamsPassed()
       throws JRException, IOException {
-    out.writeObject(getEmptyReport());
-    out.flush();
-
-    template.setData(bos.toByteArray());
+    template.setData(getEmptyReportSource());
 
     service.generateReport(template, null);
   }
@@ -417,6 +386,10 @@ public class JasperReportServiceIntegrationTest {
 
   private JasperReport compile(String templateUrl) throws JRException {
     return JasperCompileManager.compileReport(getClass().getResourceAsStream(templateUrl));
+  }
+
+  private byte[] getEmptyReportSource() throws IOException {
+    return getClass().getResourceAsStream(EMPTY_REPORT_RESOURCE).readAllBytes();
   }
 
   private JasperReport getEmptyReport() throws JRException {

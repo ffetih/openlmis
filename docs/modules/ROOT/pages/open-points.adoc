@@ -2,17 +2,6 @@
 
 What is known, and not done. With the reason, so nobody has to find it out again.
 
-== The report service still has JasperReports 6.5
-
-This service does not print its reports itself. It compiles them and sends them to another service:
-
-----
-stockmanagement -- compiled report, a Java object --> report service --> PDF
-----
-
-Since xref:jasper-7.adoc[step 10b] that object is one of JasperReports 7, and the report service cannot open it. Both have to change at the same
-time, and the report service is not in this repository. No test notices it, because in the tests that service is WireMock.
-
 == Smaller ones
 
 * The API returns `PageImpl` of Spring Data as JSON. Spring warns that the format may change. A class of our own, such as `PageDto`, would be

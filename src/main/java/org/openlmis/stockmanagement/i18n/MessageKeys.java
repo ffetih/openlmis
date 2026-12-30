@@ -126,7 +126,6 @@ public abstract class MessageKeys {
   public static final String ERROR_REPORT_ID_NOT_FOUND = ERROR_PREFIX + ".report.id.notFound";
   public static final String ERROR_REPORT_FORMAT_UNKNOWN = ERROR_PREFIX + ".report.format.unknown";
   public static final String ERROR_JASPER_FILE_CREATION = ERROR_PREFIX + ".jasper.fileCreation";
-  public static final String ERROR_CLASS_NOT_FOUND = ERROR_PREFIX + ".classNotFound";
   public static final String ERROR_REPORTING_TEMPLATE_NOT_FOUND_WITH_NAME = ERROR_PREFIX
       + ".reporting.template.notFound.with.name";
   public static final String ERROR_REPORTING_FILE_MISSING = ERROR_PREFIX
