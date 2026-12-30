@@ -31,6 +31,7 @@ import org.openlmis.stockmanagement.repository.StockCardLineItemReasonRepository
 import org.openlmis.stockmanagement.repository.StockCardRepository;
 import org.openlmis.stockmanagement.repository.ValidDestinationAssignmentRepository;
 import org.openlmis.stockmanagement.repository.ValidSourceAssignmentRepository;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.CalculatedStockOnHandService;
 import org.openlmis.stockmanagement.service.StockEventProcessContextBuilder;
 import org.openlmis.stockmanagement.service.referencedata.FacilityReferenceDataService;
@@ -40,7 +41,6 @@ import org.openlmis.stockmanagement.service.referencedata.ProgramReferenceDataSe
 import org.openlmis.stockmanagement.util.StockEventProcessContext;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 
 @RunWith(MockitoJUnitRunner.class)
 public abstract class BaseValidatorTest {
@@ -83,7 +83,7 @@ public abstract class BaseValidatorTest {
     SecurityContext securityContext = mock(SecurityContext.class);
     SecurityContextHolder.setContext(securityContext);
 
-    OAuth2Authentication authentication = mock(OAuth2Authentication.class);
+    TokenAuthentication authentication = mock(TokenAuthentication.class);
 
     lenient().when(securityContext.getAuthentication()).thenReturn(authentication);
     lenient().when(authentication.isClientOnly()).thenReturn(true);

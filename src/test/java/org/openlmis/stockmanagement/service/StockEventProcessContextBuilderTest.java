@@ -34,6 +34,7 @@ import org.openlmis.stockmanagement.dto.referencedata.LotDto;
 import org.openlmis.stockmanagement.dto.referencedata.OrderableDto;
 import org.openlmis.stockmanagement.dto.referencedata.ProgramDto;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.referencedata.FacilityReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.LotReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.OrderableReferenceDataService;
@@ -43,7 +44,6 @@ import org.openlmis.stockmanagement.util.AuthenticationHelper;
 import org.openlmis.stockmanagement.util.StockEventProcessContext;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class StockEventProcessContextBuilderTest {
@@ -67,7 +67,7 @@ public class StockEventProcessContextBuilderTest {
   private SecurityContext securityContext;
 
   @Mock
-  private OAuth2Authentication authentication;
+  private TokenAuthentication authentication;
 
   @InjectMocks
   private StockEventProcessContextBuilder contextBuilder;

@@ -15,44 +15,28 @@
 
 package org.openlmis.stockmanagement.security;
 
-import java.io.IOException;
 import java.util.Arrays;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import javax.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.config.annotation.web.configuration.EnableResourceServer;
-import org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfigurer;
-import org.springframework.security.oauth2.config.annotation.web.configurers.ResourceServerSecurityConfigurer;
-import org.springframework.security.oauth2.provider.authentication.BearerTokenExtractor;
-import org.springframework.security.oauth2.provider.authentication.TokenExtractor;
-import org.springframework.security.oauth2.provider.token.AccessTokenConverter;
-import org.springframework.security.oauth2.provider.token.DefaultAccessTokenConverter;
-import org.springframework.security.oauth2.provider.token.RemoteTokenServices;
-import org.springframework.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
 @EnableWebSecurity
 @Import({MethodSecurityConfiguration.class})
-@EnableResourceServer
-public class ResourceServerSecurityConfiguration implements ResourceServerConfigurer {
-
-  private TokenExtractor tokenExtractor = new BearerTokenExtractor();
-
-  @Value("${auth.resourceId}")
-  private String resourceId;
+public class ResourceServerSecurityConfiguration {
 
   @Value("${cors.allowedOrigins}")
   private String[] allowedOrigins;
@@ -60,72 +44,66 @@ public class ResourceServerSecurityConfiguration implements ResourceServerConfig
   @Value("${cors.allowedMethods}")
   private String[] allowedMethods;
 
-  @Override
-  public void configure(ResourceServerSecurityConfigurer resources) throws Exception {
-    resources.resourceId(resourceId);
-  }
+  /**
+   * SecurityFilterChain bean initializer.
+   *
+   * @param http                        builder of the chain
+   * @param tokenAuthenticationProvider checks the tokens
+   * @return the only filter chain, it covers all requests
+   */
+  @Bean
+  public SecurityFilterChain securityFilterChain(
+      HttpSecurity http, TokenAuthenticationProvider tokenAuthenticationProvider)
+      throws Exception {
+    AuthenticationManager authenticationManager =
+        new ProviderManager(tokenAuthenticationProvider);
+    AuthenticationEntryPoint entryPoint = new TokenErrorEntryPoint();
 
-  @Override
-  public void configure(HttpSecurity http) throws Exception {
-    http.addFilterAfter(new OncePerRequestFilter() {
-      @Override
-      protected void doFilterInternal(HttpServletRequest request,
-                                      HttpServletResponse response, FilterChain filterChain)
-              throws ServletException, IOException {
-        // We don't want to allow access to a resource with no token so clear
-        // the security context in case it is actually an OAuth2Authentication
-        if (tokenExtractor.extract(request) == null) {
-          SecurityContextHolder.clearContext();
-        }
-        filterChain.doFilter(request, response);
-      }
-    }, AbstractPreAuthenticatedProcessingFilter.class);
+    http.oauth2ResourceServer()
+        .authenticationManagerResolver(request -> authenticationManager)
+        .bearerTokenResolver(new AccessTokenResolver())
+        .authenticationEntryPoint(entryPoint);
+    http.exceptionHandling().authenticationEntryPoint(entryPoint);
+    http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     http.csrf().disable();
 
     http
-            .authorizeRequests()
-            .antMatchers(
-                "/actuator/health",
-                "/actuator/prometheus",
-                "/stockmanagement",
-                "/webjars/**",
-                "/stockmanagement/webjars/**",
-                "/stockmanagement/docs/**"
-            ).permitAll()
-            .antMatchers("/**").fullyAuthenticated();
+        .authorizeRequests()
+        // or the client gets 401 in place of the error, because the token is not checked again
+        .requestMatchers(request -> request.getDispatcherType() == DispatcherType.ERROR)
+        .permitAll()
+        .antMatchers(
+            "/actuator/health",
+            "/actuator/prometheus",
+            "/stockmanagement",
+            "/webjars/**",
+            "/stockmanagement/webjars/**",
+            "/stockmanagement/docs/**"
+        ).permitAll()
+        .anyRequest().fullyAuthenticated();
+
+    return http.build();
   }
 
   /**
-   * AccessTokenConverter bean initializer.
-   */
-  @Bean
-  public AccessTokenConverter accessTokenConverter() {
-    DefaultAccessTokenConverter defaultAccessTokenConverter = new DefaultAccessTokenConverter();
-    defaultAccessTokenConverter.setUserTokenConverter(new CustomUserAuthenticationConverter());
-    return defaultAccessTokenConverter;
-  }
-
-  /**
-   * RemoteTokenServices bean initializer.
+   * TokenAuthenticationProvider bean initializer.
    *
-   * @param checkTokenUrl url to check tokens against
-   * @param clientId      client's id
-   * @param clientSecret  client's secret
-   * @return token services
+   * @param checkTokenUrl          url to check tokens against
+   * @param clientId               client's id
+   * @param clientSecret           client's secret
+   * @param resourceId             id of this service in the tokens
+   * @param invalidTokenRetryLimit how often to ask again when a token is invalid
+   * @return token authentication provider
    */
   @Bean
-  @Autowired
-  public RemoteTokenServices remoteTokenServices(
+  public TokenAuthenticationProvider tokenAuthenticationProvider(
       @Value("${auth.server.url}") String checkTokenUrl,
       @Value("${auth.server.clientId}") String clientId,
       @Value("${auth.server.clientSecret}") String clientSecret,
+      @Value("${auth.resourceId}") String resourceId,
       @Value("${auth.server.invalidToken.retryLimit}") int invalidTokenRetryLimit) {
-    final RemoteTokenServices remoteTokenServices = new CustomTokenServices(invalidTokenRetryLimit);
-    remoteTokenServices.setCheckTokenEndpointUrl(checkTokenUrl);
-    remoteTokenServices.setClientId(clientId);
-    remoteTokenServices.setClientSecret(clientSecret);
-    remoteTokenServices.setAccessTokenConverter(accessTokenConverter());
-    return remoteTokenServices;
+    return new TokenAuthenticationProvider(new RestTemplate(), checkTokenUrl, clientId,
+        clientSecret, resourceId, invalidTokenRetryLimit);
   }
 
   /**

@@ -55,6 +55,7 @@ import org.openlmis.stockmanagement.dto.referencedata.OrderablesAggregator;
 import org.openlmis.stockmanagement.dto.referencedata.ProgramDto;
 import org.openlmis.stockmanagement.repository.CalculatedStockOnHandRepository;
 import org.openlmis.stockmanagement.repository.StockCardRepository;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.referencedata.ApprovedProductReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.LotReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.OrderableFulfillReferenceDataService;
@@ -68,7 +69,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Service;
 
 /**
@@ -338,8 +338,8 @@ public class StockCardSummariesService extends StockCardBaseService {
   }
 
   private void validateViewRights(Stream<UUID> programIds, UUID facilityId) {
-    OAuth2Authentication authentication =
-        (OAuth2Authentication) SecurityContextHolder.getContext().getAuthentication();
+    TokenAuthentication authentication =
+        (TokenAuthentication) SecurityContextHolder.getContext().getAuthentication();
 
     if (!authentication.isClientOnly()
         && !homeFacilityPermissionService.checkFacilityAndHomeFacilityLinkage(facilityId)) {

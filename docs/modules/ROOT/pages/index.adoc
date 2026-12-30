@@ -15,7 +15,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 1 | xref:gradle.adoc[Gradle 5.2 to 6.9, started with the wrapper] | done
 | 2 | xref:powermock.adoc[PowerMock to Mockito] | done
 | 3 | xref:boot-2.7.adoc[Spring Boot 2.2 to 2.7] | done
-| 4 | The old Spring Security OAuth2 to the resource server of Spring Security | planned
+| 4 | xref:oauth2.adoc[The old Spring Security OAuth2 to the resource server of Spring Security] | done
 | 5 | Java 8 to 17 | planned
 | 6 | Spring Boot 3.5, `javax` to `jakarta`, Hibernate 6 | planned
 | 7 | Java 25, Spring Boot 4.1, Hibernate 7 | planned

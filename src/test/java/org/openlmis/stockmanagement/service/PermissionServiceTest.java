@@ -27,8 +27,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_NO_FOLLOWING_PERMISSION;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_PERMISSION_CHECK_FAILED;
-import static org.openlmis.stockmanagement.service.OAuth2AuthenticationDataBuilder.API_KEY_PREFIX;
-import static org.openlmis.stockmanagement.service.OAuth2AuthenticationDataBuilder.SERVICE_CLIENT_ID;
 import static org.openlmis.stockmanagement.service.PermissionService.REASONS_MANAGE;
 import static org.openlmis.stockmanagement.service.PermissionService.STOCK_ADJUST;
 import static org.openlmis.stockmanagement.service.PermissionService.STOCK_CARDS_VIEW;
@@ -39,6 +37,8 @@ import static org.openlmis.stockmanagement.service.PermissionService.STOCK_INVEN
 import static org.openlmis.stockmanagement.service.PermissionService.STOCK_ORGANIZATIONS_MANAGE;
 import static org.openlmis.stockmanagement.service.PermissionService.STOCK_SOURCES_MANAGE;
 import static org.openlmis.stockmanagement.service.PermissionService.SYSTEM_SETTINGS_MANAGE;
+import static org.openlmis.stockmanagement.service.TokenAuthenticationDataBuilder.API_KEY_PREFIX;
+import static org.openlmis.stockmanagement.service.TokenAuthenticationDataBuilder.SERVICE_CLIENT_ID;
 
 import java.util.UUID;
 import org.junit.Before;
@@ -56,6 +56,7 @@ import org.openlmis.stockmanagement.dto.referencedata.ResultDto;
 import org.openlmis.stockmanagement.dto.referencedata.RightDto;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.exception.PermissionMessageException;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.referencedata.FacilityReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.PermissionStrings;
 import org.openlmis.stockmanagement.service.referencedata.ProgramReferenceDataService;
@@ -64,7 +65,6 @@ import org.openlmis.stockmanagement.util.AuthenticationHelper;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -104,15 +104,15 @@ public class PermissionServiceTest {
   private UUID facilityId = UUID.randomUUID();
   private UUID rightId = UUID.randomUUID();
   private SecurityContext securityContext;
-  private OAuth2Authentication serviceClient;
-  private OAuth2Authentication userClient;
-  private OAuth2Authentication apiKeyClient;
+  private TokenAuthentication serviceClient;
+  private TokenAuthentication userClient;
+  private TokenAuthentication apiKeyClient;
 
   @Before
   public void setUp() {
-    userClient = new OAuth2AuthenticationDataBuilder().buildUserAuthentication();
-    serviceClient = new OAuth2AuthenticationDataBuilder().buildServiceAuthentication();
-    apiKeyClient = new OAuth2AuthenticationDataBuilder().buildApiKeyAuthentication();
+    userClient = new TokenAuthenticationDataBuilder().buildUserAuthentication();
+    serviceClient = new TokenAuthenticationDataBuilder().buildServiceAuthentication();
+    apiKeyClient = new TokenAuthenticationDataBuilder().buildApiKeyAuthentication();
 
     when(user.getId()).thenReturn(userId);
 

@@ -58,6 +58,7 @@ import org.openlmis.stockmanagement.i18n.MessageService;
 import org.openlmis.stockmanagement.repository.OrganizationRepository;
 import org.openlmis.stockmanagement.repository.StockCardLineItemRepository;
 import org.openlmis.stockmanagement.repository.StockCardRepository;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.referencedata.FacilityReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.LotReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.OrderableReferenceDataService;
@@ -74,7 +75,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Service;
 
 /**
@@ -199,8 +199,8 @@ public class StockCardService extends StockCardBaseService {
       return null;
     }
     StockCard foundCard = card.shallowCopy();
-    OAuth2Authentication authentication =
-        (OAuth2Authentication) SecurityContextHolder.getContext().getAuthentication();
+    TokenAuthentication authentication =
+        (TokenAuthentication) SecurityContextHolder.getContext().getAuthentication();
 
     LOGGER.debug("Stock card found");
 
@@ -313,7 +313,7 @@ public class StockCardService extends StockCardBaseService {
    * @return page of filtered stock cards.
    */
   public Page<StockCardDto> search(@NotNull Collection<UUID> ids, Pageable pageable) {
-    OAuth2Authentication authentication = (OAuth2Authentication) SecurityContextHolder
+    TokenAuthentication authentication = (TokenAuthentication) SecurityContextHolder
         .getContext()
         .getAuthentication();
     Page<StockCard> page;

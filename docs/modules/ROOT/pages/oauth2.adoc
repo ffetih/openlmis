@@ -1,0 +1,87 @@
+= Step 4: The old OAuth2 library to the resource server
+
+`spring-security-oauth2` is gone. Tokens are now checked with the resource server of Spring Security itself.
+For a client nothing changes.
+
+== Why?
+
+The old library is at its end of life and does not exist for Spring Boot 3. Everything after this step needs it gone.
+
+== What does the service do with a token?
+
+The tokens are opaque: a random text that says nothing. So for every request the service asks the auth server of OpenLMIS
+"who is this?", and gets back a user, or another service that calls for itself.
+
+== First the tests
+
+None of the 1032 tests looked at a 401. In the web tests the auth server is a fake that calls every token valid. With the
+security switched off, they would probably have passed too.
+
+So before the change came 13 tests that describe what a client gets today: for a good token, a bad one, none at all, one for
+another service, and when the auth server is down. They use HTTP only and no class of the library. That is the point: the
+same tests ran before and after the change, and not one line of them is different.
+
+Such tests are called characterization tests. They do not ask what is right, only what is.
+
+== What would have changed silently
+
+The source of the old library showed four differences to the defaults of the new one:
+
+[cols="2,2,1"]
+|===
+| Old | New default | Kept?
+
+| A token made for another service gets 403.
+| `aud` is not checked for opaque tokens, so the token is accepted.
+| yes
+
+| An answer without the field `active` is valid.
+| Without `active: true` every token is refused.
+| yes
+
+| The token may come in the URL, as `?access_token=`. The API documents it.
+| Only the header.
+| yes
+
+| An invalid token is asked for three more times.
+| Once.
+| yes
+|===
+
+The first one is the dangerous one. Nothing fails, and a check is gone.
+
+== The new classes
+
+* `TokenAuthenticationProvider` asks the auth server. The ready-made `opaqueToken()` of Spring Security does not fit because
+of the missing `active`.
+* `TokenAuthentication` is the caller. `isClientOnly()` tells a service from a user, and six places in the code ask for that.
+* `AccessTokenResolver` finds the token in the header or in the parameter.
+* `TokenErrorEntryPoint` writes the error as JSON, as before.
+
+`@EnableResourceServer` and `ResourceServerConfigurer` are gone with the library. The rules are one bean, a `SecurityFilterChain`, and
+that is also the way of Spring Security 6.
+
+== One thing is different on purpose
+
+The old error answer repeated the invalid token in `error_description`. Tokens do not belong into answers and logs, so now it
+says "Invalid access token".
+
+== The number of tests
+
+1032 became 1042: 13 new tests for the behaviour, 5 for the new provider, and 8 are gone with the two classes they tested.
+
+== What went wrong
+
+*790 tests did not run because of the order of two imports.* A test class got a new name, and its import was no longer in
+alphabetical order. Checkstyle stopped, and `test` depends on it. The integration tests ran all the same, because the script
+starts Gradle with `--continue`.
+
+*One integration test alone fails outside of the container.* It starts the whole application, which looks for the hosts `db`
+and `log`. They exist only in the network of Docker Compose:
+
+----
+docker compose up -d db log
+until docker compose exec -T db pg_isready -qh localhost; do sleep 1; done
+docker compose run --rm -T stockmanagement ./gradlew --no-daemon --project-cache-dir /tmp/gradle \
+  integrationTest --tests '*TokenCheckIntegrationTest'
+----

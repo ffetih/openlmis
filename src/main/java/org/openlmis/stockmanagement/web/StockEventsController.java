@@ -32,6 +32,7 @@ import org.openlmis.stockmanagement.dto.StockEventLineDetailDto;
 import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.i18n.MessageKeys;
 import org.openlmis.stockmanagement.repository.custom.StockEventSearchParams;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.HomeFacilityPermissionService;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.service.StockEventCancelService;
@@ -47,7 +48,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -190,7 +190,7 @@ public class StockEventsController extends BaseController {
   }
 
   private void checkPermission(StockEventDto eventDto, Profiler profiler) {
-    OAuth2Authentication authentication = (OAuth2Authentication) SecurityContextHolder
+    TokenAuthentication authentication = (TokenAuthentication) SecurityContextHolder
         .getContext().getAuthentication();
 
     if (!authentication.isClientOnly()) {

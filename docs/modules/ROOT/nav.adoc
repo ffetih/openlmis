@@ -4,4 +4,5 @@
 ** xref:gradle.adoc[1. Gradle]
 ** xref:powermock.adoc[2. PowerMock to Mockito]
 ** xref:boot-2.7.adoc[3. Spring Boot 2.7]
+** xref:oauth2.adoc[4. OAuth2]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]

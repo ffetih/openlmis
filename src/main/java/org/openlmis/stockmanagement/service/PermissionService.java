@@ -29,6 +29,7 @@ import org.openlmis.stockmanagement.dto.referencedata.ResultDto;
 import org.openlmis.stockmanagement.dto.referencedata.RightDto;
 import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.exception.PermissionMessageException;
+import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.openlmis.stockmanagement.service.referencedata.FacilityReferenceDataService;
 import org.openlmis.stockmanagement.service.referencedata.PermissionStrings;
 import org.openlmis.stockmanagement.service.referencedata.ProgramReferenceDataService;
@@ -37,7 +38,6 @@ import org.openlmis.stockmanagement.util.AuthenticationHelper;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -173,7 +173,7 @@ public class PermissionService {
 
   private ResultDto<Boolean> getRightResult(String rightName, UUID program, UUID facility,
                                             UUID warehouse, boolean allowApiKey) {
-    OAuth2Authentication authentication = (OAuth2Authentication) SecurityContextHolder
+    TokenAuthentication authentication = (TokenAuthentication) SecurityContextHolder
         .getContext()
         .getAuthentication();
 
@@ -198,8 +198,8 @@ public class PermissionService {
   }
 
   private ResultDto<Boolean> checkServiceToken(boolean allowApiKey,
-                                               OAuth2Authentication authentication) {
-    String clientId = authentication.getOAuth2Request().getClientId();
+                                               TokenAuthentication authentication) {
+    String clientId = authentication.getClientId();
 
     if (serviceTokenClientId.equals(clientId)) {
       return new ResultDto<>(true);
