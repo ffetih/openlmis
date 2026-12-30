@@ -19,7 +19,7 @@ version = serviceVersion
 description = serviceDescription
 
 java {
-    sourceCompatibility = 17
+    sourceCompatibility = 25
 }
 
 repositories {
@@ -55,19 +55,19 @@ dependencies {
     implementation "net.sf.jasperreports:jasperreports-fonts:6.0.0"
     implementation "org.slf4j:slf4j-ext"
 
-    annotationProcessor 'org.projectlombok:lombok:1.18.22'
+    annotationProcessor 'org.projectlombok:lombok'
 
     testImplementation "junit:junit"
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation "org.springframework:spring-test"
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.22'
+    testAnnotationProcessor 'org.projectlombok:lombok'
 
     testImplementation "com.github.tomakehurst:wiremock:1.58"
     testImplementation "io.rest-assured:rest-assured"
     testImplementation "guru.nidi.raml:raml-tester:0.8.15"
     testImplementation "org.raml:raml-parser:0.8.37"
-    testImplementation "nl.jqno.equalsverifier:equalsverifier-nodep:3.19.4"
+    testImplementation "nl.jqno.equalsverifier:equalsverifier-nodep:4.5.2"
     testImplementation "be.joengenduvel.java.verifiers:to-string:1.0.2"
 
     runtimeOnly fileTree(dir: '/extensions/', include: '*.jar')

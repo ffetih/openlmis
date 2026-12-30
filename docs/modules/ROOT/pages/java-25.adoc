@@ -1,0 +1,37 @@
+= Step 7b: Java 17 to 25
+
+The tools are ready since step 7a, and Spring Boot 3.5 supports Java 25. So this step is small, as it should be.
+
+[cols="1,1,2"]
+|===
+| What | Before and after | Why
+
+| `sourceCompatibility`
+| 17 to 25
+| The code may use the new language, and the class files are for Java 25.
+
+| `Dockerfile`, `docker/dev/Dockerfile`
+| `eclipse-temurin` 17 to 25
+| One image runs the service, the other one builds and tests it.
+
+| Lombok, the annotation processor
+| 1.18.22 to the version of Spring Boot, 1.18.46
+| Lombok works inside the compiler, so every new Java needs a new Lombok. The build had two versions: the library came from Spring
+Boot, and the processor had a fixed number that nobody raised.
+
+| EqualsVerifier
+| 3.19 to 4.5
+| It generates classes. Version 3.19 was the last line for Java 8, see step 5b, and this reason is gone.
+|===
+
+== The lesson of the two Lomboks
+
+[source,groovy]
+----
+implementation "org.projectlombok:lombok"                       // the version of Spring Boot
+annotationProcessor 'org.projectlombok:lombok:1.18.22'          // before
+annotationProcessor 'org.projectlombok:lombok'                  // after
+----
+
+A fixed version next to a managed one gets old in silence. In Maven the same thing happens with `annotationProcessorPaths` in the
+compiler plugin.
