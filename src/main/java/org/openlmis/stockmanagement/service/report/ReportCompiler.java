@@ -15,20 +15,13 @@
 
 package org.openlmis.stockmanagement.service.report;
 
-import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_GENERATE_REPORT_FAILED;
-import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_IO;
-
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
-import org.openlmis.stockmanagement.exception.JasperReportViewException;
-import org.openlmis.stockmanagement.util.Message;
+import net.sf.jasperreports.engine.JasperReport;
 
 /**
- * The database keeps the source of a report, and the report service wants it compiled.
+ * Compiles the source of a report.
  */
 public final class ReportCompiler {
 
@@ -37,21 +30,13 @@ public final class ReportCompiler {
   }
 
   /**
-   * Compiles a report.
+   * Compiles a report, also one that was made for an older version of JasperReports.
    *
    * @param source the jrxml file
-   * @return the compiled report as a Java object
+   * @return the compiled report
    */
-  public static byte[] compile(byte[] source) {
-    try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-         ObjectOutputStream out = new ObjectOutputStream(bytes)) {
-      out.writeObject(JasperCompileManager.compileReport(new ByteArrayInputStream(source)));
-      out.flush();
-      return bytes.toByteArray();
-    } catch (JRException ex) {
-      throw new JasperReportViewException(ERROR_GENERATE_REPORT_FAILED, ex);
-    } catch (IOException ex) {
-      throw new JasperReportViewException(new Message(ERROR_IO, ex.getMessage()), ex);
-    }
+  public static JasperReport compileReport(byte[] source) throws JRException {
+    return JasperCompileManager.compileReport(
+        new ByteArrayInputStream(OldReports.convert(source)));
   }
 }

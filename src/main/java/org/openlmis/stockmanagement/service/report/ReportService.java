@@ -17,90 +17,146 @@ package org.openlmis.stockmanagement.service.report;
 
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_GENERATE_REPORT_FAILED;
 
-import java.net.URI;
+import java.io.ByteArrayOutputStream;
+import java.sql.Connection;
+import java.text.DecimalFormat;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
+import net.sf.jasperreports.engine.export.HtmlExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
+import net.sf.jasperreports.export.Exporter;
+import net.sf.jasperreports.export.ExporterInput;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleHtmlExporterOutput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleWriterExporterOutput;
+import net.sf.jasperreports.pdf.JRPdfExporter;
+import net.sf.jasperreports.poi.export.JRXlsExporter;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
-import org.openlmis.stockmanagement.service.AuthService;
-import org.openlmis.stockmanagement.service.RequestHeaders;
-import org.openlmis.stockmanagement.util.RequestHelper;
 import org.openlmis.stockmanagement.util.RestTemplates;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestOperations;
 
 /**
- * The Report service delegates the jasper report filling and generation to the report module.
+ * Prints the reports. Before version 7 of JasperReports the report service of OpenLMIS did it.
  */
 @Service
 @RequiredArgsConstructor
 public class ReportService {
-  private final Logger logger = LoggerFactory.getLogger(getClass());
 
-  @Value("${report.url}")
-  private String reportUrl;
+  private static final String DATASOURCE = "datasource";
+  private static final String FORMAT = "format";
 
-  private final AuthService authService;
-
-  private final RestOperations restTemplate = RestTemplates.create();
+  private final DataSource replicationDataSource;
+  private final ReportConfig reportConfig;
 
   /**
-   * Generate report byte [ ].
+   * Prints a report from the database.
    *
    * @param jasperTemplate the jasper template
    * @param params         the params
-   * @return the byte [ ]
+   * @return the file, in the format of the parameter "format"
    */
   public byte[] generateReport(JasperTemplate jasperTemplate, Map<String, Object> params) {
-    return fillAndExportReport(jasperTemplate.getName(),
-        ReportCompiler.compile(jasperTemplate.getData()), params);
-  }
-
-  /**
-   * Generate report byte [ ].
-   *
-   * @param reportName the report name
-   * @param reportData the report data
-   * @param params     the params
-   * @return the byte [ ]
-   */
-  public byte[] fillAndExportReport(String reportName, byte[] reportData,
-                                    Map<String, Object> params) {
-    GenerateReportDto request = buildGenerateReportRequest(reportName, reportData, params);
-    logger.debug("Sending generateReport request: {}", request);
-
-    String url = reportUrl + "/api/reports/generate";
     try {
-      RequestHeaders headers;
-      headers = RequestHeaders.init().setAuth(authService.obtainAccessToken());
-      URI uri = RequestHelper.createUri(url);
-      HttpEntity<GenerateReportDto> entity = RequestHelper.createEntity(request, headers);
-
-      ResponseEntity<byte[]> response = restTemplate.exchange(uri, HttpMethod.POST, entity,
-          byte[].class);
-      return response.getBody();
-    } catch (HttpStatusCodeException ex) {
-      // Deliberately not propagating the upstream status: whatever the report service answers,
-      // the caller's own request was valid, so a 4xx would send people looking for a missing
-      // right instead of a broken service configuration. Surfacing it as an error (rather than
-      // returning an empty body, which reached the user as a blank PDF) makes it diagnosable.
-      logger.error(
-          "Unable to generate report {}. Error code: {}, response message: {}",
-          reportName, ex.getStatusCode(), ex.getResponseBodyAsString()
-      );
+      return export(ReportCompiler.compileReport(jasperTemplate.getData()), params);
+    } catch (JRException ex) {
       throw new JasperReportViewException(ERROR_GENERATE_REPORT_FAILED, ex);
     }
   }
 
-  private GenerateReportDto buildGenerateReportRequest(String name, byte[] data, Map<String,
-      Object> params) {
-    return new GenerateReportDto(name, data, params);
+  /**
+   * Prints a report.
+   *
+   * @param report the compiled report
+   * @param params the params
+   * @return the file, in the format of the parameter "format", or as PDF without it
+   */
+  // Jasper throws many kinds of runtime exceptions, and all of them mean the same here
+  public byte[] export(JasperReport report, Map<String, Object> params) {
+    try {
+      Map<String, Object> all = toReportParameters(params);
+      all.putAll(reportConfig.getTexts(String.valueOf(params.getOrDefault("lang", "en"))));
+      all.putAll(reportConfig.getHeader(report));
+
+      return write(fill(report, all),
+          String.valueOf(params.getOrDefault(FORMAT, "pdf")).toLowerCase(Locale.ENGLISH));
+    } catch (Exception ex) {
+      throw new JasperReportViewException(ERROR_GENERATE_REPORT_FAILED, ex);
+    }
+  }
+
+  // The reports know the data as JSON, because it came to the report service in this way.
+  private Map<String, Object> toReportParameters(Map<String, Object> params) {
+    Map<String, Object> data = new HashMap<>();
+    Map<String, Object> objects = new HashMap<>();
+    params.forEach((key, value) ->
+        (value instanceof JasperReport || value instanceof DecimalFormat ? objects : data)
+            .put(key, value));
+
+    Map<String, Object> result = RestTemplates.toJsonAndBack(data);
+    result.putAll(objects);
+    return result;
+  }
+
+  private JasperPrint fill(JasperReport report, Map<String, Object> params) throws Exception {
+    if (params.get(DATASOURCE) != null) {
+      @SuppressWarnings("unchecked")
+      Collection<Map<String, ?>> rows = (Collection<Map<String, ?>>) params.get(DATASOURCE);
+      return JasperFillManager.fillReport(report, params, new JRMapCollectionDataSource(rows));
+    }
+    try (Connection connection = replicationDataSource.getConnection()) {
+      return JasperFillManager.fillReport(report, params, connection);
+    }
+  }
+
+  private byte[] write(JasperPrint print, String format) throws JRException {
+    ByteArrayOutputStream file = new ByteArrayOutputStream();
+    switch (format) {
+      case "pdf":
+        JRPdfExporter pdf = new JRPdfExporter();
+        pdf.setExporterOutput(new SimpleOutputStreamExporterOutput(file));
+        run(pdf, print);
+        break;
+      case "xlsx":
+        JRXlsxExporter xlsx = new JRXlsxExporter();
+        xlsx.setExporterOutput(new SimpleOutputStreamExporterOutput(file));
+        run(xlsx, print);
+        break;
+      case "xls":
+        JRXlsExporter xls = new JRXlsExporter();
+        xls.setExporterOutput(new SimpleOutputStreamExporterOutput(file));
+        run(xls, print);
+        break;
+      case "csv":
+        JRCsvExporter csv = new JRCsvExporter();
+        csv.setExporterOutput(new SimpleWriterExporterOutput(file));
+        run(csv, print);
+        break;
+      case "html":
+        HtmlExporter html = new HtmlExporter();
+        html.setExporterOutput(new SimpleHtmlExporterOutput(file));
+        run(html, print);
+        break;
+      default:
+        throw new IllegalArgumentException("Unknown format " + format);
+    }
+    return file.toByteArray();
+  }
+
+  private void run(Exporter<ExporterInput, ?, ?, ?> exporter, JasperPrint print)
+      throws JRException {
+    exporter.setExporterInput(new SimpleExporterInput(print));
+    exporter.exportReport();
   }
 }

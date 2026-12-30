@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.domain.reason;
 
-import com.google.common.base.Strings;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -32,6 +31,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
 @Entity
@@ -135,7 +135,7 @@ public class StockCardLineItemReason extends BaseEntity {
   }
 
   public boolean hasNoName() {
-    return Strings.isNullOrEmpty(name);
+    return StringUtils.isEmpty(name);
   }
 
   public boolean hasNoType() {

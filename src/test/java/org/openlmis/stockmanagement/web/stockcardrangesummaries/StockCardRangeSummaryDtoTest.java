@@ -17,7 +17,7 @@ package org.openlmis.stockmanagement.web.stockcardrangesummaries;
 
 import static org.junit.Assert.assertEquals;
 
-import com.google.common.collect.ImmutableMap;
+import java.util.Map;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
 import org.junit.Before;
@@ -33,7 +33,7 @@ public class StockCardRangeSummaryDtoTest {
   @Before
   public void setUp() {
     dto = new StockCardRangeSummaryDtoDataBuilder()
-        .withTags(ImmutableMap.of("tag1", 10, "tag2", 20))
+        .withTags(Map.of("tag1", 10, "tag2", 20))
         .build();
   }
 

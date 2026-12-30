@@ -15,7 +15,7 @@
 
 package org.openlmis.stockmanagement.util;
 
-import static com.google.common.collect.Lists.newArrayList;
+import static java.util.Collections.singletonList;
 import static org.hamcrest.Matchers.arrayContaining;
 import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.hasItems;
@@ -26,8 +26,6 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
@@ -49,7 +47,7 @@ public class MergerTest {
         arrayContaining("a"));
 
     assertThat(
-        Merger.ofMaps(null).withDefaultValue(() -> ImmutableMap.of("a", "b")).merge(),
+        Merger.ofMaps(null).withDefaultValue(() -> Map.of("a", "b")).merge(),
         hasEntry("a", "b"));
 
     assertThat(
@@ -59,32 +57,32 @@ public class MergerTest {
 
   @Test
   public void shouldReturnNullIfArgumentListIsEmpty() {
-    assertNull(Merger.ofArrays(newArrayList()).merge());
-    assertNull(Merger.ofMaps(newArrayList()).merge());
-    assertNull(Merger.ofPages(newArrayList()).merge());
+    assertNull(Merger.ofArrays(List.of()).merge());
+    assertNull(Merger.ofMaps(List.of()).merge());
+    assertNull(Merger.ofPages(List.of()).merge());
   }
 
   @Test
   public void shouldReturnDefaultValueIfArgumentListIsEmpty() {
     assertThat(
-        Merger.ofArrays(newArrayList()).withDefaultValue(() -> new String[]{"a"}).merge(),
+        Merger.ofArrays(List.of()).withDefaultValue(() -> new String[]{"a"}).merge(),
         arrayContaining("a"));
 
     assertThat(
-        Merger.ofMaps(newArrayList()).withDefaultValue(() -> ImmutableMap.of("a", "b")).merge(),
+        Merger.ofMaps(List.of()).withDefaultValue(() -> Map.of("a", "b")).merge(),
         hasEntry("a", "b"));
 
     assertThat(
-        Merger.ofPages(newArrayList()).withDefaultValue(PageDto::new).merge(),
+        Merger.ofPages(List.of()).withDefaultValue(PageDto::new).merge(),
         hasProperty("content", hasSize(0)));
   }
 
   @Test
   public void shouldReturnElementIfArgumentListContainsOnlyOne() {
-    List<Map<String, String>> maps = ImmutableList.of(ImmutableMap.of("a", "b"));
-    List<String[]> arrays = ImmutableList.of(new String[]{"a", "b"});
-    List<PageDto<String>> pages = ImmutableList
-        .of(new PageDto<>(new PageImpl<>(ImmutableList.of("a"))));
+    List<Map<String, String>> maps = List.of(Map.of("a", "b"));
+    List<String[]> arrays = singletonList(new String[]{"a", "b"});
+    List<PageDto<String>> pages = List
+        .of(new PageDto<>(new PageImpl<>(List.of("a"))));
 
     assertThat(Merger.ofMaps(maps).merge(), is(maps.get(0)));
     assertThat(Merger.ofArrays(arrays).merge(), is(arrays.get(0)));
@@ -93,10 +91,10 @@ public class MergerTest {
 
   @Test
   public void shouldMergeMaps() {
-    Map<String, String> map1 = ImmutableMap.of("a", "b");
-    Map<String, String> map2 = ImmutableMap.of("b", "c");
-    Map<String, String> map3 = ImmutableMap.of("c", "d");
-    Map<String, String> merged = Merger.ofMaps(ImmutableList.of(map1, map2, map3)).merge();
+    Map<String, String> map1 = Map.of("a", "b");
+    Map<String, String> map2 = Map.of("b", "c");
+    Map<String, String> map3 = Map.of("c", "d");
+    Map<String, String> merged = Merger.ofMaps(List.of(map1, map2, map3)).merge();
 
     assertThat(merged, is(notNullValue()));
     assertThat(merged.entrySet(), hasSize(3));
@@ -110,7 +108,7 @@ public class MergerTest {
     String[] array1 = new String[]{"a", "b"};
     String[] array2 = new String[]{"b", "c"};
     String[] array3 = new String[]{"c", "d"};
-    String[] merged = Merger.ofArrays(ImmutableList.of(array1, array2, array3)).merge();
+    String[] merged = Merger.ofArrays(List.of(array1, array2, array3)).merge();
 
     assertThat(merged, is(notNullValue()));
     assertThat(merged.length, is(4));
@@ -120,13 +118,13 @@ public class MergerTest {
   @Test
   public void shouldMergePages() {
     PageDto<String> page1 = new PageDto<>(
-        new PageImpl<>(ImmutableList.of("a")));
+        new PageImpl<>(List.of("a")));
     PageDto<String> page2 = new PageDto<>(
-        new PageImpl<>(ImmutableList.of("b", "d")));
+        new PageImpl<>(List.of("b", "d")));
     PageDto<String> page3 = new PageDto<>(
-        new PageImpl<>(ImmutableList.of("c")));
+        new PageImpl<>(List.of("c")));
     PageDto<String> merged = Merger
-        .ofPages(ImmutableList.of(page1, page2, page3))
+        .ofPages(List.of(page1, page2, page3))
         .merge();
 
     assertThat(merged, is(notNullValue()));

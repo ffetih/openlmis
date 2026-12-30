@@ -24,6 +24,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.web.filter.UrlHandlerFilter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -51,6 +53,13 @@ public class CustomWebMvcConfigurerAdapter implements WebMvcConfigurer {
         UrlHandlerFilter.trailingSlashHandler("/api/**").wrapRequest().build());
     registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
     return registration;
+  }
+
+  // JasperReports brings Jackson for XML, and Spring would answer in XML to a client that takes it
+  @Override
+  public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+    builder.configureMessageConvertersList(converters -> converters.removeIf(converter ->
+        converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML)));
   }
 
   @Override

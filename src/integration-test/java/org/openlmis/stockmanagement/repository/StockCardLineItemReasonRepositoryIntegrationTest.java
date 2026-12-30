@@ -23,9 +23,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
-import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -140,7 +140,7 @@ public class StockCardLineItemReasonRepositoryIntegrationTest
   }
 
   private Set<String> generateReasonsWithTags() {
-    Set<String> expected = Sets.newHashSet();
+    Set<String> expected = new HashSet<>();
 
     for (int i = 0; i < 30; ++i) {
       StockCardLineItemReason entity = generateInstance();

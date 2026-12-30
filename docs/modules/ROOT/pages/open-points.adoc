@@ -2,38 +2,11 @@
 
 What is known, and not done. With the reason, so nobody has to find it out again.
 
-== JasperReports stays at 6.5
-
-Version 7.1 is out, and 6.5 is old. Still it stays, because this service does not print its reports itself. It compiles them and sends
-them to another service:
-
-----
-stockmanagement -- compiled report, a Java object of JasperReports 6 --> report service --> PDF
-----
-
-Version 7 cannot read compiled reports of version 6, and the other way round neither. So both services have to change at the same time, and
-the report service is not in this repository. No test would notice it, because in the tests that service is WireMock.
-
-There is more to move than a version number:
-
-* Version 7 cannot read the old `.jrxml` files either.
-* The database held compiled reports, also those that a country uploaded itself. Since xref:reports-as-source.adoc[step 10a] it holds their source.
-
-The work is done on the branch `jasper-7`, and it waits there until the report service can follow. JasperReports has no free converter for the
-old files, but OpenXava has a stylesheet, `jrxml6to7.xsl`, under the LGPL. It does not know tables, and two of the five templates have one, so
-the branch adds them. All five print exactly the same with version 7.
-
-The first part of the safety net is there. `ReportTemplatesTest` prints all five templates with fixed data and compares every text, with its place,
-font and background, with a recorded file. Before, two of them were only compiled and never printed, and one was not even that. A new version has to
-print the same.
-
-Until then: compiled reports are Java objects, and reading such objects from a stranger is dangerous. Here they come only from the own
-database, and the API takes only `.jrxml`.
-
 == Smaller ones
 
 * The API returns `PageImpl` of Spring Data as JSON. Spring warns that the format may change. A class of our own, such as `PageDto`, would be
 safe.
 * `RestTemplate` is marked for removal since Spring 7.1. The new one is `RestClient`.
+* The integration tests share one database, and some find the data of others. A new test class can break old ones, only because the order changes.
 * The tests use JUnit 4. Spring calls its support for that deprecated.
 * With `@Builder` of Lombok some default values are ignored, see xref:java-17.adoc[step 5b].

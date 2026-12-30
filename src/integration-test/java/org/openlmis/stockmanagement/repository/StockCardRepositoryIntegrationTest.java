@@ -21,11 +21,11 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.junit.Assert.assertEquals;
 
-import com.google.common.collect.Maps;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import org.junit.Test;
@@ -143,7 +143,7 @@ public class StockCardRepositoryIntegrationTest
   @Test
   public void shouldPersistWithEmptyExtraData() throws Exception {
     stockCard1 = generateInstance();
-    stockCard1.getSortedLineItems().get(0).setExtraData(Maps.newHashMap());
+    stockCard1.getSortedLineItems().get(0).setExtraData(new HashMap<>());
 
     stockCardRepository.save(stockCard1);
 

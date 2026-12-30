@@ -15,8 +15,11 @@
 
 package org.openlmis.stockmanagement.util;
 
+import java.util.Map;
+import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -32,8 +35,21 @@ public final class RestTemplates {
       .disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
       .build();
 
+  private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
+
   private RestTemplates() {
     throw new UnsupportedOperationException();
+  }
+
+  /**
+   * Changes the data as if it had been sent to another service: objects become maps, and dates
+   * become texts or lists.
+   *
+   * @param data the data to send
+   * @return what the other service would get
+   */
+  public static Map<String, Object> toJsonAndBack(Map<String, Object> data) {
+    return MAPPER.readValue(MAPPER.writeValueAsBytes(data), MAP);
   }
 
   /**
@@ -46,6 +62,9 @@ public final class RestTemplates {
     restTemplate.getMessageConverters().replaceAll(converter ->
         converter instanceof JacksonJsonHttpMessageConverter
             ? new JacksonJsonHttpMessageConverter(MAPPER) : converter);
+    // JasperReports brings Jackson for XML, and Spring would offer XML to the other services
+    restTemplate.getMessageConverters().removeIf(converter ->
+        converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
     return restTemplate;
   }
 }

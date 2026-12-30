@@ -40,4 +40,11 @@ public class RestTemplatesTest {
     assertThat(lot.getLotCode()).isEqualTo("A1");
     assertThat(lot.isActive()).isFalse();
   }
+
+  @Test
+  public void shouldNotTalkXml() {
+    assertThat(RestTemplates.create().getMessageConverters())
+        .noneMatch(converter ->
+            converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
+  }
 }

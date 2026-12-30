@@ -1,0 +1,28 @@
+= Before and after
+
+What the service was built with, and what it is built with now.
+
+[cols="2,2,2,1"]
+|===
+| | before | now | step
+
+| Java | 8 | 25 | xref:java-17.adoc[5b], xref:java-25.adoc[7b]
+| Spring Boot | 2.2.2 | 4.2.1 | xref:boot-2.7.adoc[3], xref:boot-3.adoc[6], xref:boot-4.adoc[7e]
+| Security | Spring Security OAuth2 | the resource server of Spring Security | xref:oauth2.adoc[4]
+| Gradle | 5.2 | 9.9.4 | xref:gradle.adoc[1], xref:gradle-7.adoc[5a], xref:gradle-9.adoc[7a]
+| PostgreSQL | 12 | 17 | xref:postgres-17.adoc[7d]
+| JasperReports | 6.5.1 | 7.1.1 | xref:jasper-7.adoc[10b]
+| Build | Jenkins | GitHub Actions | xref:github-actions.adoc[8]
+| Runs with | Docker Compose and Consul | Kubernetes and Argo CD | xref:consul.adoc[9a], xref:kubernetes.adoc[9b], xref:argocd.adoc[9c]
+| Tests | 1032 | 1062 | xref:baseline.adoc[0]
+|===
+
+== The libraries
+
+These tables come from Gradle, not from memory. `scripts/dependencies.sh` asks it twice for the libraries of the running service: for the
+code as OpenLMIS left it, with Java 8, and for the code of today.
+
+A new name is not always a new library. `javax` became `jakarta`, and Jackson 3 has another group than Jackson 2. Such a library is once among the
+gone ones and once among the new ones.
+
+include::partial$dependencies.adoc[]

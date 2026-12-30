@@ -21,7 +21,6 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.awt.Color;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,6 +47,7 @@ import net.sf.jasperreports.engine.JRPrintElement;
 import net.sf.jasperreports.engine.JRPrintFrame;
 import net.sf.jasperreports.engine.JRPrintPage;
 import net.sf.jasperreports.engine.JRPrintText;
+import net.sf.jasperreports.engine.JRRewindableDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
@@ -56,6 +56,7 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.engine.type.ModeEnum;
 import org.junit.Test;
 import org.openlmis.stockmanagement.migration.ReportsAsSource;
+import org.openlmis.stockmanagement.service.report.ReportCompiler;
 
 /**
  * Prints every template with fixed data and compares what is on the paper with a recorded file:
@@ -138,7 +139,7 @@ public class ReportTemplatesTest {
     byte[] source = ReportsAsSource.toSource(HexFormat.of().parseHex(compiled.group(1)));
 
     assertPrinted("physicalInventory",
-        JasperCompileManager.compileReport(new ByteArrayInputStream(source)),
+        ReportCompiler.compileReport(source),
         inventory(), inventoryParameters());
   }
 
@@ -177,11 +178,16 @@ public class ReportTemplatesTest {
   private void assertPrinted(String template, JRDataSource data, Map<String, Object> params)
       throws JRException, IOException {
     assertPrinted(template, compile("/jasperTemplates/" + template + ".jrxml"), data, params);
+
+    // the same file, but still for JasperReports 6
+    byte[] old = getClass().getResourceAsStream("/jrxml6/" + template + ".jrxml").readAllBytes();
+    ((JRRewindableDataSource) data).moveFirst();
+    assertPrinted(template, ReportCompiler.compileReport(old), data, params);
   }
 
   private void assertPrinted(String template, JasperReport report, JRDataSource data,
       Map<String, Object> params) throws JRException, IOException {
-    String printed = describe(JasperFillManager.fillReport(report, params, data));
+    String printed = describe(JasperFillManager.fillReport(report, new HashMap<>(params), data));
 
     Path file = RECORDED.resolve(template + ".txt");
     if (Files.notExists(file)) {
@@ -209,7 +215,7 @@ public class ReportTemplatesTest {
       StringBuilder lines) {
     for (JRPrintElement element : elements) {
       int x = left + element.getX();
-      Color background = element.getModeValue() == ModeEnum.OPAQUE
+      Color background = element.getMode() == ModeEnum.OPAQUE
           ? element.getBackcolor() : behind;
       if (element instanceof JRPrintFrame) {
         describe(((JRPrintFrame) element).getElements(), x, background, lines);
@@ -217,7 +223,7 @@ public class ReportTemplatesTest {
         JRPrintText text = (JRPrintText) element;
         lines.append(String.format(Locale.ENGLISH, "x=%d width=%d %s %s %.0f%s%s | %s\n",
             x, text.getWidth(), text.getHorizontalTextAlign(), text.getFontName(),
-            text.getFontsize(), text.isBold() ? " bold" : "",
+            text.getFontSize(), text.isBold() ? " bold" : "",
             background == null ? "" : String.format(" #%06x", background.getRGB() & 0xffffff),
             text.getFullText()));
       }

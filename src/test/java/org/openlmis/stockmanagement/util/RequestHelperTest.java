@@ -24,7 +24,6 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.junit.Assert.assertThat;
 import static org.springframework.web.util.UriUtils.encodeQueryParam;
 
-import com.google.common.collect.Lists;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.util.List;
@@ -104,7 +103,7 @@ public class RequestHelperTest {
     //    7     |      2      |      3
     //    8     |      2      |      4
     //    9     |      2      |      4
-    List<String> queryParamValues = Lists.newArrayList(
+    List<String> queryParamValues = List.of(
         randomString(), randomString(), randomString(), randomString(),
         randomString(), randomString(), randomString(), randomString(),
         randomString()

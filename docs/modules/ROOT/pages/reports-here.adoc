@@ -1,0 +1,40 @@
+= Step 10c: Print the reports here
+
+This service compiled its reports and sent them to another one, the report service of OpenLMIS, which made the PDF. That one has JasperReports 6.5
+and cannot open what version 7 has compiled. So there were two ways: update the other service too, or print here.
+
+----
+before: stockmanagement -- compiled report and data --> report service --> PDF
+now:    stockmanagement --> PDF
+----
+
+Now it prints here. One network call less, one service less that has to run, and no Java objects over the network any more.
+
+== What came along
+
+The report service did more than print. All of it is in `ReportConfig` and `ReportService` now:
+
+* *The texts.* The templates contain only keys. The English texts are a file from the report service.
+* *The header of a country,* with its logo.
+* *Five formats:* pdf, xlsx, xls, csv and html.
+
+A country keeps its own header and texts in the folder `/config/reports`. This service reads the same folder with the same files, so a country only
+has to give it to this service too. A header in the format of JasperReports 6 is converted, see xref:jasper-7.adoc[step 10b].
+
+== Why the data still becomes JSON
+
+The templates were written for data that had come over the network. There a facility is a map and a date may be a list of three numbers. Here it would be a
+Java object, and no template could read it. So `ReportService` turns the data into JSON and back, before it fills the report. It looks like a detour, and it
+is the reason that no template had to change.
+
+== What does it need to run?
+
+The data of the other services, as before. A stock card needs the names of the products from the reference data, and every request needs a token. In
+the cluster of xref:kubernetes.adoc[step 9b] this service is alone, so it can print, but has nothing to print.
+
+To see a report all the same: the tests leave one in every format in `build/printed`.
+
+== The tests
+
+Five tests are gone, because they were about the call to the other service or about code that only tests used. Five new ones print a stock card for
+real, in every format and with the header of a country.

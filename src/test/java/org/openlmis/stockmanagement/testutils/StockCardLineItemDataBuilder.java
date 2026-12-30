@@ -19,10 +19,9 @@ import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.openlmis.stockmanagement.testutils.DatesUtil.getBaseDate;
 import static org.openlmis.stockmanagement.testutils.DatesUtil.getBaseDateTime;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,7 +40,7 @@ public class StockCardLineItemDataBuilder {
   private StockCard stockCard = null;
   private StockEvent originEvent = null;
   private Integer quantity = 0;
-  private Map<String, String> extraData = ImmutableMap.of("extra-key", "value");
+  private Map<String, String> extraData = Map.of("extra-key", "value");
   private StockCardLineItemReason reason = null;
   private String sourceFreeText = EMPTY;
   private String destinationFreeText = EMPTY;
@@ -55,7 +54,7 @@ public class StockCardLineItemDataBuilder {
   private UUID userId = UUID.randomUUID();
   private Integer stockOnHand = 0;
   private String username = EMPTY;
-  private List<PhysicalInventoryLineItemAdjustment> stockAdjustments = Lists.newArrayList();
+  private List<PhysicalInventoryLineItemAdjustment> stockAdjustments = new ArrayList<>();
 
   public StockCardLineItemDataBuilder withCreditReason() {
     return this.withReason(new StockCardLineItemReasonDataBuilder().withCreditType().build());

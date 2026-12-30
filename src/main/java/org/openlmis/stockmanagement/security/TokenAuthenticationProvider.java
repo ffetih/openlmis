@@ -20,6 +20,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpEntity;
@@ -35,10 +37,8 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.server.resource.BearerTokenError;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -128,7 +128,7 @@ public class TokenAuthenticationProvider implements AuthenticationProvider {
   }
 
   private boolean isValid(Map<?, ?> claims) {
-    return !CollectionUtils.isEmpty(claims)
+    return !MapUtils.isEmpty(claims)
         && !claims.containsKey("error")
         && (!claims.containsKey(ACTIVE) || "true".equals(String.valueOf(claims.get(ACTIVE))));
   }
@@ -157,7 +157,7 @@ public class TokenAuthenticationProvider implements AuthenticationProvider {
     }
     if (authorities instanceof Collection) {
       return AuthorityUtils.commaSeparatedStringToAuthorityList(
-          StringUtils.collectionToCommaDelimitedString((Collection<?>) authorities));
+          StringUtils.join((Collection<?>) authorities, ','));
     }
     throw new IllegalArgumentException("Authorities must be either a String or a Collection");
   }

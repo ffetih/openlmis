@@ -19,32 +19,21 @@ import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.STOCK_CARD_PHYSICAL_INVENTORY;
-import static org.openlmis.stockmanagement.service.JasperReportService.PI_LINES_REPORT_URL;
 
-import java.io.ByteArrayOutputStream;
-import java.io.ObjectOutputStream;
-import java.sql.Connection;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import javax.sql.DataSource;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import org.junit.Before;
 import org.junit.Test;
@@ -52,7 +41,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.openlmis.stockmanagement.domain.physicalinventory.PhysicalInventoryLineItemAdjustment;
 import org.openlmis.stockmanagement.domain.reason.ReasonCategory;
@@ -92,9 +80,6 @@ public class JasperReportServiceTest {
   private StockCardSummariesService stockCardSummariesService;
   
   @Mock
-  private DataSource dataSource;
-
-  @Mock
   private ReportService reportService;
 
   @Mock
@@ -106,7 +91,7 @@ public class JasperReportServiceTest {
   public void setUp() {
     MockitoAnnotations.initMocks(this);
     jasperReportService = spy(new JasperReportService(stockCardService, stockCardSummariesService,
-        reportService, dataSource, messageService));
+        reportService, messageService));
     ReflectionTestUtils.setField(jasperReportService, "dateFormat", DATE_FORMAT);
     ReflectionTestUtils.setField(jasperReportService, "dateTimeFormat", DATE_TIME_FORMAT);
     ReflectionTestUtils.setField(jasperReportService, "timeZoneId", TIME_ZONE_ID);
@@ -129,7 +114,7 @@ public class JasperReportServiceTest {
 
     when(stockCardService.findStockCardById(stockCard.getId())).thenReturn(stockCard);
 
-    when(reportService.fillAndExportReport(any(String.class), any(byte[].class), anyMap()))
+    when(reportService.export(any(JasperReport.class), anyMap()))
         .thenReturn(testReportData);
 
     byte[] reportData =
@@ -137,7 +122,7 @@ public class JasperReportServiceTest {
 
     assertEquals(testReportData, reportData);
 
-    verify(reportService).fillAndExportReport(any(String.class), any(byte[].class),
+    verify(reportService).export(any(JasperReport.class),
         paramsCaptor.capture());
     assertEquals(Boolean.FALSE, paramsCaptor.getValue().get(SHOW_IN_DOSES));
     assertEquals(1L, paramsCaptor.getValue().get("orderableNetContent"));
@@ -153,7 +138,7 @@ public class JasperReportServiceTest {
     when(stockCardSummariesService.findStockCards(programId, facilityId))
         .thenReturn(singletonList(stockCard));
 
-    when(reportService.fillAndExportReport(any(String.class), any(byte[].class), anyMap()))
+    when(reportService.export(any(JasperReport.class), anyMap()))
         .thenReturn(testReportData);
 
     byte[] reportData = jasperReportService.generateStockCardSummariesReport(programId,
@@ -161,7 +146,7 @@ public class JasperReportServiceTest {
 
     assertEquals(testReportData, reportData);
 
-    verify(reportService).fillAndExportReport(any(String.class), any(byte[].class),
+    verify(reportService).export(any(JasperReport.class),
         paramsCaptor.capture());
     assertEquals(Boolean.FALSE, paramsCaptor.getValue().get(SHOW_IN_DOSES));
   }
@@ -170,14 +155,14 @@ public class JasperReportServiceTest {
   public void shouldGenerateStockEventReportWithProperParams() {
     UUID stockEventId = UUID.randomUUID();
 
-    when(reportService.fillAndExportReport(any(String.class), any(byte[].class), anyMap()))
+    when(reportService.export(any(JasperReport.class), anyMap()))
         .thenReturn(testReportData);
 
     byte[] reportData = jasperReportService.generateStockEventReport(stockEventId, "en", true);
 
     assertEquals(testReportData, reportData);
 
-    verify(reportService).fillAndExportReport(eq("stockEvent"), any(byte[].class),
+    verify(reportService).export(any(JasperReport.class),
         paramsCaptor.capture());
 
     Map<String, Object> params = paramsCaptor.getValue();
@@ -194,40 +179,14 @@ public class JasperReportServiceTest {
   public void shouldPassShowInPacksFlagToStockEventReport() {
     UUID stockEventId = UUID.randomUUID();
 
-    when(reportService.fillAndExportReport(any(String.class), any(byte[].class), anyMap()))
+    when(reportService.export(any(JasperReport.class), anyMap()))
         .thenReturn(testReportData);
 
     jasperReportService.generateStockEventReport(stockEventId, "en", false);
 
-    verify(reportService).fillAndExportReport(eq("stockEvent"), any(byte[].class),
+    verify(reportService).export(any(JasperReport.class),
         paramsCaptor.capture());
     assertEquals(false, paramsCaptor.getValue().get(SHOW_IN_DOSES));
-  }
-
-  @Test
-  public void shouldGenerateReportWithProperParamsForPrintPhysicalInventory() throws Exception {
-    Map<String, Object> params = new HashMap<>();
-    params.put("dateTimeFormat", DATE_TIME_FORMAT);
-    params.put("dateFormat", DATE_FORMAT);
-    params.put("format", "pdf");
-    params.put("decimalFormat", createDecimalFormat());
-    params.put(SHOW_IN_DOSES, false);
-
-    ByteArrayOutputStream bos = new ByteArrayOutputStream();
-    ObjectOutputStream out = new ObjectOutputStream(bos);
-    out.writeObject(JasperCompileManager.compileReport(getClass().getResourceAsStream(
-        PI_LINES_REPORT_URL)));
-    JasperTemplate jasperTemplate = new JasperTemplate("test template", bos.toByteArray(), "type",
-        "description");
-    when(dataSource.getConnection()).thenReturn(mock(Connection.class));
-    JasperPrint jasperPrint = mock(JasperPrint.class);
-    doReturn(jasperPrint).when(jasperReportService)
-        .fillFromDatabase(any(JasperReport.class), anyMap(), any(Connection.class));
-    doReturn(testReportData).when(jasperReportService).exportToPdf(jasperPrint);
-
-    byte[] reportData = jasperReportService.generateReport(jasperTemplate, params);
-
-    assertEquals(testReportData, reportData);
   }
 
   @Test
@@ -336,12 +295,12 @@ public class JasperReportServiceTest {
     }
     stockCard.setLineItems(lineItemDtos);
     when(stockCardService.findStockCardById(stockCard.getId())).thenReturn(stockCard);
-    when(reportService.fillAndExportReport(any(String.class), any(byte[].class), anyMap()))
+    when(reportService.export(any(JasperReport.class), anyMap()))
         .thenReturn(testReportData);
 
     jasperReportService.generateStockCardReport(stockCard.getId(), lang, true);
 
-    verify(reportService).fillAndExportReport(eq("stockCard"), any(byte[].class),
+    verify(reportService).export(any(JasperReport.class),
         paramsCaptor.capture());
     @SuppressWarnings("unchecked")
     List<StockCardDto> datasource = (List<StockCardDto>) paramsCaptor.getValue()

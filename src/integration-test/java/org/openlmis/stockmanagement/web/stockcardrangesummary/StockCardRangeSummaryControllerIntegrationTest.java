@@ -25,12 +25,11 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 import guru.nidi.ramltester.junit.RamlMatchers;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
@@ -87,7 +86,7 @@ public class StockCardRangeSummaryControllerIntegrationTest extends BaseWebInteg
         .withStockCard(stockCard)
         .build();
 
-    groupedStockCards = ImmutableMap.of(
+    groupedStockCards = Map.of(
         randomUUID(),
         new StockCardAggregate(singletonList(stockCard), singletonList(calculatedStockOnHand)));
 
@@ -162,7 +161,7 @@ public class StockCardRangeSummaryControllerIntegrationTest extends BaseWebInteg
         .getGroupedStockCards(
             programId,
             facilityId,
-            ImmutableSet.of(orderableId1, orderableId2),
+            Set.of(orderableId1, orderableId2),
             LocalDate.of(2017, 10, 10),
             LocalDate.of(2017, 10, 20));
     verify(builder)

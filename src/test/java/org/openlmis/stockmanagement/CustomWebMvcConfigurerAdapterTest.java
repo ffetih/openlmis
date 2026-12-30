@@ -13,19 +13,24 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org.
  */
 
-package org.openlmis.stockmanagement.service.report;
+package org.openlmis.stockmanagement;
 
-import nl.jqno.equalsverifier.EqualsVerifier;
-import nl.jqno.equalsverifier.Warning;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConverters;
 
-public class GenerateReportDtoTest {
+public class CustomWebMvcConfigurerAdapterTest {
 
   @Test
-  public void equalsContract() {
-    EqualsVerifier
-        .forClass(GenerateReportDto.class)
-        .suppress(Warning.NONFINAL_FIELDS)
-        .verify();
+  public void shouldNotAnswerInXml() {
+    HttpMessageConverters.ServerBuilder builder =
+        HttpMessageConverters.forServer().registerDefaults();
+
+    new CustomWebMvcConfigurerAdapter().configureMessageConverters(builder);
+
+    assertThat(builder.build()).noneMatch(converter ->
+        converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
   }
 }

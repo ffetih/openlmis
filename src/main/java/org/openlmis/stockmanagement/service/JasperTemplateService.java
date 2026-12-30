@@ -21,15 +21,14 @@ import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_INVALID;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_MISSING;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperReport;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.repository.TemplateRepository;
+import org.openlmis.stockmanagement.service.report.ReportCompiler;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -90,7 +89,7 @@ public class JasperTemplateService {
   private void createTemplate(JasperTemplate template, InputStream inputStream) {
     try {
       byte[] source = inputStream.readAllBytes();
-      JasperReport report = JasperCompileManager.compileReport(new ByteArrayInputStream(source));
+      JasperReport report = ReportCompiler.compileReport(source);
 
       String reportType = report.getProperty("reportType");
       if (reportType != null) {

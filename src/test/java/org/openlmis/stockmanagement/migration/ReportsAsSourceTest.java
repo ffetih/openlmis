@@ -13,24 +13,18 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org.
  */
 
-package org.openlmis.stockmanagement.service.report;
+package org.openlmis.stockmanagement.migration;
 
-import java.util.Map;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@EqualsAndHashCode
-@ToString
-public final class GenerateReportDto {
-  private String name;
-  private byte[] template;
-  private Map<String, Object> params;
+import org.junit.Test;
+
+public class ReportsAsSourceTest {
+
+  @Test
+  public void shouldStopAtReportThatItCannotRead() {
+    assertThatThrownBy(() -> ReportsAsSource.toSource(new byte[] {(byte) 0xac, (byte) 0xed}))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("step 10a");
+  }
 }

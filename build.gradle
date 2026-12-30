@@ -44,14 +44,16 @@ dependencies {
 
     implementation "org.projectlombok:lombok"
     implementation "org.postgresql:postgresql"
-    implementation "com.google.guava:guava:18.0"
     implementation 'org.webjars.npm:api-console:3.0.17'
     implementation 'org.apache.commons:commons-lang3'
-    implementation 'org.apache.commons:commons-csv:1.4'
-    implementation 'org.apache.commons:commons-collections4:4.1'
-    implementation 'commons-io:commons-io:2.5'
-    implementation "net.sf.jasperreports:jasperreports:6.5.1"
-    implementation "net.sf.jasperreports:jasperreports-fonts:6.0.0"
+    implementation 'org.apache.commons:commons-csv:1.14.1'
+    implementation 'org.apache.commons:commons-collections4:4.5.0'
+    implementation 'commons-io:commons-io:2.22.0'
+    implementation "net.sf.jasperreports:jasperreports:7.1.1"
+    implementation "net.sf.jasperreports:jasperreports-fonts:7.1.1"
+    implementation "net.sf.jasperreports:jasperreports-jdt:7.1.1" // compiles the reports
+    implementation "net.sf.jasperreports:jasperreports-pdf:7.1.1"
+    implementation "net.sf.jasperreports:jasperreports-excel-poi:7.1.1" // the format xls
     implementation "org.slf4j:slf4j-ext"
 
     annotationProcessor 'org.projectlombok:lombok'

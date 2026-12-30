@@ -15,28 +15,35 @@
 
 package org.openlmis.stockmanagement.migration;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperCompileManager;
 import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.migration.Context;
 import org.flywaydb.core.api.migration.JavaMigration;
 import org.springframework.stereotype.Component;
 
 /**
- * Turns the compiled reports in the database into their source, the jrxml file. A compiled report
- * is a Java object that only the same major version of JasperReports can read.
+ * Turns the compiled reports in the database into their source, the jrxml file. The last version
+ * with JasperReports 6 did it for every report. This version cannot read the old objects any more,
+ * so in a new database it only replaces the one that the older migrations bring along.
  */
 @Component
 public class ReportsAsSource implements JavaMigration {
+
+  // the report in 20260924125637189__fix_physical_inventory_report_bold_and_borders.sql
+  private static final String KNOWN_REPORT =
+      "d83dbec05636b92841d9a19001e5e434b7fb4bc0fdfef22c33269701c1bf085b";
+  private static final String KNOWN_SOURCE = "/jasperTemplates/physicalInventory.jrxml";
 
   @Override
   public MigrationVersion getVersion() {
@@ -59,7 +66,7 @@ public class ReportsAsSource implements JavaMigration {
   }
 
   @Override
-  public void migrate(Context context) throws SQLException, JRException {
+  public void migrate(Context context) throws SQLException, IOException {
     Map<UUID, byte[]> reports = new HashMap<>();
     try (Statement select = context.getConnection().createStatement();
          ResultSet rows = select.executeQuery(
@@ -80,14 +87,26 @@ public class ReportsAsSource implements JavaMigration {
   }
 
   /**
-   * Writes the source of a compiled report.
+   * Finds the source of a compiled report.
    *
-   * @param compiled the report as a Java object
+   * @param compiled the report as a Java object of JasperReports 6
    * @return the jrxml file
    */
-  public static byte[] toSource(byte[] compiled) throws JRException {
-    ByteArrayOutputStream source = new ByteArrayOutputStream();
-    JasperCompileManager.writeReportToXmlStream(new ByteArrayInputStream(compiled), source);
-    return source.toByteArray();
+  public static byte[] toSource(byte[] compiled) throws IOException {
+    if (!KNOWN_REPORT.equals(sha256(compiled))) {
+      throw new IllegalStateException("The database holds a report of JasperReports 6 that only"
+          + " an older version can read. Start the version of step 10a once, then this one.");
+    }
+    try (InputStream source = ReportsAsSource.class.getResourceAsStream(KNOWN_SOURCE)) {
+      return source.readAllBytes();
+    }
+  }
+
+  private static String sha256(byte[] data) {
+    try {
+      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
+    } catch (NoSuchAlgorithmException ex) {
+      throw new IllegalStateException(ex);
+    }
   }
 }

@@ -17,10 +17,9 @@ package org.openlmis.stockmanagement.dto;
 
 import static java.time.ZonedDateTime.now;
 import static java.util.Collections.emptyList;
-import static org.apache.commons.collections.CollectionUtils.isEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isEmpty;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.common.collect.Sets;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -161,7 +160,7 @@ public class StockEventDto {
    */
   @JsonIgnore
   public Set<UUID> getNodeIds() {
-    Set<UUID> nodeIds = Sets.newHashSet();
+    Set<UUID> nodeIds = new HashSet<>();
 
     for (StockEventLineItemDto lineItem : lineItems) {
       if (lineItem.hasSourceId()) {

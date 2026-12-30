@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.service;
 
-import static com.google.common.collect.Lists.newArrayList;
 import static java.util.Collections.singletonList;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
@@ -152,7 +151,7 @@ public abstract class BaseCommunicationServiceTest<T> {
 
   protected void mockPageResponseEntity(Object dto) {
     ResponseEntity<PageDto<T>> response = stubRestTemplateAndGetPageResponseEntity();
-    doReturn(new PageDto<>(new PageImpl<>(newArrayList(dto))))
+    doReturn(new PageDto<>(new PageImpl<>(singletonList(dto))))
         .when(response)
         .getBody();
   }

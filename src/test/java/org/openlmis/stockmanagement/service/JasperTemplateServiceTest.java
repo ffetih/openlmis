@@ -48,7 +48,16 @@ public class JasperTemplateServiceTest {
 
   @Test
   public void shouldKeepTheSourceOfReport() throws IOException {
-    byte[] source = getClass().getResourceAsStream("/empty-report.jrxml").readAllBytes();
+    shouldKeep("/empty-report.jrxml");
+  }
+
+  @Test
+  public void shouldTakeReportForOldVersion() throws IOException {
+    shouldKeep("/jrxml6/physicalInventory.jrxml");
+  }
+
+  private void shouldKeep(String report) throws IOException {
+    byte[] source = getClass().getResourceAsStream(report).readAllBytes();
 
     service.validateFileAndSaveTemplate(template,
         new MockMultipartFile(FILE, REPORT, "application/xml", source));

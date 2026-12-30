@@ -27,7 +27,6 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 
-import com.google.common.collect.Maps;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -184,7 +183,7 @@ public class RequestParametersTest {
   }
 
   private Map<String, List<String>> toMap(RequestParameters parameters) {
-    Map<String, List<String>> map = Maps.newHashMap();
+    Map<String, List<String>> map = new HashMap<>();
     parameters.forEach(e -> map.put(e.getKey(), e.getValue()));
 
     return map;

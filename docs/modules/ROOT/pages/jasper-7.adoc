@@ -1,0 +1,41 @@
+= Step 10b: JasperReports 7
+
+From 6.5.1 of 2018 to 7.1.1. The version number was the smallest part of it.
+
+== The files
+
+Version 7 reads no `.jrxml` file of an older version. The usual way is to open each one in Jaspersoft Studio and save it again. For five files that
+would do, but not for the reports that countries have made themselves. So the conversion had to be code.
+
+JasperReports has none for free. OpenXava has a stylesheet, `jrxml6to7.xsl`, under the LGPL. It stops at tables, and two of the five templates have one.
+The file `jrxml6to7-tables.xsl` imports it and adds them, in forty lines:
+
+[source,xml]
+----
+<componentElement><reportElement .../><jr:table>     <!-- 6 -->
+<element kind="component" ...><component kind="table">   <!-- 7 -->
+----
+
+The five templates in this repository are converted once and for all. A file from the database or from an upload is converted each time it is
+compiled, by `OldReports`, if it is old. So a country can go on with its report as it is.
+
+== Three surprises
+
+. *Libraries that were never declared.* Twelve classes used `commons-collections` 3, and nobody had asked for it. It came with JasperReports 6, and with
+version 7 it was gone. Now they use `commons-collections4`, which was declared all the time. The rule: what the code imports belongs into
+`build.gradle`.
+. *XML instead of JSON.* JasperReports 7 brings Jackson for XML. When Spring finds that, it answers in XML to every client that takes it, browsers
+for example. Two lines switch it off, and two tests watch them.
+. *The query language `plsql`.* It is for Oracle and does not exist any more. Here it was only a name, the queries are plain SQL for PostgreSQL.
+
+== Proof
+
+`ReportTemplatesTest` was recorded with version 6.5.1. With 7.1.1 all five reports are the same, every text with its place, font and background. It
+prints each one twice: from the new file, and from the old one, converted.
+
+Lines and heights are not in that recording. They were compared once as pictures, 6.20.6 against 7.1: no pixel was different.
+
+== The other side
+
+Compiled reports went to the report service of OpenLMIS, and that has 6.5.1. It cannot open a report of version 7. No test noticed it, because in the
+tests that service was a mock. The answer is xref:reports-here.adoc[step 10c].

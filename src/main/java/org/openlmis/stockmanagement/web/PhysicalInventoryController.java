@@ -254,8 +254,7 @@ public class PhysicalInventoryController {
     params.put("format", format);
     params.put("decimalFormat", decimalFormat);
     params.put("showInDoses", showInDoses);
-    params.put("subreport_bytes",
-        jasperReportService.getCompiledPhysicalInventoryLineSubreportBytes());
+    params.put("subreport", jasperReportService.getPhysicalInventoryLines());
 
     return params;
   }

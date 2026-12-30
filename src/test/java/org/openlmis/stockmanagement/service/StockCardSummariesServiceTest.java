@@ -38,7 +38,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableSet;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,6 +47,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.Before;
@@ -724,7 +724,7 @@ public class StockCardSummariesServiceTest {
 
     when(orderableFulfillReferenceDataService
         .findByIds(
-            ImmutableSet.of(orderableId2, orderableId3,
+            Set.of(orderableId2, orderableId3,
                 orderableId5, orderableId6, orderableId7)))
         .thenReturn(fulfillMap);
 
@@ -819,7 +819,7 @@ public class StockCardSummariesServiceTest {
 
     when(orderableFulfillReferenceDataService
         .findByIds(
-            ImmutableSet.of(orderableId2, orderableId3, orderableId5,
+            Set.of(orderableId2, orderableId3, orderableId5,
                 orderableId6, orderableId7)))
         .thenReturn(fulfillMap);
 
@@ -907,7 +907,7 @@ public class StockCardSummariesServiceTest {
     fulfillMap.put(orderableId2, new OrderableFulfillDtoDataBuilder()
         .withCanBeFulfilledByMe(singletonList(orderableId1)).build());
     when(orderableFulfillReferenceDataService
-        .findByIds(ImmutableSet.of(orderableId2, orderableId3, orderableId6)))
+        .findByIds(Set.of(orderableId2, orderableId3, orderableId6)))
         .thenReturn(fulfillMap);
 
     StockEvent event = new StockEventDataBuilder()
@@ -925,7 +925,7 @@ public class StockCardSummariesServiceTest {
         .build();
     mockCardIdentities(fulfillingStockCard, requestedStockCard, otherStockCard);
     when(cardRepository.findByFacilityIdAndOrderableIdInAndProgramIdIn(facilityId,
-        ImmutableSet.of(orderableId2, orderableId3), singletonList(programId)))
+        Set.of(orderableId2, orderableId3), singletonList(programId)))
         .thenReturn(asList(fulfillingStockCard, requestedStockCard));
     when(calculatedStockOnHandRepository
         .findByStockCardIdInAndOccurredDateBetween(any(), any(), any()))
@@ -933,7 +933,7 @@ public class StockCardSummariesServiceTest {
 
     Map<UUID, StockCardAggregate> cardMap =
         stockCardSummariesService.getGroupedStockCards(programId, facilityId,
-            ImmutableSet.of(orderableId1, orderableId3),
+            Set.of(orderableId1, orderableId3),
             LocalDate.of(2017, 3, 16), LocalDate.of(2017, 3, 19));
 
     assertThat(cardMap.keySet(), hasItems(orderableId1, orderableId3));
@@ -959,12 +959,12 @@ public class StockCardSummariesServiceTest {
         .withOrderableId(orderableId6)
         .build();
     mockCardIdentities(stockCard);
-    when(orderableFulfillReferenceDataService.findByIds(ImmutableSet.of(orderableId6)))
+    when(orderableFulfillReferenceDataService.findByIds(Set.of(orderableId6)))
         .thenReturn(new HashMap<>());
 
     Map<UUID, StockCardAggregate> cardMap =
         stockCardSummariesService.getGroupedStockCards(programId, facilityId,
-            ImmutableSet.of(orderableId1), LocalDate.of(2017, 3, 16), LocalDate.of(2017, 3, 19));
+            Set.of(orderableId1), LocalDate.of(2017, 3, 16), LocalDate.of(2017, 3, 19));
 
     assertThat(cardMap.size(), is(0));
     verify(cardRepository, never()).findByFacilityIdAndProgramIdIn(any(), any());
