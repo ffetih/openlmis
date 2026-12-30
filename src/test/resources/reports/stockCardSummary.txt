@@ -1,0 +1,36 @@
+paper 595 x 842
+page
+x=0 width=595 CENTER SansSerif 26 bold | report.title.stockCardSummary
+x=0 width=80 RIGHT DejaVu Sans 8 | report.header.facility:
+x=85 width=75 LEFT DejaVu Sans 8 | Balaka District Hospital
+x=170 width=70 RIGHT DejaVu Sans 8 | report.header.facilityCode:
+x=245 width=65 LEFT DejaVu Sans 8 | HOSP
+x=320 width=60 RIGHT DejaVu Sans 8 | report.header.program:
+x=385 width=70 LEFT DejaVu Sans 8 | Family Planning
+x=465 width=60 RIGHT DejaVu Sans 8 | report.header.programCode:
+x=530 width=60 LEFT DejaVu Sans 8 | PRG
+x=10 width=580 LEFT DejaVu Sans 10 | HOSP - Balaka District Hospital - Family Planning
+x=10 width=90 CENTER DejaVu Sans 12 #bfe1ff | report.column.productCode
+x=100 width=100 CENTER DejaVu Sans 12 #bfe1ff | report.column.product
+x=200 width=50 CENTER DejaVu Sans 12 #bfe1ff | report.column.packSize
+x=250 width=95 CENTER DejaVu Sans 12 #bfe1ff | report.column.lotCode
+x=345 width=90 CENTER DejaVu Sans 12 #bfe1ff | report.column.expiryDate
+x=435 width=70 CENTER DejaVu Sans 12 #bfe1ff | report.column.lastUpdate
+x=505 width=80 CENTER DejaVu Sans 12 #bfe1ff | report.column.stockOnHandDoses
+x=10 width=90 CENTER DejaVu Sans 10 #ffffff | C1
+x=100 width=100 CENTER DejaVu Sans 10 #ffffff | Product C1
+x=200 width=50 CENTER DejaVu Sans 10 #ffffff | 10
+x=250 width=80 CENTER DejaVu Sans 10 #ffffff | LOT-1
+x=345 width=90 CENTER DejaVu Sans 10 #ffffff | 31/12/2027
+x=435 width=70 CENTER DejaVu Sans 10 #ffffff | 09/09/2026
+x=505 width=80 CENTER DejaVu Sans 10 #ffffff | 1,234
+x=10 width=90 CENTER DejaVu Sans 10 #ffffff | C2
+x=100 width=100 CENTER DejaVu Sans 10 #ffffff | Product C2
+x=200 width=50 CENTER DejaVu Sans 10 #ffffff | 10
+x=250 width=80 CENTER DejaVu Sans 10 #ffffff | report.value.noLotDefined
+x=345 width=90 CENTER DejaVu Sans 10 #ffffff | 
+x=435 width=70 CENTER DejaVu Sans 10 #ffffff | 09/09/2026
+x=505 width=80 CENTER DejaVu Sans 10 #ffffff | 7
+x=10 width=120 LEFT DejaVu Sans 10 | TODAY
+x=470 width=80 RIGHT DejaVu Sans 10 | page 1
+x=550 width=40 LEFT DejaVu Sans 10 | of 1

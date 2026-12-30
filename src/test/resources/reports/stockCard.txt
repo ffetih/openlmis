@@ -1,0 +1,63 @@
+paper 595 x 842
+page
+x=0 width=595 CENTER SansSerif 26 bold | report.title.stockCard
+x=10 width=40 LEFT SansSerif 8 | report.header.facility:
+x=50 width=100 LEFT SansSerif 8 | Balaka District Hospital
+x=10 width=80 LEFT SansSerif 8 | report.header.facilityCode:
+x=95 width=55 LEFT SansSerif 8 | HOSP
+x=160 width=50 LEFT SansSerif 8 | report.header.program:
+x=210 width=90 LEFT SansSerif 8 | Family Planning
+x=490 width=45 LEFT SansSerif 8 | report.header.stockOnHand:
+x=535 width=60 LEFT SansSerif 8 | 123 ( +4 )
+x=160 width=70 LEFT SansSerif 8 | report.header.programCode:
+x=230 width=90 LEFT SansSerif 8 | PRG
+x=330 width=70 LEFT SansSerif 8 | report.header.productCode:
+x=400 width=90 LEFT SansSerif 8 | C1
+x=330 width=40 LEFT SansSerif 8 | report.header.product:
+x=370 width=90 LEFT SansSerif 8 | Product C1
+x=490 width=70 LEFT SansSerif 8 | report.header.packSize:
+x=560 width=35 LEFT SansSerif 8 | 10
+x=95 width=55 LEFT SansSerif 8 | LOT-1
+x=10 width=80 LEFT SansSerif 8 | report.header.lotNumber:
+x=160 width=70 LEFT SansSerif 8 | report.header.expiryDate:
+x=230 width=90 LEFT SansSerif 8 | 31/12/2027
+x=10 width=575 LEFT SansSerif 14 bold | report.column.cardLineItems
+x=10 width=63 CENTER SansSerif 10 #f0f8ff | report.column.date
+x=73 width=63 CENTER SansSerif 10 #f0f8ff | report.column.receiveFrom
+x=136 width=63 CENTER SansSerif 10 #f0f8ff | report.column.issueTo
+x=199 width=63 CENTER SansSerif 10 #f0f8ff | report.column.reason
+x=262 width=63 CENTER SansSerif 10 #f0f8ff | report.column.adjustmentPacks
+x=325 width=63 CENTER SansSerif 10 #f0f8ff | report.column.stockOnHandPacks
+x=388 width=63 CENTER SansSerif 10 #f0f8ff | report.column.performedBy
+x=451 width=63 CENTER SansSerif 10 #f0f8ff | report.column.signature
+x=514 width=63 CENTER SansSerif 10 #f0f8ff | report.column.documentNumber
+x=10 width=63 CENTER SansSerif 10 #ffffff | 09/09/2026
+x=73 width=63 CENTER SansSerif 10 #ffffff | 
+x=136 width=63 CENTER SansSerif 10 #ffffff | 
+x=199 width=63 CENTER SansSerif 10 #ffffff | Damage: free text
+x=262 width=63 CENTER SansSerif 10 #ffffff | 0 ( +5 )
+x=325 width=63 CENTER SansSerif 10 #ffffff | 123 ( +4 )
+x=388 width=63 CENTER SansSerif 10 #ffffff | srmanager
+x=451 width=63 CENTER SansSerif 10 #ffffff | sig
+x=514 width=63 CENTER SansSerif 10 #ffffff | DOC-1
+x=10 width=63 CENTER SansSerif 10 #ffffff | 09/09/2026
+x=73 width=63 CENTER SansSerif 10 #ffffff | Central Warehouse: free text
+x=136 width=63 CENTER SansSerif 10 #ffffff | 
+x=199 width=63 CENTER SansSerif 10 #ffffff | 
+x=262 width=63 CENTER SansSerif 10 #ffffff | 100 ( +0 )
+x=325 width=63 CENTER SansSerif 10 #ffffff | 123 ( +9 )
+x=388 width=63 CENTER SansSerif 10 #ffffff | srmanager
+x=451 width=63 CENTER SansSerif 10 #ffffff | sig
+x=514 width=63 CENTER SansSerif 10 #ffffff | DOC-1
+x=10 width=63 CENTER SansSerif 10 #ffffff | 09/09/2026
+x=73 width=63 CENTER SansSerif 10 #ffffff | 
+x=136 width=63 CENTER SansSerif 10 #ffffff | Kanengo Clinic: free text
+x=199 width=63 CENTER SansSerif 10 #ffffff | 
+x=262 width=63 CENTER SansSerif 10 #ffffff | -1 ( -7 )
+x=325 width=63 CENTER SansSerif 10 #ffffff | 23 ( +9 )
+x=388 width=63 CENTER SansSerif 10 #ffffff | srmanager
+x=451 width=63 CENTER SansSerif 10 #ffffff | sig
+x=514 width=63 CENTER SansSerif 10 #ffffff | DOC-1
+x=10 width=100 LEFT SansSerif 10 | TODAY
+x=500 width=40 RIGHT SansSerif 10 | page 1
+x=540 width=40 LEFT SansSerif 10 | of 1

@@ -1,0 +1,70 @@
+paper 842 x 595
+page
+x=700 width=132 LEFT SansSerif 9 #cccccc | report.column.itemizedReasons
+x=610 width=90 LEFT SansSerif 9 #cccccc | report.column.currentStockPacks
+x=520 width=90 LEFT SansSerif 9 #cccccc | report.column.stockOnHandPacks
+x=418 width=102 LEFT SansSerif 9 #cccccc | report.column.vvmStatus
+x=316 width=102 LEFT SansSerif 9 #cccccc | report.column.expiryDate
+x=244 width=72 LEFT SansSerif 9 #cccccc | report.column.lotCode
+x=82 width=112 LEFT SansSerif 9 #cccccc | report.column.productName
+x=194 width=50 LEFT SansSerif 9 #cccccc | report.column.packSize
+x=10 width=72 LEFT SansSerif 9 #cccccc | report.column.productCode
+x=10 width=822 LEFT SansSerif 8 bold #f2f2f2 | Contraceptives
+x=700 width=132 LEFT SansSerif 10 #ffffff | 
+x=610 width=90 RIGHT SansSerif 8 bold #ffffff | 246 ( +8 )
+x=520 width=90 RIGHT SansSerif 8 #ffffff | 247 ( +8 )
+x=418 width=102 LEFT SansSerif 10 #ffffff | 
+x=316 width=102 LEFT SansSerif 10 #ffffff | 
+x=244 width=72 LEFT SansSerif 10 #ffffff | 
+x=82 width=112 LEFT SansSerif 8 #ffffff | Product C1
+x=194 width=50 RIGHT SansSerif 8 #ffffff | 10
+x=10 width=72 LEFT SansSerif 8 #ffffff | C1
+x=244 width=72 LEFT SansSerif 8 | LOT-1
+x=316 width=102 RIGHT SansSerif 8 | 31/12/2027
+x=418 width=102 LEFT SansSerif 8 | STAGE_1
+x=520 width=90 RIGHT SansSerif 8 | 123 ( +9 )
+x=610 width=90 RIGHT SansSerif 8 bold | 123 ( +4 )
+x=700 width=132 LEFT SansSerif 8 | 3 Damage
+x=82 width=112 LEFT SansSerif 10 | 
+x=194 width=50 LEFT SansSerif 10 | 
+x=316 width=102 LEFT SansSerif 10 | 
+x=520 width=90 LEFT SansSerif 10 | 
+x=10 width=822 LEFT SansSerif 10 | 
+x=700 width=132 LEFT SansSerif 8 | 2 Theft
+x=82 width=112 LEFT SansSerif 10 | 
+x=194 width=50 LEFT SansSerif 10 | 
+x=316 width=102 LEFT SansSerif 10 | 
+x=520 width=90 LEFT SansSerif 10 | 
+x=10 width=822 LEFT SansSerif 10 | 
+x=244 width=72 LEFT SansSerif 8 | report.value.noLotDefined
+x=316 width=102 RIGHT SansSerif 8 | 
+x=418 width=102 LEFT SansSerif 8 | STAGE_1
+x=520 width=90 RIGHT SansSerif 8 | 123 ( +9 )
+x=610 width=90 RIGHT SansSerif 8 bold | 123 ( +4 )
+x=700 width=132 LEFT SansSerif 8 | 
+x=82 width=112 LEFT SansSerif 10 | 
+x=194 width=50 LEFT SansSerif 10 | 
+x=316 width=102 LEFT SansSerif 10 | 
+x=520 width=90 LEFT SansSerif 10 | 
+x=10 width=822 LEFT SansSerif 10 | 
+x=700 width=132 LEFT SansSerif 10 #ffffff | 
+x=610 width=90 RIGHT SansSerif 8 bold #ffffff | 123 ( +4 )
+x=520 width=90 RIGHT SansSerif 8 #ffffff | 123 ( +9 )
+x=418 width=102 LEFT SansSerif 10 #ffffff | 
+x=316 width=102 LEFT SansSerif 10 #ffffff | 
+x=244 width=72 LEFT SansSerif 10 #ffffff | 
+x=82 width=112 LEFT SansSerif 8 #ffffff | Product C2
+x=194 width=50 RIGHT SansSerif 8 #ffffff | 10
+x=10 width=72 LEFT SansSerif 8 #ffffff | C2
+x=244 width=72 LEFT SansSerif 8 | LOT-2
+x=316 width=102 RIGHT SansSerif 8 | 31/12/2027
+x=418 width=102 LEFT SansSerif 8 | STAGE_1
+x=520 width=90 RIGHT SansSerif 8 | 123 ( +9 )
+x=610 width=90 RIGHT SansSerif 8 bold | 123 ( +4 )
+x=700 width=132 LEFT SansSerif 8 | 
+x=82 width=112 LEFT SansSerif 10 | 
+x=194 width=50 LEFT SansSerif 10 | 
+x=316 width=102 LEFT SansSerif 10 | 
+x=520 width=90 LEFT SansSerif 10 | 
+x=10 width=822 LEFT SansSerif 10 | 
+x=10 width=822 LEFT SansSerif 10 | 
