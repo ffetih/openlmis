@@ -30,5 +30,21 @@ After step 11 the code was read once more from the beginning. Most of this is ol
 an organization could only be updated together with its name. The unit test for the inventory was green all the time, because it used one object for
 both sides. Now it makes a second UUID from the text of the first.
 
+[source,java]
+----
+UUID a = UUID.fromString(text);
+UUID b = UUID.fromString(text);
+a == b        // false, two objects
+a.equals(b)   // true, one value
+----
+
+A green test proves something only when it asks the right question.
+
+*One failure, one receiver.* The code caught an answer like 500, but not a connection that never came. The second one stopped the loop, and everybody
+after that receiver got no email. Now it is written to the log, and the next one is tried.
+
+*The type of the file.* `xlsx` was missing in a list of `if` and fell into the last `else`, which was PDF. The types are in a map now, so a missing one
+cannot look like another one.
+
 *A static import is another import.* The rule `IllegalImport` of xref:libraries.adoc[step 11] compared the whole name, and `CollectionUtils.isEmpty` is
 not `CollectionUtils`. As a prefix it finds both.

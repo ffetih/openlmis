@@ -1,4 +1,7 @@
 * xref:index.adoc[Overview]
+* xref:dependencies.adoc[Clean dependencies]
+* xref:review.adoc[What a review found]
+* xref:versions.adoc[Before and after]
 * Steps
 ** xref:baseline.adoc[0. Baseline]
 ** xref:gradle.adoc[1. Gradle]
@@ -22,8 +25,6 @@
 ** xref:reports-here.adoc[10c. Print the reports here]
 ** xref:libraries.adoc[11. The older libraries]
 ** xref:clean-db.adoc[13a. Delete only on request]
-** xref:review.adoc[13b. What a review found]
-* xref:versions.adoc[Before and after]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
 * xref:open-points.adoc[Open points]
