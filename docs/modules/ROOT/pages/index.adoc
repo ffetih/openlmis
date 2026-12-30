@@ -25,7 +25,10 @@ This site is the history of that work: for every step what changed, why, and wha
 | 7d | xref:postgres-17.adoc[PostgreSQL 12 to 17] | done
 | 7e | xref:boot-4.adoc[Spring Boot 4.2, Hibernate 7, Jackson 3] | done
 | 8 | xref:github-actions.adoc[Jenkins to GitHub Actions] | done
-| 9 | Deployment with Argo CD, and Kubernetes in place of Consul | planned
+| 9a | xref:consul.adoc[Without Consul] | done
+| 9b | Kubernetes, with k3d | planned
+| 9c | Deployment with Argo CD | planned
+| 9d | The folders of the project | planned
 |===
 
 == The way of working

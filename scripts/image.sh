@@ -13,7 +13,7 @@ trap clean EXIT
 
 rm -f build/libs/*.jar
 docker compose run --rm -T --no-deps --build stockmanagement sh -c "
-  ./gradlew --no-daemon --project-cache-dir /tmp/gradle assemble prepareConsulBuild; rc=\$?
+  ./gradlew --no-daemon --project-cache-dir /tmp/gradle assemble; rc=\$?
   chown -R $(id -u):$(id -g) build node_modules; exit \$rc" || exit 1
 mkdir -p build/schema
 # one plain image, because the registry of GitHub refuses a new package with attestations
@@ -33,8 +33,7 @@ check() {
 for extensions in "" "mkdir -p extensions;"; do
   echo "== ${extensions:-java -jar}"
   docker rm -f sm >/dev/null 2>&1
-  # there is no Consul here
-  $compose run -d --name sm -p 18080:8080 stockmanagement sh -c "rm -rf consul; $extensions exec sh /run.sh" || exit 1
+  $compose run -d --name sm -p 18080:8080 stockmanagement sh -c "$extensions exec sh /run.sh" || exit 1
   for _ in $(seq 60); do curl -sf -o /dev/null localhost:18080/stockmanagement && break; sleep 2; done
 
   check stockmanagement 200
@@ -42,6 +41,12 @@ for extensions in "" "mkdir -p extensions;"; do
   check api/reasonTypes/ 401
   check actuator/health 200
   check actuator/prometheus 200
+
+  # 143 is the answer of Java to a polite stop, 137 is a kill after ten seconds
+  docker stop sm >/dev/null
+  code=$(docker inspect -f '{{.State.ExitCode}}' sm)
+  echo "$code after docker stop"
+  [ "$code" = 143 ] || { echo "  expected 143"; failed=1; }
 done
 
 if [ $failed = 0 ]; then echo "IMAGE OK"; else docker logs sm 2>&1 | tail -50; echo "IMAGE NOT OK"; exit 1; fi

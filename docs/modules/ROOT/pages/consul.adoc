@@ -1,0 +1,51 @@
+= Step 9a: Consul goes
+
+At every start the service told Consul "I am here, and these are my addresses". A script in Node did that, with the RAML file of
+the API. The nginx of OpenLMIS asked Consul and sent the requests to the right service.
+
+In Kubernetes this job is done already:
+
+[cols="1,2,2"]
+|===
+| Question | Consul | Kubernetes
+
+| Where is the service?
+| The service registers itself.
+| A `Service` has a fixed name, `http://stockmanagement`. Kubernetes looks for the pods.
+
+| Is it healthy?
+| Consul asks `/actuator/health`.
+| The kubelet asks the probes.
+
+| Which path goes to which service?
+| Consul has a list, from the RAML file.
+| An `Ingress`, a file in the repository.
+|===
+
+The large difference: with Consul the application has to know where it runs. Now it does not know, and that is good. The same image runs on
+a laptop, in Docker and in Kubernetes.
+
+== What is gone?
+
+* The folder `consul`, `registration.gradle` and the start of Node in `run.sh`.
+* Node, npm, bash and psql in the image of the service. They were there only for this and for a waiting script that nothing here calls. Less in
+the image means less to update.
+* `openlmis/service-base:7`. The image has nothing of the old base image any more.
+* `local-manual-api-test`, a setup of eight services around Consul.
+
+This service cannot run in the reference distribution of OpenLMIS after this. That one needs Consul. For a pull request to OpenLMIS this
+step would stay out.
+
+== A stop that was a kill
+
+`run.sh` started Java as a child of the shell. When Docker stops a container, it sends a signal to the first process. That was the
+shell, and the shell does not pass it on. So Java never heard of it, and ten seconds later it was killed, in the middle of what it did.
+
+[source,bash]
+----
+java -jar service.jar        # before: the shell is process 1
+exec java -jar service.jar   # after: Java takes its place
+----
+
+Now Java finishes the open requests and closes the connections to the database. In Kubernetes pods are stopped all the time, with every new
+version. `scripts/image.sh` checks this too: 143 is a polite stop, 137 is a kill.
