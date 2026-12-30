@@ -17,18 +17,11 @@ the report service is not in this repository. No test would notice it, because i
 There is more to move than a version number:
 
 * Version 7 cannot read the old `.jrxml` files either.
-* The database holds compiled reports, also those that a country uploaded itself.
+* The database held compiled reports, also those that a country uploaded itself. Since xref:reports-as-source.adoc[step 10a] it holds their source.
 
-When the report service is ready, this is the way, with code and not by hand:
-
-. *Still with version 6:* a Flyway migration in Java turns every compiled report in the database into its source, the `.jrxml`. Only version 6
-can read the old objects. `JasperTemplateService.convertJasperToXml` does it already for one report.
-. The service keeps the source from then on and compiles it when it needs it. A compiled report is like frozen food in a freezer that
-only one kitchen can open. The source is the recipe.
-. *With version 7:* a converter changes the source from the old format to the new one, in the database and for every upload. JasperReports
-has none for free, but OpenXava has a stylesheet for it, `jrxml6to7.xsl`, under the LGPL. In a trial with 581 example reports it converted
-488, and 409 of the 411 that could be compared had the same text at the same place. It needs two corrections, and it does not know tables.
-Two of the five templates here have a table, `stockCard` and `stockCardSummary`. Those need Jaspersoft Studio 7, or a new rule in the stylesheet.
+The work is done on the branch `jasper-7`, and it waits there until the report service can follow. JasperReports has no free converter for the
+old files, but OpenXava has a stylesheet, `jrxml6to7.xsl`, under the LGPL. It does not know tables, and two of the five templates have one, so
+the branch adds them. All five print exactly the same with version 7.
 
 The first part of the safety net is there. `ReportTemplatesTest` prints all five templates with fixed data and compares every text, with its place,
 font and background, with a recorded file. Before, two of them were only compiled and never printed, and one was not even that. A new version has to

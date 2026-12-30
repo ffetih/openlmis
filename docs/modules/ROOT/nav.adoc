@@ -17,6 +17,7 @@
 ** xref:consul.adoc[9a. Consul]
 ** xref:kubernetes.adoc[9b. Kubernetes]
 ** xref:argocd.adoc[9c. Argo CD]
+** xref:reports-as-source.adoc[10a. Reports as source]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
 * xref:open-points.adoc[Open points]

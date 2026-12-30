@@ -15,20 +15,11 @@
 
 package org.openlmis.stockmanagement.web.report;
 
-import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_IO;
-
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import org.apache.commons.io.IOUtils;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
-import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.service.JasperTemplateService;
 import org.openlmis.stockmanagement.service.PermissionService;
-import org.openlmis.stockmanagement.util.Message;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,17 +88,8 @@ public class PhysicalInventoryTemplateController {
     } else {
       response.setContentType("application/xml");
       response.addHeader("Content-Disposition", "attachment; filename=piPrint" + ".jrxml");
-
-      File file = templateService.convertJasperToXml(piPrintTemplate);
-
-      try (InputStream fis = new FileInputStream(file);
-           InputStream bis = new BufferedInputStream(fis)) {
-
-        IOUtils.copy(bis, response.getOutputStream());
-        response.flushBuffer();
-      } catch (IOException ex) {
-        throw new ValidationMessageException(ex, new Message(ERROR_IO, ex.getMessage()));
-      }
+      response.getOutputStream().write(piPrintTemplate.getData());
+      response.flushBuffer();
     }
   }
 }

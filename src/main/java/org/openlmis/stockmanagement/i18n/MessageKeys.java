@@ -131,7 +131,6 @@ public abstract class MessageKeys {
   public static final String ERROR_CLASS_NOT_FOUND = ERROR_PREFIX + ".classNotFound";
   public static final String ERROR_REPORTING_TEMPLATE_NOT_FOUND_WITH_NAME = ERROR_PREFIX
       + ".reporting.template.notFound.with.name";
-  public static final String ERROR_REPORTING_CREATION = ERROR_PREFIX + ".reporting.creation";
   public static final String ERROR_REPORTING_FILE_MISSING = ERROR_PREFIX
       + ".reporting.file.missing";
   public static final String ERROR_REPORTING_FILE_INVALID = ERROR_PREFIX

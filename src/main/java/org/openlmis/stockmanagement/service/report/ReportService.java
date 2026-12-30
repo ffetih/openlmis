@@ -59,7 +59,8 @@ public class ReportService {
    * @return the byte [ ]
    */
   public byte[] generateReport(JasperTemplate jasperTemplate, Map<String, Object> params) {
-    return fillAndExportReport(jasperTemplate.getName(), jasperTemplate.getData(), params);
+    return fillAndExportReport(jasperTemplate.getName(),
+        ReportCompiler.compile(jasperTemplate.getData()), params);
   }
 
   /**

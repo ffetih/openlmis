@@ -29,6 +29,8 @@ This site is the history of that work: for every step what changed, why, and wha
 | 9b | xref:kubernetes.adoc[Kubernetes, with k3d] | done
 | 9c | xref:argocd.adoc[Deployment with Argo CD] | done
 | 9d | The folders of the project | planned
+| 10a | xref:reports-as-source.adoc[Keep reports as source, not compiled] | done
+| 10b | JasperReports 6.5 to 7.1 | in work, branch `jasper-7`
 |===
 
 == The way of working
