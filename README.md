@@ -196,7 +196,7 @@ first. That happens only with the Spring Profile `clean-db`:
 spring_profiles_active=demo-data,clean-db
 ```
 
-`docker-compose.override.yml` sets this for the development environment. Together with the profile `production` nothing is ever deleted.
+`docker-compose.override.yml` adds the profile in the development environment, to those in `.env`. Together with the profile `production` nothing is ever deleted.
 
 In OpenLMIS it is the other way round: every start deletes the data, unless the profile `production` is active.
 

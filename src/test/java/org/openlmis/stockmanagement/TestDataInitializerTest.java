@@ -15,7 +15,10 @@
 
 package org.openlmis.stockmanagement;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.TestDataInitializer.CALCULATED_STOCKS_ON_HAND_TABLE;
 import static org.openlmis.stockmanagement.TestDataInitializer.NODES_TABLE;
 import static org.openlmis.stockmanagement.TestDataInitializer.ORGANIZATIONS_TABLE;
@@ -96,7 +99,18 @@ public class TestDataInitializerTest {
   private TestDataInitializer initializer = new TestDataInitializer(loader);
 
   @Test
+  public void shouldNotLoadDataTwice() throws IOException {
+    when(loader.isEmpty(STOCK_EVENTS_TABLE)).thenReturn(false);
+
+    initializer.run();
+
+    verify(loader, never()).insertToDbFromCsv(any(), any());
+  }
+
+  @Test
   public void shouldLoadData() throws IOException {
+    when(loader.isEmpty(STOCK_EVENTS_TABLE)).thenReturn(true);
+
     initializer.run();
 
     verify(loader).insertToDbFromCsv(STOCK_CARD_LINE_ITEM_REASONS_TABLE,

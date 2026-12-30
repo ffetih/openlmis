@@ -30,7 +30,7 @@ And Flyway itself forbids `clean()` since version 9. xref:boot-3.adoc[Step 6] sw
 
 == Who needs it
 
-* *Development:* `docker-compose.override.yml` sets `demo-data,clean-db`. The demo data can only be loaded into empty tables.
+* *Development:* `docker-compose.override.yml` adds `clean-db` to the profiles in `.env`.
 * *The integration tests:* they share one database, and every group of tests starts with an empty one.
 
 The sample settings of OpenLMIS have a profile `refresh-db`. That sounds right, but it means something else: it fills some tables again, and it can be
@@ -39,6 +39,21 @@ active in production.
 == The proof
 
 A unit test asks for every line of the table above. And `scripts/image.sh` starts the real image twice with the same database: first with
-`demo-data,clean-db`, then without any profile. The number of stock cards must be the same.
+`demo-data,clean-db`, then with `demo-data` alone. The number of stock cards must be the same: nothing deleted, and nothing loaded twice.
+
+== What a second look found
+
+*The development environment was too strong.* It set `spring_profiles_active: demo-data,clean-db`. In Docker Compose `environment` wins over `env_file`,
+so somebody who wrote `production` into `.env` lost the data anyway. Now it uses `spring_profiles_include`, which only adds a profile:
+
+[cols="2,2,1"]
+|===
+| `.env` | Active | Data
+
+| `demo-data,refresh-db` | `demo-data,refresh-db,clean-db` | deleted
+| `production` | `production,clean-db` | *kept*
+|===
+
+*The demo data came twice.* Before, every start deleted everything, so nobody noticed that `demo-data` never looks if the tables are empty. Now it does.
 
 `deploy/` keeps the profile `production`. After a rollback to an older image it is still needed.

@@ -10,8 +10,8 @@ services:
       - 'gradlecache:/gradle'
     env_file: .env
     environment:
-      # every start deletes the data and loads the demo data again
-      spring_profiles_active: demo-data,clean-db
+      # added to the profiles in .env: every start deletes the data, but never with the profile production
+      spring_profiles_include: clean-db
 volumes:
   gradlecache:
     external: false

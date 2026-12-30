@@ -11,7 +11,7 @@ An upgrade changes versions. That is only half of the work. The other half is to
 | 151 | before the modernization | `cebbcc24`
 | 187 | the upgrades, up to JasperReports 7.1 | `1c74577d`
 | 182 | without Guava | `ecefb7f8`
-| 178 | without the library for one class | branch `review`
+| 178 | without the library for one class | `4c6dd45b`
 |===
 
 == The rules
@@ -36,6 +36,9 @@ commons-io:commons-io:2.18.0 -> 2.5
 
 The plugin `io.spring.dependency-management` takes the number from `build.gradle`, also when another library needs a newer one. The build is green, and the
 service fails at run time with `NoClassDefFoundError`. So write a number only when Spring Boot has none, and then keep it current.
+
+Spring Boot does the same with its own list. When a library wants something newer than Spring Boot knows, it gets the older one. Nobody sees that in a
+green build, so `scripts/dependencies.sh` prints a line for each of them now, and xref:versions.adoc[Before and after] has a table.
 
 === 4. Versions from the same time
 
@@ -82,7 +85,7 @@ So the number alone says little. Better questions are: is it current, and does s
 
 | `antlr` 2.7.7 | JasperReports needs it for JSON. It comes with `jasperreports-excel-poi`, so it goes when the format `xls` goes.
 | `api-console` 3.0.17 | shows the documentation of the API
-| Jackson 2 | JasperReports and others are not on Jackson 3 yet
+| Jackson 2 | JasperReports and others are not on Jackson 3 yet. They get the version of Spring Boot, also when they want a newer one.
 |===
 
 == How to look

@@ -31,7 +31,7 @@ check() {
 
 count() { $compose exec -T db psql -U postgres -d open_lmis -Atc "select count(*) from stockmanagement.stock_cards"; }
 
-# the first start loads the demo data, the second one has no profile and must not touch them
+# the first start loads the demo data, the second one must not delete them, and not load them again
 profiles=demo-data,clean-db
 # run.sh starts the jar in another way when there is a folder for extensions
 for extensions in "" "mkdir -p extensions;"; do
@@ -53,7 +53,7 @@ for extensions in "" "mkdir -p extensions;"; do
   echo "$cards stock cards with the profiles: ${profiles:-none}"
   [ "${cards:-0}" -gt 0 ] && [ "$cards" = "${before:-$cards}" ] || { echo "  expected ${before:-some}"; failed=1; }
   before=$cards
-  profiles=
+  profiles=demo-data
 
   # 143 is the answer of Java to a polite stop, 137 is a kill after ten seconds
   docker stop sm >/dev/null
