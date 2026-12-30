@@ -47,10 +47,10 @@ import org.openlmis.stockmanagement.service.referencedata.ProgramFacilityTypeExi
 import org.openlmis.stockmanagement.testutils.StockCardLineItemReasonDataBuilder;
 import org.openlmis.stockmanagement.testutils.ValidReasonAssignmentDataBuilder;
 import org.openlmis.stockmanagement.web.BaseWebTest.SaveAnswer;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SuppressWarnings("PMD.TooManyMethods")
 public class ValidReasonAssignmentControllerIntegrationTest extends BaseWebIntegrationTest {
@@ -61,10 +61,10 @@ public class ValidReasonAssignmentControllerIntegrationTest extends BaseWebInteg
   private static final String REASON_TYPE = "reasonType";
   private static final String REASON = "reason";
 
-  @MockBean
+  @MockitoBean
   private ValidReasonAssignmentRepository reasonAssignmentRepository;
 
-  @MockBean
+  @MockitoBean
   private ProgramFacilityTypeExistenceService programFacilityTypeExistenceService;
 
   private ValidReasonAssignment reasonAssignment;

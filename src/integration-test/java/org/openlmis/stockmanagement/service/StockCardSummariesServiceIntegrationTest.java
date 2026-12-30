@@ -61,9 +61,9 @@ import org.openlmis.stockmanagement.testutils.StockEventDataBuilder;
 import org.slf4j.profiler.Profiler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,16 +73,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class StockCardSummariesServiceIntegrationTest extends BaseIntegrationTest {
 
 
-  @MockBean
+  @MockitoBean
   private OrderableReferenceDataService orderableReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private LotReferenceDataService lotReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private FacilityReferenceDataService facilityReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private ProgramReferenceDataService programReferenceDataService;
 
   @Autowired

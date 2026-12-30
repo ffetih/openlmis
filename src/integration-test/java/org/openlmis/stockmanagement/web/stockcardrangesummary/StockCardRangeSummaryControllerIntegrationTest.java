@@ -47,13 +47,13 @@ import org.openlmis.stockmanagement.testutils.StockEventDataBuilder;
 import org.openlmis.stockmanagement.util.Message;
 import org.openlmis.stockmanagement.util.PageDto;
 import org.openlmis.stockmanagement.web.BaseWebIntegrationTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 public class StockCardRangeSummaryControllerIntegrationTest extends BaseWebIntegrationTest {
 
@@ -67,10 +67,10 @@ public class StockCardRangeSummaryControllerIntegrationTest extends BaseWebInteg
   private static final String ORDERABLE_ID = "orderableId";
   private static final String TAG = "tag";
 
-  @MockBean
+  @MockitoBean
   private StockCardSummariesService stockCardSummariesService;
 
-  @MockBean
+  @MockitoBean
   private StockCardRangeSummaryBuilder builder;
 
   private Pageable pageable;

@@ -33,7 +33,7 @@ import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.service.referencedata.ProgramFacilityTypeExistenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +45,7 @@ public class StockCardTemplateServiceIntegrationTest extends BaseIntegrationTest
   @Autowired
   private StockCardTemplateService stockCardTemplateService;
 
-  @MockBean
+  @MockitoBean
   private ProgramFacilityTypeExistenceService programFacilityTypeExistenceService;
 
   @Test

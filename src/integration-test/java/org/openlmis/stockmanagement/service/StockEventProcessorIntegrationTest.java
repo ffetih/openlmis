@@ -57,9 +57,9 @@ import org.openlmis.stockmanagement.repository.StockEventsRepository;
 import org.openlmis.stockmanagement.security.TokenAuthentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
@@ -67,13 +67,13 @@ import org.springframework.test.context.junit4.SpringRunner;
 @Transactional
 public class StockEventProcessorIntegrationTest extends BaseIntegrationTest {
 
-  @MockBean
+  @MockitoBean
   private StockEventValidationsService stockEventValidationsService;
 
-  @MockBean
+  @MockitoBean
   private PhysicalInventoryService physicalInventoryService;
   
-  @MockBean StockEventNotificationProcessor stockEventNotificationProcessor;
+  @MockitoBean StockEventNotificationProcessor stockEventNotificationProcessor;
   
   @Autowired
   private StockEventProcessor stockEventProcessor;

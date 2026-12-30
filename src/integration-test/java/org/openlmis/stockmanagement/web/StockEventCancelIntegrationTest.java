@@ -35,14 +35,14 @@ import org.openlmis.stockmanagement.exception.ResourceNotFoundException;
 import org.openlmis.stockmanagement.exception.StockEventCancellationException;
 import org.openlmis.stockmanagement.service.StockEventCancelService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 public class StockEventCancelIntegrationTest extends BaseWebTest {
 
   private static final String CANCEL_API = "/api/stockEvents/{id}/cancel";
 
-  @MockBean
+  @MockitoBean
   private StockEventCancelService stockEventCancelService;
 
   @Test

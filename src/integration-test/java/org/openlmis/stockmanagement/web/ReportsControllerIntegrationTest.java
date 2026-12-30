@@ -29,7 +29,7 @@ import org.openlmis.stockmanagement.exception.PermissionMessageException;
 import org.openlmis.stockmanagement.service.JasperReportService;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 public class ReportsControllerIntegrationTest extends BaseWebTest {
@@ -37,10 +37,10 @@ public class ReportsControllerIntegrationTest extends BaseWebTest {
   private static final String CARD_REPORT = "/api/stockCards/%s/print";
   private static final String CARD_SUMMARY_REPORT = "/api/stockCardSummaries/print";
 
-  @MockBean
+  @MockitoBean
   private JasperReportService reportService;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   @Test

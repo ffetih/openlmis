@@ -44,11 +44,11 @@ import org.openlmis.stockmanagement.service.StockCardLineItemReasonService;
 import org.openlmis.stockmanagement.util.AuthenticationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 
@@ -71,16 +71,16 @@ public abstract class BaseWebIntegrationTest {
   @Rule
   public WireMockRule wireMockRule = new WireMockRule(80);
 
-  @MockBean
+  @MockitoBean
   protected AuthenticationHelper authenticationHelper;
 
-  @MockBean
+  @MockitoBean
   protected StockCardLineItemReasonService stockCardLineItemReasonService;
 
-  @MockBean
+  @MockitoBean
   protected StockCardLineItemReasonRepository stockCardLineItemReasonRepository;
 
-  @MockBean
+  @MockitoBean
   protected PermissionService permissionService;
 
   protected RestAssuredClient restAssured;

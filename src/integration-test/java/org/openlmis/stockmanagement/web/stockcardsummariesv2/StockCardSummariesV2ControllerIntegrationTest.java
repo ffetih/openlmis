@@ -38,9 +38,9 @@ import org.openlmis.stockmanagement.testutils.StockCardSummariesV2SearchParamsDa
 import org.openlmis.stockmanagement.testutils.StockCardSummaryV2DtoDataBuilder;
 import org.openlmis.stockmanagement.util.Message;
 import org.openlmis.stockmanagement.web.BaseWebTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 public class StockCardSummariesV2ControllerIntegrationTest extends BaseWebTest {
@@ -60,10 +60,10 @@ public class StockCardSummariesV2ControllerIntegrationTest extends BaseWebTest {
   private static final String SIZE_REFERENCE = PREFIX + "size";
   private static final String ORDERABLE_ID_REFERENCE = PREFIX + "content[0].orderable.id";
 
-  @MockBean
+  @MockitoBean
   private StockCardSummariesService stockCardSummariesService;
 
-  @MockBean
+  @MockitoBean
   private StockCardSummariesV2DtoBuilder stockCardSummariesV2DtoBuilder;
 
   private StockCardSummaryV2Dto stockCardSummary = new StockCardSummaryV2DtoDataBuilder()

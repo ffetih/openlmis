@@ -55,7 +55,7 @@ import org.openlmis.stockmanagement.testutils.StockCardLineItemDataBuilder;
 import org.openlmis.stockmanagement.testutils.StockEventDataBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
@@ -82,7 +82,7 @@ public class CalculatedStockOnHandServiceIntegrationTest extends BaseIntegration
   @Autowired
   private StockEventsRepository stockEventsRepository;
 
-  @MockBean
+  @MockitoBean
   private OrderableReferenceDataService orderableReferenceDataService;
 
   private UUID facility = randomUUID();

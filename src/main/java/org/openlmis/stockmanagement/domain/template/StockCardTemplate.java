@@ -16,7 +16,7 @@
 package org.openlmis.stockmanagement.domain.template;
 
 import static jakarta.persistence.CascadeType.ALL;
-import static org.hibernate.annotations.LazyCollectionOption.FALSE;
+import static jakarta.persistence.FetchType.EAGER;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,7 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Data;
-import org.hibernate.annotations.LazyCollection;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
 @Entity
@@ -40,12 +41,12 @@ public class StockCardTemplate extends BaseEntity {
   @Column(nullable = false)
   private UUID facilityTypeId;
 
-  @LazyCollection(FALSE)
-  @OneToMany(cascade = ALL, mappedBy = "stockCardTemplate")
+  @Fetch(FetchMode.SELECT)
+  @OneToMany(cascade = ALL, fetch = EAGER, mappedBy = "stockCardTemplate")
   private List<StockCardFields> stockCardFields = new ArrayList<>();
 
-  @LazyCollection(FALSE)
-  @OneToMany(cascade = ALL, mappedBy = "stockCardTemplate")
+  @Fetch(FetchMode.SELECT)
+  @OneToMany(cascade = ALL, fetch = EAGER, mappedBy = "stockCardTemplate")
   private List<StockCardLineItemFields> stockCardLineItemFields = new ArrayList<>();
 
   @Column(nullable = true, columnDefinition = "boolean default true")

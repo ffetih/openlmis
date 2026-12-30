@@ -46,9 +46,9 @@ import org.openlmis.stockmanagement.repository.custom.StockEventSearchParams;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.service.StockEventsService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 @SuppressWarnings("PMD.TooManyMethods")
@@ -59,10 +59,10 @@ public class StockEventsHistoryControllerIntegrationTest extends BaseWebTest {
   private static final String FACILITY_ID = "facilityId";
   private static final String PROGRAM_ID = "programId";
 
-  @MockBean
+  @MockitoBean
   private StockEventsService stockEventsService;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   @Test

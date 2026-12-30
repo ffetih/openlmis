@@ -1,0 +1,185 @@
+= Spring Boot 3.5 and 4: what is different?
+
+Read this before the upgrade. It is the list to go through first, for this project and for any other one. Every line says how the
+change shows itself, because that decides how dangerous it is:
+
+* *Compiler*: the build stops. Annoying, but safe.
+* *Start*: the application or the test does not start. Also safe, when there is a test that starts it.
+* *Silent*: everything is green, and something is different. These need a check of their own.
+
+The versions are Spring Boot 3.5.16 and 4.2.1, with Spring Framework 7.1, Spring Security 7.2, Hibernate 7.4 and Jackson 3.1.
+
+== Silent: look here first
+
+[cols="3,3,2"]
+|===
+| What changes | How to notice it | In this project?
+
+| Jackson 3 refuses `null` for `int`, `boolean` and so on. Jackson 2 made it 0 or `false`.
+| Send a request with `"active": null`. Before 200, now an error.
+| *Yes.* Several DTOs have primitive fields, also those for the answers of other services.
+
+| Jackson 3 sorts the fields of a JSON object by name.
+| Compare the text of an answer before and after. Clients that read JSON properly do not care.
+| *Yes*, all answers.
+
+| Jackson 3 writes enums with `toString()` and not with `name()`.
+| Look for enums with their own `toString()`.
+| No, there is none.
+
+| Hibernate 7.4 supports PostgreSQL 14 and later. With an older one it only writes a warning.
+| Look for "version" and "not supported" in the log of the start.
+| *Yes.* The database is PostgreSQL 12.
+
+| Names of settings changed. Spring Boot ignores a name that it does not know.
+| Add `spring-boot-properties-migrator` for one start and read the log. Then remove it again.
+| To check. FTGO lost its traces this way, see below.
+
+| A CORS preflight request is no longer refused when there is no CORS configuration.
+| `curl -X OPTIONS` with the headers `Origin` and `Access-Control-Request-Method`.
+| *Yes*, without `CORS_ALLOWED_ORIGINS`.
+
+| The health endpoint has `liveness` and `readiness` by default.
+| `GET /actuator/health/liveness`
+| *Yes*, but the security lets only `/actuator/health` through. Useful for Kubernetes in step 9.
+|===
+
+== Start: the parts are separate now
+
+Spring Boot 3 had one big jar with the configuration for everything. A library on the classpath was enough. Spring Boot 4 has one
+small module for each technology, and *without the module the library is there but nobody configures it*.
+
+[cols="2,3,2"]
+|===
+| Before | Now | In this project?
+
+| `flyway-core` alone
+| `spring-boot-starter-flyway`. Without it no migration runs, and the tables are missing.
+| *Yes*
+
+| `spring-boot-starter-web`
+| `spring-boot-starter-webmvc`. The old name still works, but is deprecated.
+| *Yes*
+
+| `spring-boot-starter-oauth2-resource-server`
+| `spring-boot-starter-security-oauth2-resource-server`
+| *Yes*
+
+| `spring-security-test`
+| `spring-boot-starter-security-test`
+| *Yes*
+
+| `@SpringBootTest` brings `MockMvc` and `TestRestTemplate`
+| Needs `@AutoConfigureMockMvc` or `@AutoConfigureTestRestTemplate`
+| No, the tests build their own `MockMvc`.
+
+| REST Assured has its version from Spring Boot
+| It is no longer in the list. The build has to name a version.
+| *Yes*
+|===
+
+TIP: `spring-boot-starter-classic` and `spring-boot-starter-test-classic` bring everything at once, as before. They are a good
+first step in a big project, and should be gone at the end.
+
+== Compiler: moved and removed
+
+[cols="3,3,1"]
+|===
+| Before | Now | Here?
+
+| `com.fasterxml.jackson.databind` and `.core`
+| `tools.jackson.databind` and `.core`. The annotations stay in `com.fasterxml.jackson.annotation`.
+| *Yes*, 14 files
+
+| `JsonSerializer`, `SerializerProvider`
+| `ValueSerializer`, `SerializationContext`
+| *Yes*
+
+| `new ObjectMapper()` and then change it
+| `JsonMapper.builder()...build()`. A mapper cannot change afterwards, `rebuild()` makes a new one.
+| *Yes*
+
+| `JsonProcessingException`, checked
+| `JacksonException`, unchecked. A `catch (IOException)` no longer catches it. The compiler finds this only when nothing else in
+the block can throw one.
+| *Yes*
+
+| `@JsonComponent`
+| `@JacksonComponent`
+| *Yes*
+
+| `org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer`
+| `org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer`
+| *Yes*
+
+| `org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy`
+| `org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy`
+| *Yes*
+
+| `@MockBean`, `@SpyBean`
+| `@MockitoBean`, `@MockitoSpyBean`
+| Done in 7c
+
+| The option for a slash at the end of a path
+| `UrlHandlerFilter`
+| Done in 7c
+
+| Hibernate: `@LazyCollection`, `@Where`, `@Proxy`, `Session.save()`
+| `fetch`, `@SQLRestriction`, nothing, `persist()`
+| Done in 7c
+
+| Security: `and()`, `authorizeRequests`, `AntPathRequestMatcher`
+| Lambdas, `authorizeHttpRequests`, `PathPatternRequestMatcher`
+| Done in step 6
+
+| `HttpHeaders` is a `MultiValueMap`
+| It is not any more.
+| To check
+|===
+
+== Still there, but not for long
+
+[cols="2,3"]
+|===
+| What | Until when
+
+| Jackson 2, with the module `spring-boot-jackson2`
+| Removed in Spring Boot 4.3. So it is only a break of one version, and this project goes to Jackson 3 at once.
+
+| `RestTemplate`
+| Marked for removal since Spring 7.1. The new one is `RestClient`.
+
+| `SpringRunner` and JUnit 4
+| Deprecated since Spring 7.0. The new one is JUnit Jupiter.
+|===
+
+== What FTGO taught
+
+The https://ffetih.github.io/ftgo-application[FTGO project] went the same way before. These points do not touch this service, but
+they cost time there:
+
+* *Traces were gone, and every test was green.* `management.otlp.tracing.endpoint` is now
+`management.opentelemetry.tracing.export.otlp.endpoint`. The old name was ignored without a word. Only a look at Jaeger showed it.
+* `WebClient` needs `spring-boot-starter-webclient`, and OpenTelemetry needs `spring-boot-starter-opentelemetry`.
+* `WebClient.exchange()` is gone. The new one is `exchangeToMono()`.
+* The project declared its own `ObjectMapper` bean. Spring Boot now looks for a `JsonMapper`.
+* OpenRewrite helps, but as a draft: it changed 80 files, and 8 of them were useful.
+
+== The order
+
+. Go to the last 3.5 first, and remove every warning "deprecated, marked for removal".
+. Change what exists in both versions already, see step 7c.
+. Upgrade Spring Boot. The compiler finds the third table, the tests find the second one.
+. Go through the first table by hand.
+. Remove the bridges: the classic starters and the properties migrator.
+
+== Where this comes from
+
+* https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide[Spring Boot 4.0 migration guide] and the
+https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1-Release-Notes[4.1 release notes]
+* https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes[Spring Framework 7.0 release notes]
+* https://docs.spring.io/spring-security/reference/migration/[Migrating to Spring Security 7]
+* https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md[Migrating to Jackson 3]
+* https://github.com/hibernate/hibernate-orm/blob/7.0/migration-guide.adoc[Hibernate 7.0 migration guide]
+
+Names of packages and modules were checked in the source of version 4.2.1.

@@ -19,14 +19,16 @@ import java.util.concurrent.TimeUnit;
 import org.openlmis.stockmanagement.interceptor.MvcInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.http.CacheControl;
+import org.springframework.web.filter.UrlHandlerFilter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import org.springframework.web.util.pattern.PathPatternParser;
 
 @Configuration
 public class CustomWebMvcConfigurerAdapter implements WebMvcConfigurer {
@@ -37,12 +39,18 @@ public class CustomWebMvcConfigurerAdapter implements WebMvcConfigurer {
   @Autowired
   private MvcInterceptor mvcInterceptor;
 
-  // Spring 6 no longer takes /api/organizations/ for /api/organizations, but a client may use it
-  @Override
-  public void configurePathMatch(PathMatchConfigurer configurer) {
-    PathPatternParser parser = new PathPatternParser();
-    parser.setMatchOptionalTrailingSeparator(true);
-    configurer.setPatternParser(parser);
+  /**
+   * Since version 6 Spring does not take /api/organizations/ for /api/organizations, but a client
+   * may use it. Only for the API, because /stockmanagement/docs/ is not /stockmanagement/docs.
+   *
+   * @return a filter that removes the slash, before the security looks at the path
+   */
+  @Bean
+  public FilterRegistrationBean<UrlHandlerFilter> trailingSlashFilter() {
+    FilterRegistrationBean<UrlHandlerFilter> registration = new FilterRegistrationBean<>(
+        UrlHandlerFilter.trailingSlashHandler("/api/**").wrapRequest().build());
+    registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+    return registration;
   }
 
   @Override

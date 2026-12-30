@@ -44,10 +44,12 @@ import org.openlmis.stockmanagement.domain.BaseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.filter.UrlHandlerFilter;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -88,6 +90,9 @@ public abstract class BaseWebTest extends BaseIntegrationTest {
   protected MockMvc mvc;
 
   @Autowired
+  private FilterRegistrationBean<UrlHandlerFilter> trailingSlashFilter;
+
+  @Autowired
   protected ObjectMapper objectMapper;
 
   protected RestAssuredClient restAssured;
@@ -96,6 +101,7 @@ public abstract class BaseWebTest extends BaseIntegrationTest {
   public void setup() {
     mvc = MockMvcBuilders
             .webAppContextSetup(context)
+            .addFilters(trailingSlashFilter.getFilter())
             .apply(springSecurity())
             .build();
   }

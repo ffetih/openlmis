@@ -43,7 +43,7 @@ dependencies {
     implementation 'org.openlmis:openlmis-service-util:3.0.0'
 
     implementation "org.projectlombok:lombok"
-    implementation "org.postgresql:postgresql:42.6.2"
+    implementation "org.postgresql:postgresql"
     implementation "com.google.guava:guava:18.0"
     implementation 'org.webjars.npm:api-console:3.0.17'
     implementation 'org.apache.commons:commons-lang3'

@@ -45,10 +45,10 @@ import org.openlmis.stockmanagement.service.StockCardSummariesService;
 import org.openlmis.stockmanagement.testutils.StockCardDtoDataBuilder;
 import org.openlmis.stockmanagement.util.Message;
 import org.slf4j.profiler.Profiler;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 
@@ -65,13 +65,13 @@ public class StockCardControllerIntegrationTest extends BaseWebTest {
   private static final String ID = "id";
   private static final String INACTIVE = "/deactivate";
 
-  @MockBean
+  @MockitoBean
   private StockCardService stockCardService;
 
-  @MockBean
+  @MockitoBean
   private StockCardSummariesService stockCardSummariesService;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   @Test

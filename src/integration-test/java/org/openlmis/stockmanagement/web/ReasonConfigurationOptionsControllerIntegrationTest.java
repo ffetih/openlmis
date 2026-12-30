@@ -27,7 +27,7 @@ import org.junit.Test;
 import org.openlmis.stockmanagement.exception.PermissionMessageException;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 public class ReasonConfigurationOptionsControllerIntegrationTest extends BaseWebTest {
@@ -35,7 +35,7 @@ public class ReasonConfigurationOptionsControllerIntegrationTest extends BaseWeb
   private String reasonTypesApi = "/api/reasonTypes";
   private String reasonCategoriesApi = "/api/reasonCategories";
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   @Test

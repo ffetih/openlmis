@@ -40,10 +40,10 @@ import org.openlmis.stockmanagement.dto.ValidSourceDestinationDto;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.service.ValidDestinationService;
 import org.openlmis.stockmanagement.service.ValidSourceService;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 public class ValidSourceDestinationControllerIntegrationTest extends BaseWebTest {
@@ -57,13 +57,13 @@ public class ValidSourceDestinationControllerIntegrationTest extends BaseWebTest
   private static final String NODE_REFERENCE_ID_EXP = "$.node.referenceId";
   private Pageable pageRequest = PageRequest.of(0, 20);
 
-  @MockBean
+  @MockitoBean
   private ValidSourceService validSourceService;
 
-  @MockBean
+  @MockitoBean
   private ValidDestinationService validDestinationService;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   @Test

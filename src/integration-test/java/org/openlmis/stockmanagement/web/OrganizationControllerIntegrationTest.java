@@ -34,17 +34,17 @@ import org.openlmis.stockmanagement.exception.PermissionMessageException;
 import org.openlmis.stockmanagement.repository.OrganizationRepository;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 public class OrganizationControllerIntegrationTest extends BaseWebTest {
   private static final String ORGANIZATION_API = "/api/organizations/";
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
-  @MockBean
+  @MockitoBean
   private OrganizationRepository organizationRepository;
 
   @Test

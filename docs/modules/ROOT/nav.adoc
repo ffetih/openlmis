@@ -10,4 +10,6 @@
 ** xref:boot-3.adoc[6. Spring Boot 3]
 ** xref:gradle-9.adoc[7a. Gradle 9 and PMD 7]
 ** xref:java-25.adoc[7b. Java 25]
+** xref:boot-4-prepare.adoc[7c. Get ready for Spring Boot 4]
+* xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]

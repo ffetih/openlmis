@@ -36,19 +36,19 @@ import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.service.HomeFacilityPermissionService;
 import org.openlmis.stockmanagement.service.StockEventProcessor;
 import org.openlmis.stockmanagement.service.StockEventValidationsService;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 public class StockEventsControllerIntegrationTest extends BaseWebIntegrationTest {
   private static final String RESOURCE_URL = "/api/stockEvents";
 
-  @MockBean
+  @MockitoBean
   private StockEventValidationsService stockEventValidator;
 
-  @MockBean
+  @MockitoBean
   private StockEventProcessor stockEventProcessor;
 
-  @MockBean
+  @MockitoBean
   private HomeFacilityPermissionService homeFacilityPermissionService;
 
   @Before

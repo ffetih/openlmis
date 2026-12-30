@@ -78,8 +78,8 @@ import org.openlmis.stockmanagement.util.Message;
 import org.slf4j.profiler.Profiler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @SuppressWarnings("PMD.TooManyMethods")
@@ -115,25 +115,25 @@ public class StockCardServiceIntegrationTest extends BaseIntegrationTest {
   @Autowired
   private CalculatedStockOnHandRepository calculatedStockOnHandRepository;
 
-  @MockBean
+  @MockitoBean
   private FacilityReferenceDataService facilityReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private ProgramReferenceDataService programReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private OrderableReferenceDataService orderableReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private LotReferenceDataService lotReferenceDataService;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
-  @MockBean
+  @MockitoBean
   private HomeFacilityPermissionService homeFacilityPermissionService;
 
-  @MockBean(name = "userReferenceDataService")
+  @MockitoBean(name = "userReferenceDataService")
   private UserReferenceDataService userReferenceDataService;
 
   private Node node;

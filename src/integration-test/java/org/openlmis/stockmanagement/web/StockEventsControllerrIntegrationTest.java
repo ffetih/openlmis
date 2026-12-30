@@ -37,8 +37,8 @@ import org.openlmis.stockmanagement.service.HomeFacilityPermissionService;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.service.StockEventProcessor;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 
@@ -49,13 +49,13 @@ public class StockEventsControllerrIntegrationTest extends BaseWebTest {
 
   private static final String CREATE_STOCK_EVENT_API = "/api/stockEvents";
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
-  @MockBean
+  @MockitoBean
   private HomeFacilityPermissionService homeFacilityPermissionService;
 
-  @MockBean
+  @MockitoBean
   private StockEventProcessor stockEventProcessor;
 
   @Test

@@ -59,9 +59,9 @@ import org.openlmis.stockmanagement.service.referencedata.OrderableReferenceData
 import org.openlmis.stockmanagement.testutils.StockCardLineItemReasonDataBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
@@ -75,22 +75,22 @@ public class StockEventCancelServiceIntegrationTest extends BaseIntegrationTest 
   private static final LocalDate MOVEMENT_DATE = LocalDate.now().minusDays(45);
   private static final LocalDate MID_HISTORY = LocalDate.now().minusDays(20);
 
-  @MockBean
+  @MockitoBean
   StockEventValidationsService stockEventValidationsService;
 
-  @MockBean
+  @MockitoBean
   PhysicalInventoryService physicalInventoryService;
 
-  @MockBean
+  @MockitoBean
   StockEventNotificationProcessor stockEventNotificationProcessor;
 
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
-  @MockBean
+  @MockitoBean
   private DocumentNumberGenerator documentNumberGenerator;
 
-  @MockBean
+  @MockitoBean
   OrderableReferenceDataService orderableReferenceDataService;
 
   @Autowired

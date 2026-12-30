@@ -52,7 +52,7 @@ import org.openlmis.stockmanagement.validators.SourceDestinationGeoLevelAffinity
 import org.openlmis.stockmanagement.validators.StockEventVvmValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
@@ -62,49 +62,49 @@ public class StockEventValidationsServiceIntegrationTest extends BaseIntegration
   @Autowired
   private StockEventValidationsService stockEventValidationsService;
 
-  @MockBean
+  @MockitoBean
   private StockEventVvmValidator stockEventVvmValidator;
 
-  @MockBean
+  @MockitoBean
   private ApprovedOrderableValidator approvedOrderableValidator;
 
-  @MockBean
+  @MockitoBean
   private SourceDestinationAssignmentValidator sourceDestinationAssignmentValidator;
 
-  @MockBean
+  @MockitoBean
   private MandatoryFieldsValidator mandatoryFieldsValidator;
 
-  @MockBean
+  @MockitoBean
   private ReceiveIssueReasonValidator receiveIssueReasonValidator;
 
-  @MockBean
+  @MockitoBean
   private DefaultAdjustmentReasonValidator adjustmentReasonValidator;
 
-  @MockBean
+  @MockitoBean
   private DefaultFreeTextValidator freeTextValidator;
 
-  @MockBean
+  @MockitoBean
   private QuantityValidator quantityValidator;
 
-  @MockBean
+  @MockitoBean
   private LotValidator lotValidator;
 
-  @MockBean
+  @MockitoBean
   private ReasonExistenceValidator reasonExistenceValidator;
 
-  @MockBean
+  @MockitoBean
   private OrderableLotDuplicationValidator orderableLotDuplicationValidator;
 
-  @MockBean
+  @MockitoBean
   private PhysicalInventoryAdjustmentReasonsValidator physicalInventoryReasonsValidator;
 
-  @MockBean
+  @MockitoBean
   private DefaultUnpackKitValidator unpackKitValidator;
 
-  @MockBean
+  @MockitoBean
   private SourceDestinationGeoLevelAffinityValidator sourceDestinationGeoLeveLAffinityValidator;
 
-  @MockBean
+  @MockitoBean
   private ExtensionManager extensionManager;
 
   @Before

@@ -1,0 +1,56 @@
+= Step 7c: Get ready for Spring Boot 4
+
+Spring Boot 4 removes what version 3 only calls deprecated. Most of the new ways exist in Spring Boot 3.5 already. So they go
+first, one step before the upgrade, where every test can still compare old and new.
+
+The full list of differences is in xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared].
+
+[cols="2,2,2"]
+|===
+| Gone in Spring Boot 4 | Now | Note
+
+| `@MockBean` of Spring Boot
+| `@MockitoBean` of Spring
+| 73 places in 22 test classes. It is the same idea in another package.
+
+| `PathPatternParser.setMatchOptionalTrailingSeparator`
+| A filter, `UrlHandlerFilter`
+| See below.
+
+| `@LazyCollection(FALSE)` of Hibernate
+| `fetch = EAGER` with `@Fetch(FetchMode.SELECT)`
+| See below.
+
+| The fixed version of the PostgreSQL driver, 42.6.2
+| The version of Spring Boot, 42.7.11
+| Not removed, but the same trap as Lombok in step 7b.
+|===
+
+== The slash at the end
+
+`/api/organizations/` and `/api/organizations` are the same for this application, see step 6. The setting that said so is gone in
+Spring 7. The filter that replaces it takes the slash away before anything else looks at the path:
+
+[source,java]
+----
+UrlHandlerFilter.trailingSlashHandler("/api/**").wrapRequest().build()
+----
+
+Two details matter:
+
+* The filter runs first, with `HIGHEST_PRECEDENCE`. So the security and the controller always see the same path. When they see
+different paths, a rule of the security may miss a request.
+* It is only for `/api/**`. `/stockmanagement/docs` redirects to `/stockmanagement/docs/`, and a filter that takes the slash away
+there would make an endless circle.
+
+== Two lists, both loaded at once
+
+A `StockCardTemplate` has two lists, and both are needed every time. `fetch = EAGER` alone is not enough:
+
+----
+MultipleBagFetchException: cannot simultaneously fetch multiple bags
+----
+
+Hibernate would join both lists in one query. 5 fields and 10 line item fields would become 50 rows, and Hibernate could not tell
+which ones are real. `@Fetch(FetchMode.SELECT)` says: load both now, but every list with a query of its own. This is what
+`@LazyCollection(FALSE)` did.

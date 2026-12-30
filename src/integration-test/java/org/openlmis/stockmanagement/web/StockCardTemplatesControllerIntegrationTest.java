@@ -38,8 +38,8 @@ import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.service.PermissionService;
 import org.openlmis.stockmanagement.service.StockCardTemplateService;
 import org.openlmis.stockmanagement.util.Message;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -48,9 +48,9 @@ public class StockCardTemplatesControllerIntegrationTest extends BaseWebTest {
 
   private static final String STOCK_CARD_TEMPLATE_API = "/api/stockCardTemplates";
 
-  @MockBean
+  @MockitoBean
   private StockCardTemplateService stockCardTemplateService;
-  @MockBean
+  @MockitoBean
   private PermissionService permissionService;
 
   private UUID programId = UUID.randomUUID();

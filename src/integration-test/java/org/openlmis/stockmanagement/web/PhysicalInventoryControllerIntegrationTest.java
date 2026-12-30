@@ -49,8 +49,8 @@ import org.openlmis.stockmanagement.repository.PhysicalInventoriesRepository;
 import org.openlmis.stockmanagement.service.JasperTemplateService;
 import org.openlmis.stockmanagement.service.PhysicalInventoryService;
 import org.openlmis.stockmanagement.service.report.ReportService;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SuppressWarnings("PMD.TooManyMethods")
 public class PhysicalInventoryControllerIntegrationTest extends BaseWebIntegrationTest {
@@ -61,16 +61,16 @@ public class PhysicalInventoryControllerIntegrationTest extends BaseWebIntegrati
   private static final String PROGRAM_PARAM = "program";
   private static final String FACILITY_PARAM = "facility";
 
-  @MockBean
+  @MockitoBean
   private PhysicalInventoryService physicalInventoryService;
 
-  @MockBean
+  @MockitoBean
   private PhysicalInventoriesRepository physicalInventoriesRepository;
 
-  @MockBean
+  @MockitoBean
   private JasperTemplateService jasperTemplateService;
 
-  @MockBean
+  @MockitoBean
   private ReportService reportService;
 
   @Before
