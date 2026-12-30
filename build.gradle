@@ -6,8 +6,7 @@ buildscript {
 
 plugins {
     id 'org.springframework.boot' version '2.7.18'
-    id "org.flywaydb.flyway" version "6.0.8"
-    id "com.moowork.node" version "0.12"
+    id "org.flywaydb.flyway" version "8.5.13"
 }
 
 apply plugin: 'java'
@@ -16,11 +15,9 @@ apply plugin: 'io.spring.dependency-management'
 apply plugin: 'checkstyle'
 apply plugin: 'jacoco'
 apply plugin: 'pmd'
-apply plugin: 'maven-publish'
 
 group = serviceGroup
 version = serviceVersion
-archivesBaseName = rootProject.name
 description = serviceDescription
 project.ext.buildTime = java.time.Instant.now().toString() // for versioning
 sourceCompatibility = 1.8
@@ -28,8 +25,6 @@ targetCompatibility = 1.8
 
 repositories {
     mavenCentral()
-    jcenter()
-    maven { url "http://jasperreports.sourceforge.net/maven2/" }
     maven { url "https://central.sonatype.com/repository/maven-snapshots/" }
     maven { url "https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts"}
 }
@@ -46,50 +41,50 @@ dependencyManagement {
 }
 
 dependencies {
-    compile "org.springframework.boot:spring-boot-starter-actuator"
-    compile "io.micrometer:micrometer-registry-prometheus"
-    compile "org.springframework.boot:spring-boot-starter-web"
-    compile "org.springframework.boot:spring-boot-starter-data-rest"
-    compile "org.springframework.boot:spring-boot-starter-data-jpa"
-    compile "org.springframework.boot:spring-boot-starter-security"
-    compile "org.springframework.boot:spring-boot-starter-validation"
-    compile "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
-    compile 'org.springframework:spring-context-support'
-    compile 'org.hibernate:hibernate-java8'
-    compile 'org.flywaydb:flyway-core'
-    compile 'org.openlmis:openlmis-service-util:3.0.0'
+    implementation "org.springframework.boot:spring-boot-starter-actuator"
+    implementation "io.micrometer:micrometer-registry-prometheus"
+    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.springframework.boot:spring-boot-starter-data-rest"
+    implementation "org.springframework.boot:spring-boot-starter-data-jpa"
+    implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation "org.springframework.boot:spring-boot-starter-validation"
+    implementation "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
+    implementation 'org.springframework:spring-context-support'
+    implementation 'org.hibernate:hibernate-java8'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.openlmis:openlmis-service-util:3.0.0'
 
-    compile "org.projectlombok:lombok"
-    compile "org.postgresql:postgresql:42.6.2"
-    compile "com.google.guava:guava:18.0"
-    compile 'org.webjars.npm:api-console:3.0.17'
-    compile 'org.apache.commons:commons-lang3'
-    compile 'org.apache.commons:commons-csv:1.4'
-    compile 'org.apache.commons:commons-collections4:4.1'
-    compile 'commons-io:commons-io:2.5'
-    compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
-    compile "net.sf.jasperreports:jasperreports:6.5.1"
-    compile "net.sf.jasperreports:jasperreports-fonts:6.0.0"
-    compile "org.slf4j:slf4j-ext"
-    compile "com.github.tomakehurst:wiremock:1.58"
+    implementation "org.projectlombok:lombok"
+    implementation "org.postgresql:postgresql:42.6.2"
+    implementation "com.google.guava:guava:18.0"
+    implementation 'org.webjars.npm:api-console:3.0.17'
+    implementation 'org.apache.commons:commons-lang3'
+    implementation 'org.apache.commons:commons-csv:1.4'
+    implementation 'org.apache.commons:commons-collections4:4.1'
+    implementation 'commons-io:commons-io:2.5'
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+    implementation "net.sf.jasperreports:jasperreports:6.5.1"
+    implementation "net.sf.jasperreports:jasperreports-fonts:6.0.0"
+    implementation "org.slf4j:slf4j-ext"
+    implementation "com.github.tomakehurst:wiremock:1.58"
 
     annotationProcessor 'org.projectlombok:lombok:1.18.22'
-    compile group: 'javax.interceptor', name: 'javax.interceptor-api', version: '1.2'
+    implementation group: 'javax.interceptor', name: 'javax.interceptor-api', version: '1.2'
 
-    testCompile "junit:junit"
-    testCompile "org.springframework.boot:spring-boot-starter-test"
-    testCompile('org.flywaydb.flyway-test-extensions:flyway-spring-test:4.1.0')
-    testCompile 'org.springframework.security:spring-security-test'
-    testCompile "org.springframework:spring-test"
+    testImplementation "junit:junit"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation('org.flywaydb.flyway-test-extensions:flyway-spring-test:4.1.0')
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation "org.springframework:spring-test"
     testAnnotationProcessor 'org.projectlombok:lombok:1.18.22'
 
-    testCompile "com.jayway.restassured:rest-assured:2.7.0"
-    testCompile "guru.nidi.raml:raml-tester:0.8.15"
-    testCompile "org.raml:raml-parser:0.8.37"
-    testCompile "nl.jqno.equalsverifier:equalsverifier:2.4"
-    testCompile "be.joengenduvel.java.verifiers:to-string:1.0.2"
+    testImplementation "com.jayway.restassured:rest-assured:2.7.0"
+    testImplementation "guru.nidi.raml:raml-tester:0.8.15"
+    testImplementation "org.raml:raml-parser:0.8.37"
+    testImplementation "nl.jqno.equalsverifier:equalsverifier:2.4"
+    testImplementation "be.joengenduvel.java.verifiers:to-string:1.0.2"
 
-    runtime fileTree(dir: '/extensions/', include: '*.jar')
+    runtimeOnly fileTree(dir: '/extensions/', include: '*.jar')
 }
 
 idea {
@@ -134,8 +129,8 @@ sourceSets {
 }
 
 configurations {
-    integrationTestCompile.extendsFrom testCompile
-    integrationTestRuntime.extendsFrom testRuntime
+    integrationTestImplementation.extendsFrom testImplementation
+    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
 }
 
 task integrationTest(type: Test) {
@@ -150,8 +145,7 @@ task integrationTest(type: Test) {
 }
 
 tasks.withType(Test) {
-    reports.html.destination = file("${reporting.baseDir}/${name}")
-    reports.junitXml.destination = file("${testResultsDir}/${name}")
+    reports.html.outputLocation = file("$buildDir/reports/$name")
     environment 'BASE_URL', "http://localhost"
 }
 
@@ -189,9 +183,7 @@ jacocoTestReport {
     description = "Generate Jacoco coverage reports after running tests."
 
     reports {
-        xml.enabled true
-        html.enabled true
-        csv.enabled false
+        xml.required = true
     }
 
     executionData file("$buildDir/jacoco/test.exec"), file("$buildDir/jacoco/integrationTest.exec")
@@ -211,13 +203,6 @@ pmd {
     reportsDir = file("build/reports/pmd")
 }
 
-tasks.withType(Pmd) {
-    reports {
-        xml.enabled true
-        html.enabled true
-    }
-}
-
 test {
     testLogging {
         events 'started', 'passed'
@@ -234,8 +219,6 @@ test {
 //    jvmArgs = ["-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"]
 //}
 
-apply from: "publishing.gradle"
-
 apply from: "documentation.gradle"
 integrationTest {
     dependsOn ramlToHtml
@@ -244,6 +227,16 @@ integrationTest {
 // Since Spring Boot 2.5 this task makes a second jar, and the Dockerfile expects one
 jar {
     enabled = false
+}
+
+// Extension modules compile against this jar, because they cannot use the classes in the jar of Spring Boot
+task execJar(type: Jar) {
+    archiveClassifier = 'exec'
+    from sourceSets.main.output
+}
+
+artifacts {
+    archives execJar
 }
 
 processResources {

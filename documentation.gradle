@@ -37,6 +37,13 @@ tasks.register('copyRamlToBuild', Copy) {
     into 'build/resources/main'
 }
 
+// "ci" installs exactly what is in package-lock.json, "install" may rewrite that file
+tasks.register('npmInstall', Exec) {
+    inputs.files 'package.json', 'package-lock.json'
+    outputs.dir 'node_modules'
+    commandLine 'npm', 'ci'
+}
+
 tasks.register('ramlToHtml', Exec) {
     group = 'documentation'
     description = 'Convert RAML to HTML document'

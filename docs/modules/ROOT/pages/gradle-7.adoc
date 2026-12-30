@@ -1,0 +1,48 @@
+= Step 5a: Gradle 6.9 to 7.6
+
+Java 17 needs Gradle 7.3 or later. So Gradle goes first, still on Java 8. No Java file changed, and the 1042 tests are
+the same.
+
+== What changed?
+
+[cols="2,3"]
+|===
+| Before | After and why
+
+| `compile`, `testCompile`, `runtime`
+| `implementation`, `testImplementation`, `runtimeOnly`. Gradle 7 removed the old names.
+
+| The plugin `com.moowork.node`
+| A small task that runs `npm ci`. The build used the plugin only for `npm install`. In contrast to `install`, `ci` never
+rewrites `package-lock.json`.
+
+| The repositories `jcenter()` and one with `http://`
+| Gone. JCenter is closed for new versions, and Gradle 7 refuses `http`. Nothing was missing without them.
+
+| `publishing.gradle`, 332 lines
+| Gone, see below.
+|===
+
+== Why is the upload to Maven Central gone?
+
+`publishing.gradle` sent the jars to Maven Central with the account of OpenLMIS. It was built on the old `maven` plugin, which
+Gradle 7 removed. It could be written again for `maven-publish`, but this fork has no keys of OpenLMIS, so nobody could test the
+new version. Code that cannot be tested does not belong here. For a pull request to OpenLMIS this part would come back.
+
+One jar stays: `execJar`. The extension modules of OpenLMIS compile against it.
+
+== What went wrong
+
+*Checkstyle could not start: "Unable to create Root Module".* The configuration looked for the license text with a relative path:
+
+[source,xml]
+----
+<property name="headerFile" value="LICENSE-HEADER"/>                        <!-- before -->
+<property name="headerFile" value="${config_loc}/../../LICENSE-HEADER"/>    <!-- after -->
+----
+
+Since Gradle 7.5 Checkstyle runs in its own process, in another folder. `config_loc` is the folder of the configuration, and
+Gradle sets it. As in step 1, the unit tests were skipped because of it: `test` depends on Checkstyle.
+
+The message says only that something is wrong with the configuration, not what. The reason was in the upgrade notes of Gradle,
+which are worth reading before the upgrade and not after.

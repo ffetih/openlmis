@@ -25,6 +25,11 @@ I come from Maven. These notes grow with the project.
 `--warning-mode all`:: shows what the next major version will remove
 `--continue`:: goes on after a failed task, to see all failures at once
 
+== Order without phases
+
+`dependsOn 'x'`:: runs `x` too, and first
+`mustRunAfter 'x'`:: does not run `x`, but when both run, `x` is first
+
 == The daemon
 
 Maven starts, works and ends. Gradle leaves a process running, so the next build starts faster. It is the reason for some
