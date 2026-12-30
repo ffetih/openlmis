@@ -29,13 +29,13 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableSet;
@@ -55,7 +55,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.openlmis.stockmanagement.domain.card.StockCard;
 import org.openlmis.stockmanagement.domain.event.CalculatedStockOnHand;
 import org.openlmis.stockmanagement.domain.event.StockEvent;
@@ -466,7 +466,7 @@ public class StockCardSummariesServiceTest {
 
     assertThat(result.getPageOfApprovedProducts(), hasSize(0));
     assertThat(result.getOrderableFulfillMap().isEmpty(), is(true));
-    verifyZeroInteractions(approvedProductReferenceDataService,
+    verifyNoInteractions(approvedProductReferenceDataService,
         orderableFulfillReferenceDataService);
   }
 
@@ -503,7 +503,7 @@ public class StockCardSummariesServiceTest {
     StockCardSummaries result = stockCardSummariesService.findStockCards(params);
 
     assertThat(result.getPageOfApprovedProducts(), hasSize(0));
-    verifyZeroInteractions(approvedProductReferenceDataService);
+    verifyNoInteractions(approvedProductReferenceDataService);
   }
 
   @Test
@@ -621,7 +621,7 @@ public class StockCardSummariesServiceTest {
     StockCardSummaries result = stockCardSummariesService.findStockCards(params);
 
     assertThat(result.getPageOfApprovedProducts(), hasSize(0));
-    verifyZeroInteractions(orderableFulfillReferenceDataService);
+    verifyNoInteractions(orderableFulfillReferenceDataService);
   }
 
   @Test
@@ -665,7 +665,7 @@ public class StockCardSummariesServiceTest {
     StockCardSummaries result = stockCardSummariesService.findStockCards(params);
 
     assertThat(result.getStockCardsForFulfillOrderables(), hasSize(0));
-    verifyZeroInteractions(calculatedStockOnHandService);
+    verifyNoInteractions(calculatedStockOnHandService);
   }
 
   @Test(expected = PermissionMessageException.class)
