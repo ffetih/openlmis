@@ -53,7 +53,7 @@ public class StockCardSummaryV2DtoTest {
         .withCanFulfillForMe(new CanFulfillForMeEntryDtoDataBuilder()
             .withStockOnHand(12).build())
         .build();
-    assertEquals(new Integer(12), stockCard.getStockOnHand());
+    assertEquals(Integer.valueOf(12), stockCard.getStockOnHand());
   }
 
   @Test

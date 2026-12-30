@@ -197,29 +197,29 @@ public class StockCardAggregateTest {
 
   @Test
   public void shouldGetAmountForTag() {
-    assertEquals(new Integer(60), stockCardAggregate.getAmount(tag1, null, null));
-    assertEquals(new Integer(-10), stockCardAggregate.getAmount(tag2, null, null));
-    assertEquals(new Integer(30), stockCardAggregate.getAmount(tag3, null, null));
+    assertEquals(Integer.valueOf(60), stockCardAggregate.getAmount(tag1, null, null));
+    assertEquals(Integer.valueOf(-10), stockCardAggregate.getAmount(tag2, null, null));
+    assertEquals(Integer.valueOf(30), stockCardAggregate.getAmount(tag3, null, null));
   }
 
   @Test
   public void shouldGetAmountForTagInRange() {
-    assertEquals(new Integer(60), stockCardAggregate.getAmount(tag1,
+    assertEquals(Integer.valueOf(60), stockCardAggregate.getAmount(tag1,
         LocalDate.of(2018, 5, 10), LocalDate.of(2018, 5, 13)));
-    assertEquals(new Integer(30), stockCardAggregate.getAmount(tag1,
+    assertEquals(Integer.valueOf(30), stockCardAggregate.getAmount(tag1,
         LocalDate.of(2018, 5, 10), LocalDate.of(2018, 5, 12)));
-    assertEquals(new Integer(30), stockCardAggregate.getAmount(tag1,
+    assertEquals(Integer.valueOf(30), stockCardAggregate.getAmount(tag1,
         LocalDate.of(2018, 5, 13), LocalDate.of(2018, 5, 13)));
   }
 
   @Test
   public void shouldReturnNullIfThereIsNoLineItemsAvailableForTag() {
-    assertEquals(new Integer(0), stockCardAggregate.getAmount("some-tag", null, null));
+    assertEquals(Integer.valueOf(0), stockCardAggregate.getAmount("some-tag", null, null));
   }
 
   @Test
   public void shouldReturnZeroIfThereIsNoLineItemsAvailableInRange() {
-    assertEquals(new Integer(0), stockCardAggregate.getAmount("tag1",
+    assertEquals(Integer.valueOf(0), stockCardAggregate.getAmount("tag1",
         LocalDate.of(2018, 1, 1), LocalDate.of(2018, 1, 2)));
   }
 
@@ -227,9 +227,9 @@ public class StockCardAggregateTest {
   public void shouldGetAmounts() {
     Map<String, Integer> amounts = stockCardAggregate.getAmounts(null, null);
 
-    assertEquals(new Integer(60), amounts.get(tag1));
-    assertEquals(new Integer(-10), amounts.get(tag2));
-    assertEquals(new Integer(30), amounts.get(tag3));
+    assertEquals(Integer.valueOf(60), amounts.get(tag1));
+    assertEquals(Integer.valueOf(-10), amounts.get(tag2));
+    assertEquals(Integer.valueOf(30), amounts.get(tag3));
   }
 
   @Test
@@ -237,58 +237,58 @@ public class StockCardAggregateTest {
     Map<String, Integer> amounts = stockCardAggregate.getAmounts(
         LocalDate.of(2018, 5, 10), LocalDate.of(2018, 5, 11));
 
-    assertEquals(new Integer(10), amounts.get(tag1));
-    assertEquals(new Integer(-10), amounts.get(tag2));
+    assertEquals(Integer.valueOf(10), amounts.get(tag1));
+    assertEquals(Integer.valueOf(-10), amounts.get(tag2));
     assertNull(amounts.get(tag3));
   }
 
   @Test
   public void shouldGetStockOutDaysInRange() {
-    assertEquals(new Long(1), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(1), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 5, 10), LocalDate.of(2018, 5, 11)));
-    assertEquals(new Long(1), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(1), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 5, 11), LocalDate.of(2018, 5, 11)));
-    assertEquals(new Long(1), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(1), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 5, 11), LocalDate.of(2018, 5, 12)));
-    assertEquals(new Long(0), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(0), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 5, 12), LocalDate.of(2018, 5, 13)));
 
-    assertEquals(new Long(16), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(16), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 6, 1), LocalDate.of(2018, 6, 30)));
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 7, 1), LocalDate.of(2018, 7, 31)));
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 8, 1), LocalDate.of(2018, 8, 31)));
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 9, 1), LocalDate.of(2018, 9, 30)));
 
-    assertEquals(new Long(0), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(0), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 11, 1), LocalDate.of(2018, 11, 30)));
-    assertEquals(new Long(16), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(16), stockCardAggregate.getStockoutDays(
         LocalDate.of(2018, 12, 1), LocalDate.of(2018, 12, 31)));
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2019, 3, 1), LocalDate.of(2019, 3, 31)));
 
     // Day in month to specific not last day in month
-    assertEquals(new Long(27), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(27), stockCardAggregate.getStockoutDays(
         LocalDate.of(2019, 2, 1), LocalDate.of(2019, 2, 27)));
     // Day in month to the last day in month
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2019, 2, 1), LocalDate.of(2019, 2, 28)));
     // Day in month to the first day on the next month (inclusive!)
-    assertEquals(new Long(31), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(31), stockCardAggregate.getStockoutDays(
         LocalDate.of(2019, 2, 1), LocalDate.of(2019, 3, 1)));
     // Day in month to the last day in month with leap year
-    assertEquals(new Long(30), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(30), stockCardAggregate.getStockoutDays(
         LocalDate.of(2020, 2, 1), LocalDate.of(2020, 2, 29)));
-    assertEquals(new Long(60), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(60), stockCardAggregate.getStockoutDays(
         LocalDate.of(2020, 7, 1), LocalDate.of(2020, 8, 31)));
 
     // Received at 13th - 13th the first day with stock, Issued at 19th - 18th the last day with
     // stock. [1st,13th) = 12 day of stock out, [19th, 1st) = 12
-    assertEquals(new Long(24), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(24), stockCardAggregate.getStockoutDays(
             LocalDate.of(2024, 4, 1), LocalDate.of(2024, 4, 30)));
-    assertEquals(new Long(24), stockCardAggregate.getStockoutDays(
+    assertEquals(Long.valueOf(24), stockCardAggregate.getStockoutDays(
             LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31)));
   }
 
@@ -306,7 +306,7 @@ public class StockCardAggregateTest {
     long stockoutDaysBeforeDate = 455;
 
     assertEquals(
-        new Long(stockoutDaysBeforeDate
+        Long.valueOf(stockoutDaysBeforeDate
             + Year360Utils.getDaysBetweenUs(date, LocalDate.now().plusDays(1))),
         stockCardAggregate.getStockoutDays(null, null));
   }

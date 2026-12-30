@@ -1,0 +1,102 @@
+= Step 7a: Gradle 7.6 to 9.9, PMD 6 to 7
+
+Java 25 needs Gradle 9.1 or later, and PMD 6 cannot read it. So the tools go first again, still on Java 17. The application did not
+change, and the 1042 tests are the same.
+
+== What changed in the build?
+
+[cols="2,3"]
+|===
+| Before | After and why
+
+| `sourceCompatibility = 17`
+| `java { sourceCompatibility = 17 }`. Gradle 9 removed the short way.
+
+| The block `idea { }`
+| Gone. It was for `./gradlew idea`, which writes project files. IntelliJ IDEA has read the Gradle build itself for years.
+
+| `artifacts { archives execJar }`
+| `assemble { dependsOn execJar }`. It says directly what is meant: `assemble` makes this jar too.
+
+| `expand(project.properties)`
+| A small map with the five values that `version.properties` needs. Before, the file could read everything in the build.
+
+| `copyRamlHtmlToBuild`
+| Gone. It copied a file from a folder into the same folder.
+|===
+
+The build has no deprecation warning of its own any more, so most of the way to Gradle 10 is done.
+
+== Who has to wait for whom?
+
+This is the most important change. The HTML documentation of the API is written into `build/resources/main`, the folder that also goes
+into the jar:
+
+----
+processResources -> copyRamlToBuild -> ramlToHtml     write the folder
+compileTestJava, test, bootJar, execJar               read the folder
+----
+
+The build did not say that the second group has to wait for the first. The order was right only by luck. Gradle 7 warned, Gradle 9
+stops:
+
+----
+Task ':execJar' uses this output of task ':copyRamlToBuild' without declaring an explicit or implicit dependency.
+----
+
+Every task that reads the folder waits for `classes` already. So one line is enough for all of them:
+
+[source,groovy]
+----
+tasks.named('classes') {
+    dependsOn 'ramlToHtml'
+}
+----
+
+In Maven this problem does not exist, because the phases are always in the same order. In Gradle there are no phases: what nobody
+declares, nobody guarantees. In return Gradle can skip tasks and run them in parallel.
+
+== PMD 7
+
+The ruleset named whole groups, such as `rulesets/java/strings.xml`. PMD 7 has no such groups any more, so every rule has its
+own line. The list was made from the groups in the jar of PMD 6, and not by hand, so no rule got lost by accident. Three things are
+different:
+
+* Ten rules for empty blocks are now one, `EmptyControlStatement`, together with `UnnecessarySemicolon`. The four rules for braces are
+`ControlStatementBraces`.
+* `BooleanInstantiation` is now `PrimitiveWrapperInstantiation` and knows `Integer` and `Long` too.
+* `CheckSkipResult` is deprecated and gone. Nothing here calls `InputStream.skip`.
+
+The new rule found 35 places in the tests with `new Integer(30)`. They are `Integer.valueOf(30)` now. Java itself marks these
+constructors "for removal".
+
+== What went wrong
+
+*One of 1042 tests failed, and it was not Gradle.* The test does nothing special, and it was green in every run before:
+
+----
+Could not check the access token
+Caused by: java.net.SocketException: Unexpected end of file from server
+----
+
+WireMock plays the auth server. It stops after every test and starts again on the same port. But the HTTP client of Java keeps a
+connection open to use it again, so sometimes it sends the next request to a server that is gone:
+
+----
+test 1:  client -- connection A --> WireMock 1     works
+         WireMock 1 stops
+test 2:  client -- connection A --> nobody         fails, sometimes
+----
+
+Most of the time Java sees that the connection is closed and opens a new one. It is a question of milliseconds, so the test fails
+only now and then. Now the tests do not keep connections:
+
+[source,groovy]
+----
+systemProperty 'http.keepAlive', 'false'
+----
+
+The service itself still keeps them. This setting is only for the tests.
+
+Running it again would have been green too, and would have proved nothing. A test that fails sometimes teaches people to ignore red.
+The last `Caused by` in the log told the reason in one line.

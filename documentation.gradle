@@ -33,6 +33,7 @@ def ramlToCopy = copySpec {
 
 tasks.register('copyRamlToBuild', Copy) {
     group = 'documentation'
+    dependsOn 'processResources'
     with ramlToCopy
     into 'build/resources/main'
 }
@@ -53,10 +54,7 @@ tasks.register('ramlToHtml', Exec) {
     commandLine 'npm', 'run', 'runApiHtmlConverter'
 }
 
-tasks.register('copyRamlHtmlToBuild', Copy) {
-    group = 'documentation'
+// The documentation goes into the folder of the resources, so everything that reads that folder has to wait for it
+tasks.named('classes') {
     dependsOn 'ramlToHtml'
-    from 'build/resources/main'
-    include 'api-definition.html'
-    into 'build/resources/main'
 }

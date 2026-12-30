@@ -39,7 +39,7 @@ public class StockCardRangeSummaryDtoTest {
 
   @Test
   public void shouldCalculateAmount() {
-    assertEquals(new Integer(30), dto.getAmount());
+    assertEquals(Integer.valueOf(30), dto.getAmount());
   }
 
   @Test

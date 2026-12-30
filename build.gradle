@@ -9,7 +9,6 @@ plugins {
 }
 
 apply plugin: 'java'
-apply plugin: 'idea'
 apply plugin: 'io.spring.dependency-management'
 apply plugin: 'checkstyle'
 apply plugin: 'jacoco'
@@ -18,13 +17,15 @@ apply plugin: 'pmd'
 group = serviceGroup
 version = serviceVersion
 description = serviceDescription
-project.ext.buildTime = java.time.Instant.now().toString() // for versioning
-sourceCompatibility = 17
+
+java {
+    sourceCompatibility = 17
+}
 
 repositories {
     mavenCentral()
-    maven { url "https://central.sonatype.com/repository/maven-snapshots/" }
-    maven { url "https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts"}
+    maven { url = "https://central.sonatype.com/repository/maven-snapshots/" }
+    maven { url = "https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts"}
 }
 
 dependencies {
@@ -72,26 +73,6 @@ dependencies {
     runtimeOnly fileTree(dir: '/extensions/', include: '*.jar')
 }
 
-idea {
-    project {
-        vcs = 'Git'
-        ipr.withXml { xmlFile ->
-            // enable 'Annotation Processors', source: https://gist.github.com/stephanos/8645809
-            xmlFile.asNode().component
-                    .find { it.@name == 'CompilerConfiguration' }['annotationProcessing'][0]
-                    .replaceNode {
-                annotationProcessing {
-                    profile(default: true, name: 'Default', useClasspath: 'true', enabled: true)
-                }
-            }
-        }
-    }
-    module {
-        sourceDirs -= file('src/integration-test/java')
-        testSourceDirs += file('src/integration-test/java')
-    }
-}
-
 sourceSets {
     integrationTest {
         java {
@@ -129,8 +110,10 @@ task integrationTest(type: Test) {
 }
 
 tasks.withType(Test) {
-    reports.html.outputLocation = file("$buildDir/reports/$name")
+    reports.html.outputLocation = file("build/reports/$name")
     environment 'BASE_URL', "http://localhost"
+    // WireMock starts again for every test on the same port, and a connection to the last one is dead
+    systemProperty 'http.keepAlive', 'false'
 }
 
 // Usage: gradle generateMigration [-PmigrationName=name_of_migration]
@@ -138,12 +121,13 @@ tasks.withType(Test) {
 // Example: gradle generateMigration -PmigrationName=add_column_to_users
 //          Will create a file in migration folder with name yyyyMMddHHmmssSSS_add_column_to_users.sql.
 task generateMigration {
-    description 'Creates an empty new file within the src/main/resources/db/migration directory into which developers can add new SQL migration code.'
+    description = 'Creates an empty new file within the src/main/resources/db/migration directory into which developers can add new SQL migration code.'
+    def fileName = findProperty('migrationName') ?: 'migration'
+    def resources = sourceSets.main.resources.srcDirs.first()
     doLast {
-        def fileName = project.hasProperty('migrationName') ? migrationName : 'migration'
         def timestamp = new Date().format('yyyyMMddHHmmssSSS', TimeZone.getTimeZone('GMT'))
         def fullFileName = "${timestamp}__${fileName}.sql"
-        def migrationFile = new File(sourceSets.main.resources.srcDirs.first(), 'db/migration/' + fullFileName)
+        def migrationFile = new File(resources, 'db/migration/' + fullFileName)
         migrationFile << "-- WHEN COMMITTING OR REVIEWING THIS FILE: Make sure that the timestamp in the file name (that serves as a version) is the latest timestamp, and that no new migration have been added in the meanwhile.\n"
         migrationFile << "-- Adding migrations out of order may cause this migration to never execute or behave in an unexpected way.\n"
         migrationFile << "-- Migrations should NOT BE EDITED. Add a new migration to apply changes."
@@ -170,7 +154,7 @@ jacocoTestReport {
         xml.required = true
     }
 
-    executionData file("$buildDir/jacoco/test.exec"), file("$buildDir/jacoco/integrationTest.exec")
+    executionData file("build/jacoco/test.exec"), file("build/jacoco/integrationTest.exec")
     additionalSourceDirs.from(sourceSets.main.allJava.srcDirs)
 }
 
@@ -179,7 +163,7 @@ checkstyle {
 }
 
 pmd {
-    toolVersion = '6.55.0'
+    toolVersion = '7.31.0'
     consoleOutput = true
     ignoreFailures = false
     ruleSets = [] // or Gradle adds its own rules to the file
@@ -204,9 +188,6 @@ test {
 //}
 
 apply from: "documentation.gradle"
-integrationTest {
-    dependsOn ramlToHtml
-}
 
 // Since Spring Boot 2.5 this task makes a second jar, and the Dockerfile expects one
 jar {
@@ -219,17 +200,21 @@ task execJar(type: Jar) {
     from sourceSets.main.output
 }
 
-artifacts {
-    archives execJar
+assemble {
+    dependsOn execJar
 }
 
 processResources {
-    // we want the generated HTML spec file included in the output jar
-    finalizedBy ramlToHtml
-
     // update version information in build
+    def versionInfo = [
+            name     : rootProject.name,
+            build    : System.getenv('BUILD_NUMBER') ?: 'local',
+            branch   : System.getenv('GIT_BRANCH') ?: 'unknown',
+            buildTime: java.time.Instant.now().toString(),
+            version  : version
+    ]
     filesMatching('**/version.properties') {
-        expand(project.properties)
+        expand(versionInfo)
     }
 }
 
@@ -243,7 +228,5 @@ apply from: "registration.gradle"
 build {
     dependsOn jacocoTestReport
     dependsOn check
-    dependsOn ramlToHtml
-    dependsOn copyRamlHtmlToBuild
     dependsOn prepareConsulBuild
 }

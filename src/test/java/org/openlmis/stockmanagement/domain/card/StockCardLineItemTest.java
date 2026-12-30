@@ -148,7 +148,7 @@ public class StockCardLineItemTest {
         .reason(StockCardLineItemReason.physicalCredit())
         .build();
 
-    assertEquals(new Integer(0), lineItem.getQuantityWithSign());
+    assertEquals(Integer.valueOf(0), lineItem.getQuantityWithSign());
   }
 
   @Test

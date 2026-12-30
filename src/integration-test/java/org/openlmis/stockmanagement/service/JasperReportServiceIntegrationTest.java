@@ -392,7 +392,7 @@ public class JasperReportServiceIntegrationTest {
         pending.addAll(((JRPrintFrame) element).getElements());
       } else if (element instanceof JRPrintText) {
         String text = ((JRPrintText) element).getFullText();
-        if (text != null && !text.trim().isEmpty()) {
+        if (text != null && !text.isBlank()) {
           cells.add(text);
         }
       }
