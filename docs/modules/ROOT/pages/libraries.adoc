@@ -1,0 +1,37 @@
+= Step 11: The older libraries
+
+Spring Boot knows a version for most libraries, and all of them were tested together. Some it does not know. Those stay as old as they are, and nobody
+notices, until something needs a newer one.
+
+Here it was the format `xls` of xref:reports-here.adoc[step 10c]:
+
+----
+commons-io:commons-io:2.18.0 -> 2.5
+java.lang.NoClassDefFoundError: org/apache/commons/io/output/UnsynchronizedByteArrayOutputStream
+----
+
+The library for Excel files wanted 2.18, and it got 2.5 of 2016, because that was written in `build.gradle`. Gradle alone would have taken the newer one.
+The plugin `io.spring.dependency-management` works like Maven instead: what is written down wins, even when it is too old.
+
+== Which version?
+
+One from the same time as Spring Boot. Libraries that were current together have usually met before.
+
+[cols="2,1,1,1"]
+|===
+| | before | now | released
+
+| Spring Boot | | 4.2.1 | December 2026
+| Guava | 18.0 | 33.8.0-jre | November 2026
+| Commons IO | 2.5 | 2.22.0 | April 2026
+| Commons CSV | 1.4 | 1.14.1 | July 2025
+| Commons Collections | 4.1 | 4.5.0 | with JasperReports 7
+|===
+
+The code changed in one place. The class that loads the demo data used constructors of Commons IO and methods of Commons CSV that are deprecated now, and
+takes their builders.
+
+== What stays old
+
+The tools of the tests: WireMock 1.58 and the RAML tester. Their newer versions have other names and other methods, and nothing depends on them in the
+running service.

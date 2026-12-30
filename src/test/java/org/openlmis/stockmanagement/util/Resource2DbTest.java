@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import org.apache.commons.io.IOUtils;
@@ -83,7 +84,7 @@ public class Resource2DbTest {
   public void resourceCsvToBatchedPairShouldReturnListPair() throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b");
+    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b", StandardCharsets.UTF_8);
     when(resource.getInputStream()).thenReturn(inputStream);
 
     // when
@@ -108,7 +109,7 @@ public class Resource2DbTest {
       throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b,c");
+    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b,c", StandardCharsets.UTF_8);
     when(resource.getInputStream()).thenReturn(inputStream);
 
     // when

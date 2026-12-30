@@ -29,7 +29,6 @@ import org.apache.commons.collections4.IteratorUtils;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import org.apache.commons.io.ByteOrderMark;
 import org.apache.commons.io.input.BOMInputStream;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.tuple.MutablePair;
@@ -117,8 +116,12 @@ public class Resource2Db {
 
     // parse CSV
     try (InputStreamReader isReader = new InputStreamReader(
-        new BOMInputStream(resource.getInputStream(), ByteOrderMark.UTF_8))) {
-      CSVParser parser = CSVFormat.DEFAULT.withHeader().withNullString("").parse(isReader);
+        BOMInputStream.builder().setInputStream(resource.getInputStream()).get())) {
+      CSVParser parser = CSVFormat.DEFAULT.builder()
+          .setHeader()
+          .setNullString("")
+          .get()
+          .parse(isReader);
 
       // read header row
       MutablePair<List<String>, List<Object[]>> readData = new MutablePair<>();

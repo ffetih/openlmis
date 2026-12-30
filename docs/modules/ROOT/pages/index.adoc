@@ -32,7 +32,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 10a | xref:reports-as-source.adoc[Keep reports as source, not compiled] | done
 | 10b | xref:jasper-7.adoc[JasperReports 6.5 to 7.1] | done
 | 10c | xref:reports-here.adoc[Print the reports here, without the report service] | done
-| 11 | The older libraries: Guava, Commons IO, Commons CSV | planned
+| 11 | xref:libraries.adoc[The older libraries: Guava, Commons IO, Commons CSV] | done
 | 12 | PostgreSQL 17 to 18, with an image of our own | planned
 |===
 
