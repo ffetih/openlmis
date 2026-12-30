@@ -2,11 +2,9 @@
 
 Until now the tests ran only on my computer. From now on GitHub runs them after every push, with the same two scripts:
 
-----
-push -> scripts/test-all.sh -> scripts/image.sh -> image in the registry of GitHub
-        all 1046 tests,        starts the image,    only for a push to the
-        by name                asks it 5 questions  branch, not for a pull request
-----
+. `scripts/test-all.sh` runs all 1046 tests and compares them by name.
+. `scripts/image.sh` builds the image, starts it and asks it five questions.
+. The image goes to the registry of GitHub. Only after a push to the branch, not for a pull request.
 
 == Why scripts and not steps?
 
@@ -60,3 +58,24 @@ Argo CD needs that in step 9.
 * The workflow may only read, and only the job that pushes the image may write packages.
 * There is no password to keep. GitHub makes a token for every run, and it ends with the run.
 * A pull request runs the tests, but pushes nothing.
+
+== What went wrong
+
+*The first run was green until the last step.* All tests passed, the image started, and every layer was uploaded. Then:
+
+----
+3604e5f74069: Pushed
+error from registry: denied
+----
+
+The permission `packages: write` was there. But it is only for packages that belong to this repository, and GitHub could not see that this
+new one does. It reads that from a label in the image:
+
+[source,dockerfile]
+----
+LABEL org.opencontainers.image.source=https://github.com/ffetih/openlmis
+----
+
+There was a second reason to hide it. Docker adds attestations now, a kind of birth certificate, and then the push is a list with
+two entries and not one image. Others had the same error for that reason, so the build says `--provenance=false --sbom=false`.
+Attestations are useful, and can come back when the package exists.

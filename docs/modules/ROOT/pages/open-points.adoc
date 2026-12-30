@@ -25,8 +25,10 @@ When the report service is ready, this is the way, with code and not by hand:
 can read the old objects. `JasperTemplateService.convertJasperToXml` does it already for one report.
 . The service keeps the source from then on and compiles it when it needs it. A compiled report is like frozen food in a freezer that
 only one kitchen can open. The source is the recipe.
-. *With version 7:* a converter changes the source from the old format to the new one, in the database and for every upload.
-https://github.com/cleydyr/biblivre/pull/1173[Biblivre] has written one, under the GPL.
+. *With version 7:* a converter changes the source from the old format to the new one, in the database and for every upload. JasperReports
+has none for free, but OpenXava has a stylesheet for it, `jrxml6to7.xsl`, under the LGPL. In a trial with 581 example reports it converted
+488, and 409 of the 411 that could be compared had the same text at the same place. It needs two corrections, and it does not know tables.
+Two of the five templates here have a table, `stockCard` and `stockCardSummary`. Those need Jaspersoft Studio 7, or a new rule in the stylesheet.
 
 Until then: compiled reports are Java objects, and reading such objects from a stranger is dangerous. Here they come only from the own
 database, and the API takes only `.jrxml`.

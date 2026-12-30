@@ -16,7 +16,8 @@ docker compose run --rm -T --no-deps --build stockmanagement sh -c "
   ./gradlew --no-daemon --project-cache-dir /tmp/gradle assemble prepareConsulBuild; rc=\$?
   chown -R $(id -u):$(id -g) build node_modules; exit \$rc" || exit 1
 mkdir -p build/schema
-docker build --progress=plain -t $image . || exit 1
+# one plain image, because the registry of GitHub refuses a new package with attestations
+docker build --progress=plain --provenance=false --sbom=false -t $image . || exit 1
 
 $compose up -d db log || exit 1
 for _ in $(seq 60); do $compose exec -T db pg_isready -qh localhost && break; sleep 2; done
