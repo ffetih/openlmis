@@ -110,6 +110,12 @@ public class TokenCheckIntegrationTest extends BaseWebIntegrationTest {
   }
 
   @Test
+  public void shouldAnswerProbesWithoutToken() {
+    acceptJson().get("/actuator/health/liveness").then().statusCode(200);
+    acceptJson().get("/actuator/health/readiness").then().statusCode(200);
+  }
+
+  @Test
   public void shouldReturn401WithoutToken() {
     acceptJson().get(PROTECTED_URL).then()
         .statusCode(401)

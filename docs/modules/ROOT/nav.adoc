@@ -15,6 +15,7 @@
 ** xref:boot-4.adoc[7e. Spring Boot 4]
 ** xref:github-actions.adoc[8. GitHub Actions]
 ** xref:consul.adoc[9a. Consul]
+** xref:kubernetes.adoc[9b. Kubernetes]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
 * xref:open-points.adoc[Open points]

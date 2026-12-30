@@ -1,0 +1,66 @@
+= Step 9b: Kubernetes
+
+The folder `deploy` holds everything that Kubernetes needs: the service, a database and the address. First it is started by hand, so that it
+is clear what Argo CD does later.
+
+[source,bash]
+----
+k3d cluster create openlmis -p "8090:80@loadbalancer"
+kubectl create namespace openlmis
+kubectl -n openlmis create secret generic database \
+  --from-literal=POSTGRES_USER=postgres --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+kubectl apply -k deploy
+kubectl -n openlmis rollout status deployment/stockmanagement
+curl http://openlmis.localhost:8090/stockmanagement
+----
+
+The password is not in Git, and nobody has to know it.
+
+== The most important line
+
+[source,yaml]
+----
+spring_profiles_active=production
+----
+
+Without this profile the service *deletes the database at every start*. That is useful for development, and nobody notices it there. In
+Kubernetes a pod starts again whenever it wants: a new version, a new node, too little memory. Every time all stock would be gone.
+
+== Three questions, three probes
+
+[cols="1,2,2"]
+|===
+| Probe | Question | When the answer is no
+
+| startup
+| Are you up yet?
+| Wait, up to five minutes. The migrations need time.
+
+| liveness
+| Are you alive?
+| Start the pod again.
+
+| readiness
+| Can you work now?
+| Send no requests, but leave it alone.
+|===
+
+Spring Boot 4 has them without any setting, at `/actuator/health/liveness` and `/readiness`. The security refused them with 401, because it knew
+only `/actuator/health`. Kubernetes has no token. It would have started the pod again and again, forever.
+
+Neither of them asks the database. If the database is away for a minute, a new start of the service does not bring it back.
+
+== Small things that matter
+
+* *The log.* The `logback.xml` in the jar sends the log to a syslog server with the name `log`. Here is none, so the log would be lost. Another file is
+mounted that prints it, and `kubectl logs` shows it.
+* *The start.* Nobody says in which order pods start. `SPRING_FLYWAY_CONNECTRETRIES` lets the service wait for the database.
+* *The memory.* Java takes 75 percent of the limit for its objects. Without that it takes a quarter, and the rest is paid for nothing.
+* *The rights.* The service runs without root and cannot write to its own files, only to `/tmp`.
+* *The names with a hash.* `kustomize` adds a hash to the name of a ConfigMap. A new content is a new name, so the pods start again. With a fixed name they
+would keep the old settings and nobody would see why.
+
+== What does it do alone?
+
+It starts, migrates its database and answers. But every request to `/api` needs a token, and the auth server of OpenLMIS is another service
+that is not here. So the answer is 401. It shows that the deployment works, not the whole of OpenLMIS.

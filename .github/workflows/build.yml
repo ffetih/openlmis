@@ -2,7 +2,7 @@ name: build
 on:
   push:
     branches: [modernize]
-    paths-ignore: ['docs/**', '**.md']
+    paths-ignore: ['docs/**', 'deploy/**', '**.md']
   pull_request:
   workflow_dispatch:
 permissions:

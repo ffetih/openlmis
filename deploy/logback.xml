@@ -1,0 +1,8 @@
+<!-- Kubernetes collects what a container prints. The logback.xml in the jar sends everything to a syslog server. -->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

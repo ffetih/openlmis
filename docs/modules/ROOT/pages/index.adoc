@@ -26,7 +26,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 7e | xref:boot-4.adoc[Spring Boot 4.2, Hibernate 7, Jackson 3] | done
 | 8 | xref:github-actions.adoc[Jenkins to GitHub Actions] | done
 | 9a | xref:consul.adoc[Without Consul] | done
-| 9b | Kubernetes, with k3d | planned
+| 9b | xref:kubernetes.adoc[Kubernetes, with k3d] | done
 | 9c | Deployment with Argo CD | planned
 | 9d | The folders of the project | planned
 |===

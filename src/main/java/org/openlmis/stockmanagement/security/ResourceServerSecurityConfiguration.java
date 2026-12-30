@@ -72,7 +72,8 @@ public class ResourceServerSecurityConfiguration {
             // or the client gets 401 in place of the error, because the token is not checked again
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers(
-                "/actuator/health",
+                // with /liveness and /readiness, Kubernetes has no token
+                "/actuator/health/**",
                 "/actuator/prometheus",
                 "/stockmanagement",
                 "/webjars/**",

@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openlmis
+resources:
+  - postgres.yaml
+  - stockmanagement.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: openlmis
+
+# the start of the commit id, see .github/workflows/build.yml
+images:
+  - name: ghcr.io/ffetih/openlmis-stockmanagement
+    newTag: latest
+
+# the name of a generated ConfigMap ends with a hash, so a change starts the pods again
+configMapGenerator:
+  - name: stockmanagement
+    literals:
+      # without this profile the service deletes the database at every start
+      - spring_profiles_active=production
+      - DATABASE_URL=jdbc:postgresql://postgres:5432/open_lmis
+      - BASE_URL=http://openlmis.localhost:8090
+      - TIME_ZONE_ID=UTC
+      - JAVA_OPTS=-XX:MaxRAMPercentage=75
+      - LOGGING_CONFIG=/config/logback.xml
+      # the database may start later than the service
+      - SPRING_FLYWAY_CONNECTRETRIES=30
+  - name: stockmanagement-files
+    files:
+      - logback.xml
+  - name: postgres-init
+    files:
+      - init.sql

@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stockmanagement
+spec:
+  selector:
+    app.kubernetes.io/name: stockmanagement
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stockmanagement
+spec:
+  rules:
+    - host: openlmis.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: stockmanagement
+                port:
+                  number: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stockmanagement
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stockmanagement
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: stockmanagement
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: stockmanagement
+          image: ghcr.io/ffetih/openlmis-stockmanagement
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: stockmanagement
+            - secretRef:
+                name: database
+          # up to five minutes for the start and the migrations, the other probes wait for it
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          # no answer: start the pod again
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+          # no answer: send no requests for now
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: stockmanagement-files
+        # Tomcat and the PDF reports need a place for files
+        - name: tmp
+          emptyDir: {}

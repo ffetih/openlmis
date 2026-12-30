@@ -40,6 +40,8 @@ for extensions in "" "mkdir -p extensions;"; do
   check api/reasonTypes 401
   check api/reasonTypes/ 401
   check actuator/health 200
+  check actuator/health/liveness 200
+  check actuator/health/readiness 200
   check actuator/prometheus 200
 
   # 143 is the answer of Java to a polite stop, 137 is a kill after ten seconds

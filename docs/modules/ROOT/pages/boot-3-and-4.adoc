@@ -45,7 +45,7 @@ The versions are Spring Boot 3.5.16 and 4.2.1, with Spring Framework 7.1, Spring
 
 | The health endpoint has `liveness` and `readiness` by default.
 | `GET /actuator/health/liveness`
-| *Yes*, but the security lets only `/actuator/health` through. Useful for Kubernetes in step 9.
+| *Yes*, and the security refused them until step 9b.
 |===
 
 == Start: the parts are separate now
