@@ -19,12 +19,13 @@ import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
-import com.google.common.collect.Sets;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceException;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
@@ -94,7 +95,7 @@ public class ValidReasonAssignmentRepositoryIntegrationTest
     repository.save(newAssignment);
 
     List<ValidReasonAssignment> validReasonAssignments = repository.search(
-        Collections.singleton(PROGRAM_ID), FACILITY_TYPE_ID, Sets.newHashSet(
+        Collections.singleton(PROGRAM_ID), FACILITY_TYPE_ID, EnumSet.of(
             validReasonAssignment.getReason().getReasonType(),
             stockCardLineItemReason.getReasonType()),
         stockCardLineItemReason.getId());
@@ -106,7 +107,7 @@ public class ValidReasonAssignmentRepositoryIntegrationTest
   @Test
   public void shouldReturnValidReasonAssignmentsIfStockCardLineItemsListIsEmpty() {
     List<ValidReasonAssignment> assignmentList = repository.search(
-        null, null, Sets.newHashSet(ReasonType.BALANCE_ADJUSTMENT), null);
+        null, null, Set.of(ReasonType.BALANCE_ADJUSTMENT), null);
 
     assertThat(assignmentList.size(), is(0));
   }

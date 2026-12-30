@@ -17,7 +17,6 @@ package org.openlmis.stockmanagement.web.stockcardrangesummary;
 
 import static java.util.stream.Collectors.toList;
 
-import com.google.common.collect.ImmutableMap;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -87,7 +86,7 @@ public class StockCardRangeSummaryBuilder {
         new ObjectReferenceDto(serviceUrl, ORDERABLES, orderableId),
         aggregate.getStockoutDays(startDate, endDate),
         null != tag ? (reasonRepository.existsByTag(tag)
-            ? ImmutableMap.of(tag, aggregate.getAmount(tag, startDate, endDate))
+            ? Map.of(tag, aggregate.getAmount(tag, startDate, endDate))
             : new HashMap<>())
             : aggregate.getAmounts(startDate, endDate));
   }

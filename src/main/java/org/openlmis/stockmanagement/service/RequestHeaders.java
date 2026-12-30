@@ -17,13 +17,13 @@ package org.openlmis.stockmanagement.service;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
-import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.springframework.http.HttpHeaders;
 
 public final class RequestHeaders {
-  private Map<String, String> headers = Maps.newHashMap();
+  private Map<String, String> headers = new HashMap<>();
 
   private RequestHeaders() {
   }

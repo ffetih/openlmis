@@ -18,7 +18,6 @@ package org.openlmis.stockmanagement.util;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
@@ -28,7 +27,7 @@ public class LazyGroupingTest {
   private AtomicInteger count = new AtomicInteger(0);
 
   private Object resource = new Object();
-  private List<Object> resources = Lists.newArrayList(resource);
+  private List<Object> resources = List.of(resource);
 
   private Supplier<List<Object>> retriever = () -> {
     count.incrementAndGet();

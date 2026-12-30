@@ -16,9 +16,10 @@
 package org.openlmis.stockmanagement.security;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
-import org.springframework.util.StringUtils;
 
 /**
  * Reads the token from the header or else from the request parameter. The resolver of Spring
@@ -32,10 +33,10 @@ public class AccessTokenResolver implements BearerTokenResolver {
   @Override
   public String resolve(HttpServletRequest request) {
     String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-    String token = StringUtils.startsWithIgnoreCase(header, PREFIX)
+    String token = Strings.CI.startsWith(header, PREFIX)
         ? header.substring(PREFIX.length()).trim()
         : request.getParameter(PARAMETER);
 
-    return StringUtils.hasText(token) ? token : null;
+    return StringUtils.isNotBlank(token) ? token : null;
   }
 }

@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.web;
 
-import static com.google.common.primitives.Ints.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -28,7 +27,7 @@ import org.springframework.data.domain.PageRequest;
 @RunWith(MockitoJUnitRunner.class)
 public class PaginationTest {
 
-  private List<Integer> list = asList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+  private List<Integer> list = List.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
 
   @Test
   public void getPageReturnsTheCorrectPage() {

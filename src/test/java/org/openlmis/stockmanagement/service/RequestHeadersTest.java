@@ -21,7 +21,7 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertThat;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
-import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
 
@@ -60,7 +60,7 @@ public class RequestHeadersTest {
   }
 
   private Map<String, Object> toMap(RequestHeaders parameters) {
-    Map<String, Object> map = Maps.newHashMap();
+    Map<String, Object> map = new HashMap<>();
     parameters.forEach(e -> map.put(e.getKey(), e.getValue()));
 
     return map;

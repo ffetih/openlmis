@@ -15,11 +15,11 @@
 
 package org.openlmis.stockmanagement.service.referencedata;
 
-import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import org.openlmis.stockmanagement.service.ServiceResponse;
 import org.slf4j.Logger;
@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 public class PermissionStrings {
   private static final Logger LOGGER = LoggerFactory.getLogger(PermissionStrings.class);
 
-  private final Map<UUID, Handler> handlers = Maps.newConcurrentMap();
+  private final Map<UUID, Handler> handlers = new ConcurrentHashMap<>();
 
   @Autowired
   private UserReferenceDataService userReferenceDataService;

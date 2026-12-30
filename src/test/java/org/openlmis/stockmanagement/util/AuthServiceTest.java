@@ -25,7 +25,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableMap;
 import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
@@ -71,7 +70,7 @@ public class AuthServiceTest {
   @Test
   public void shouldObtainAccessToken() throws Exception {
     ResponseEntity<Object> response = mock(ResponseEntity.class);
-    Map<String, String> body = ImmutableMap.of(AuthService.ACCESS_TOKEN, TOKEN);
+    Map<String, String> body = Map.of(AuthService.ACCESS_TOKEN, TOKEN);
 
     when(restTemplate.exchange(
         eq(AUTHORIZATION_URI), eq(HttpMethod.POST), any(HttpEntity.class), eq(Object.class)

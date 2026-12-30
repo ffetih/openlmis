@@ -20,7 +20,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.UUID;
 import org.junit.Before;
@@ -73,7 +72,7 @@ public class ValidReasonAssignmentDtoBuilderTest {
         .build();
 
     List<ValidReasonAssignmentDto> dtos =
-        dtoBuilder.build(Lists.newArrayList(assignment, assignment2));
+        dtoBuilder.build(List.of(assignment, assignment2));
 
     assertEquals(2, dtos.size());
 

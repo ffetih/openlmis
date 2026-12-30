@@ -31,9 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.google.common.collect.ImmutableSet;
-
 import java.util.Collections;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Test;
 import org.openlmis.stockmanagement.dto.StockCardDto;
@@ -173,7 +172,7 @@ public class StockCardControllerIntegrationTest extends BaseWebTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     doReturn(new PageImpl<>(singletonList(StockCardDtoDataBuilder.createStockCardDto())))
-        .when(stockCardService).search(ImmutableSet.of(stockCardId1, stockCardId2), pageable);
+        .when(stockCardService).search(Set.of(stockCardId1, stockCardId2), pageable);
     ResultActions resultActions = mvc.perform(
         get(API_STOCK_CARDS)
             .param(ACCESS_TOKEN, ACCESS_TOKEN_VALUE)

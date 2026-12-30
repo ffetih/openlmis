@@ -44,7 +44,6 @@ dependencies {
 
     implementation "org.projectlombok:lombok"
     implementation "org.postgresql:postgresql"
-    implementation "com.google.guava:guava:33.8.0-jre"
     implementation 'org.webjars.npm:api-console:3.0.17'
     implementation 'org.apache.commons:commons-lang3'
     implementation 'org.apache.commons:commons-csv:1.14.1'

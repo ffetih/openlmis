@@ -16,10 +16,10 @@
 package org.openlmis.stockmanagement.validators;
 
 import static java.util.stream.Collectors.summingInt;
+import static org.apache.commons.collections4.CollectionUtils.isEmpty;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_EVENT_CANNOT_UNPACK_CONSTITUENT_NOT_ACCOUNTED_FOR;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_EVENT_CANNOT_UNPACK_REGULAR_ORDERABLE;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_EVENT_CANNOT_UNPACK_WHEN_EXTRA_CONSTITUENTS_CREDITED;
-import static org.springframework.util.CollectionUtils.isEmpty;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.List;

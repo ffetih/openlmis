@@ -23,7 +23,6 @@ import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableMap;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -85,7 +84,7 @@ public class StockCardRangeSummaryBuilderTest {
     when(aggregate2.getStockoutDays(startDate, endDate))
         .thenReturn(2L);
 
-    groupedStockCards = ImmutableMap.of(orderableId1, aggregate1, orderableId2, aggregate2);
+    groupedStockCards = Map.of(orderableId1, aggregate1, orderableId2, aggregate2);
 
     pageable = PageRequest.of(0, 10);
 
@@ -112,7 +111,7 @@ public class StockCardRangeSummaryBuilderTest {
             .withId(orderableId1)
             .build())
         .withStockOutDays(1L)
-        .withTags(ImmutableMap.of(tag1, 10))
+        .withTags(Map.of(tag1, 10))
         .build();
 
     StockCardRangeSummaryDto rangeSummary2 = new StockCardRangeSummaryDtoDataBuilder()
@@ -121,7 +120,7 @@ public class StockCardRangeSummaryBuilderTest {
             .withId(orderableId2)
             .build())
         .withStockOutDays(2L)
-        .withTags(ImmutableMap.of(tag1, 20))
+        .withTags(Map.of(tag1, 20))
         .build();
 
     assertEquals(2, result.getContent().size());
@@ -131,9 +130,9 @@ public class StockCardRangeSummaryBuilderTest {
   @Test
   public void shouldBuildStockCardRangeSummariesWithoutTag() {
     when(aggregate1.getAmounts(startDate, endDate))
-        .thenReturn(ImmutableMap.of(tag1, 10, tag2, 11));
+        .thenReturn(Map.of(tag1, 10, tag2, 11));
     when(aggregate2.getAmounts(startDate, endDate))
-        .thenReturn(ImmutableMap.of(tag1, 20));
+        .thenReturn(Map.of(tag1, 20));
 
     Page<StockCardRangeSummaryDto> result = builder.build(
         groupedStockCards,
@@ -148,7 +147,7 @@ public class StockCardRangeSummaryBuilderTest {
             .withId(orderableId1)
             .build())
         .withStockOutDays(1L)
-        .withTags(ImmutableMap.of(tag1, 10, tag2, 11))
+        .withTags(Map.of(tag1, 10, tag2, 11))
         .build();
 
     StockCardRangeSummaryDto rangeSummary2 = new StockCardRangeSummaryDtoDataBuilder()
@@ -157,7 +156,7 @@ public class StockCardRangeSummaryBuilderTest {
             .withId(orderableId2)
             .build())
         .withStockOutDays(2L)
-        .withTags(ImmutableMap.of(tag1, 20))
+        .withTags(Map.of(tag1, 20))
         .build();
 
     assertEquals(2, result.getContent().size());
@@ -170,7 +169,7 @@ public class StockCardRangeSummaryBuilderTest {
 
     String tag = "tag";
 
-    groupedStockCards = ImmutableMap.of(
+    groupedStockCards = Map.of(
         orderableId1, aggregate1,
         orderableId2, aggregate2,
         orderableId3, aggregate3);
@@ -193,7 +192,7 @@ public class StockCardRangeSummaryBuilderTest {
 
     when(reasonRepository.existsByTag(tag2)).thenReturn(false);
 
-    groupedStockCards = ImmutableMap.of(
+    groupedStockCards = Map.of(
         orderableId1, aggregate1,
         orderableId2, aggregate2,
         orderableId3, aggregate3);

@@ -21,9 +21,9 @@ import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_ORGANIZATION_U
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
 
-import com.google.common.base.Strings;
 import java.util.List;
 import java.util.UUID;
+import org.apache.commons.lang3.StringUtils;
 import org.openlmis.stockmanagement.domain.sourcedestination.Organization;
 import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.repository.OrganizationRepository;
@@ -119,7 +119,7 @@ public class OrganizationController {
   }
 
   private void checkRequiredFieldsExist(Organization organization) {
-    if (Strings.isNullOrEmpty(organization.getName())) {
+    if (StringUtils.isEmpty(organization.getName())) {
       throw new ValidationMessageException(new Message(ERROR_ORGANIZATION_NAME_MISSING));
     }
   }

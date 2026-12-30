@@ -22,7 +22,7 @@ One from the same time as Spring Boot. Libraries that were current together have
 | | before | now | released
 
 | Spring Boot | | 4.2.1 | December 2026
-| Guava | 18.0 | 33.8.0-jre | November 2026
+| Guava | 18.0 | 33.8.0-jre, then gone | November 2026
 | Commons IO | 2.5 | 2.22.0 | April 2026
 | Commons CSV | 1.4 | 1.14.1 | July 2025
 | Commons Collections | 4.1 | 4.5.0 | with JasperReports 7
@@ -30,6 +30,31 @@ One from the same time as Spring Boot. Libraries that were current together have
 
 The code changed in one place. The class that loads the demo data used constructors of Commons IO and methods of Commons CSV that are deprecated now, and
 takes their builders.
+
+== One set of helpers
+
+The code had three libraries for the same small things: `isEmpty` came from Commons and from Spring, `isNullOrEmpty` from Guava. Now there is one
+order: first the JDK, then Apache Commons.
+
+[cols="1,1"]
+|===
+| before | now
+
+| `Lists.newArrayList()`, `Sets.newHashSet()`, `Maps.newHashMap()` | `new ArrayList<>()`, `new HashSet<>()`, `new HashMap<>()`
+| `ImmutableList.of`, `ImmutableSet.of`, `ImmutableMap.of` | `List.of`, `Set.of`, `Map.of`
+| `Maps.newConcurrentMap()` | `new ConcurrentHashMap<>()`
+| `checkNotNull` | `Objects.requireNonNull`
+| `Strings.isNullOrEmpty` | `StringUtils.isEmpty` of Commons Lang
+| `HashMultimap` | `HashSetValuedHashMap` of Commons Collections
+| `CollectionUtils` and `StringUtils` of Spring | the same names of Commons
+|===
+
+Nothing used what only Guava can do, so it is no longer in `build.gradle`. `MultiValueMap` of Spring stays, because its web classes ask for it.
+Checkstyle has the rule `IllegalImport` for this, so the others do not come back.
+
+Two things are different in the JDK. `Set.of` and `Map.of` have no fixed order, and they do not accept the same element twice: one test
+gave the type `DEBIT` two times and failed, and has an `EnumSet` now. `List.of` with one array
+makes a list of its elements, not a list with the array. There the test uses `singletonList`.
 
 == What stays old
 

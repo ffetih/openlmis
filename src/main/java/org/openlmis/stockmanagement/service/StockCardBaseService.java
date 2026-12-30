@@ -17,7 +17,7 @@ package org.openlmis.stockmanagement.service;
 
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
-import static org.springframework.util.CollectionUtils.isEmpty;
+import static org.apache.commons.collections4.CollectionUtils.isEmpty;
 
 import java.util.List;
 import org.openlmis.stockmanagement.domain.card.StockCard;

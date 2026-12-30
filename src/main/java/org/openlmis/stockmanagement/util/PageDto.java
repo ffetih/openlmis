@@ -15,7 +15,7 @@
 
 package org.openlmis.stockmanagement.util;
 
-import static com.google.common.base.Preconditions.checkNotNull;
+import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -65,9 +65,9 @@ public final class PageDto<T> implements Page<T> {
    */
   public PageDto(Page<T> page) {
     this(
-        checkNotNull(page).isLast(), page.isFirst(), page.getTotalPages(),
+        requireNonNull(page).isLast(), page.isFirst(), page.getTotalPages(),
         page.getTotalElements(), page.getSize(), page.getNumber(),
-        page.getNumberOfElements(), page.getSort(), checkNotNull(page.getContent())
+        page.getNumberOfElements(), page.getSort(), requireNonNull(page.getContent())
     );
   }
 
@@ -100,7 +100,7 @@ public final class PageDto<T> implements Page<T> {
 
   @Override
   public <S> Page<S> map(Function<? super T, ? extends S> converter) {
-    checkNotNull(converter);
+    requireNonNull(converter);
 
     List<S> result = content.stream().map(converter).collect(Collectors.toList());
     Pageable pageable = PageRequest.of(number, size, sort);

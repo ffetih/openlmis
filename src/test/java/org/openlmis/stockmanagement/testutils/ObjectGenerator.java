@@ -22,8 +22,6 @@ import static java.util.UUID.randomUUID;
 import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
 import static org.springframework.util.NumberUtils.parseNumber;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import java.beans.PropertyDescriptor;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -33,6 +31,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import org.apache.commons.collections4.MultiValuedMap;
+import org.apache.commons.collections4.multimap.HashSetValuedHashMap;
 import org.assertj.core.util.Lists;
 import org.openlmis.stockmanagement.dto.ObjectReferenceDto;
 import org.springframework.beans.BeanUtils;
@@ -41,7 +41,8 @@ import org.springframework.beans.BeanUtils;
  * The <strong>ObjectGenerator</strong> will create a random object for the given type.
  */
 public final class ObjectGenerator {
-  private static Multimap<Class<?>, Object> REFERENCES = HashMultimap.create();
+  private static final MultiValuedMap<Class<?>, Object> REFERENCES =
+      new HashSetValuedHashMap<>();
   private static final Random RANDOM = new Random();
 
   private ObjectGenerator() {

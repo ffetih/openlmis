@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.web.stockcardsummariesv2;
 
-import static com.google.common.collect.Sets.newHashSet;
 import static java.util.Arrays.asList;
 import static java.util.UUID.randomUUID;
 import static java.util.stream.Collectors.toList;
@@ -28,6 +27,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
@@ -121,7 +121,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable1.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard3a, orderable3),
             new CanFulfillForMeEntryDtoDataBuilder()
@@ -133,7 +133,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable2.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard1, orderable1))
     );
@@ -143,7 +143,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable3.getId())
             .build(),
-        newHashSet(new CanFulfillForMeEntryDtoDataBuilder()
+        Set.of(new CanFulfillForMeEntryDtoDataBuilder()
             .buildWithStockCardAndOrderable(stockCard3a, orderable3))
     );
 
@@ -167,7 +167,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable1.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard3a, orderable3),
             new CanFulfillForMeEntryDtoDataBuilder()
@@ -181,7 +181,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable2.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard1, orderable1))
     );
@@ -191,7 +191,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable3.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard3a, orderable3),
             new CanFulfillForMeEntryDtoDataBuilder()
@@ -218,7 +218,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable2.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard1, orderable1))
     );
@@ -228,7 +228,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable3.getId())
             .build(),
-        newHashSet(
+        Set.of(
             new CanFulfillForMeEntryDtoDataBuilder()
                 .buildWithStockCardAndOrderable(stockCard3a, orderable3),
             new CanFulfillForMeEntryDtoDataBuilder()
@@ -284,7 +284,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable3.getId())
             .build(),
-        newHashSet(new CanFulfillForMeEntryDtoDataBuilder()
+        Set.of(new CanFulfillForMeEntryDtoDataBuilder()
             .buildWithStockCardAndOrderable(stockCard3a, orderable3))
     );
 
@@ -307,7 +307,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable3.getId())
             .build(),
-        newHashSet(new CanFulfillForMeEntryDtoDataBuilder()
+        Set.of(new CanFulfillForMeEntryDtoDataBuilder()
             .buildWithStockCardAndOrderable(stockCard3a, orderable3))
     );
 
@@ -316,7 +316,7 @@ public class StockCardSummariesV2DtoBuilderTest {
             .withPath(ORDERABLES)
             .withId(orderable4.getId())
             .build(),
-        newHashSet()
+        Set.of()
     );
 
     assertEquals(2, result.size());

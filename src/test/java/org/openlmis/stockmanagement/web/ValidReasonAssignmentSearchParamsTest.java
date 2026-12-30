@@ -24,8 +24,8 @@ import static org.openlmis.stockmanagement.web.ValidReasonAssignmentSearchParams
 import static org.openlmis.stockmanagement.web.ValidReasonAssignmentSearchParams.REASON;
 import static org.openlmis.stockmanagement.web.ValidReasonAssignmentSearchParams.REASON_TYPE;
 
-import com.google.common.collect.Sets;
 import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.Test;
 import org.openlmis.stockmanagement.domain.reason.ReasonType;
@@ -113,7 +113,7 @@ public class ValidReasonAssignmentSearchParamsTest {
 
     Collection<ReasonType> reasonTypes = params.getReasonType();
 
-    assertEquals(Sets.newHashSet(ReasonType.fromString(CREDIT), ReasonType.fromString(DEBIT)),
+    assertEquals(Set.of(ReasonType.fromString(CREDIT), ReasonType.fromString(DEBIT)),
         reasonTypes);
   }
 
