@@ -26,6 +26,7 @@
 ** xref:libraries.adoc[11. The older libraries]
 ** xref:postgres-18.adoc[12. PostgreSQL 18]
 ** xref:clean-db.adoc[13a. Delete only on request]
+** xref:review.adoc[13b. What a review found]
 ** xref:rest-client.adoc[13c. RestTemplate to RestClient]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
