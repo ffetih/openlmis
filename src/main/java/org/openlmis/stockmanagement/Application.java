@@ -18,7 +18,6 @@ package org.openlmis.stockmanagement;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.util.Locale;
-import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.callback.Callback;
 import org.openlmis.stockmanagement.i18n.ExposedMessageSourceImpl;
 import org.slf4j.Logger;
@@ -87,17 +86,16 @@ public class Application {
   }
 
   /**
-   * Configures the Flyway migration strategy to clean the DB before migration first.  This is used
-   * as the default unless the Spring Profile "production" is active.
+   * Configures the Flyway migration strategy to clean the DB before migration first.  This happens
+   * only with the Spring Profile "clean-db", and never together with "production".
    *
    * @return the clean-migrate strategy
    */
   @Bean
-  @Profile("!production")
+  @Profile("clean-db & !production")
   public FlywayMigrationStrategy cleanMigrationStrategy() {
     return flyway -> {
-      LOGGER.info("Using clean-migrate flyway strategy -- production profile not active");
-      Flyway.configure().callbacks(flywayCallback());
+      LOGGER.warn("The profile clean-db is active: deleting all data of this service");
       flyway.clean();
       flyway.migrate();
     };

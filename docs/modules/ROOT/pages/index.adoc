@@ -34,6 +34,8 @@ This site is the history of that work: for every step what changed, why, and wha
 | 10c | xref:reports-here.adoc[Print the reports here, without the report service] | done
 | 11 | xref:libraries.adoc[The older libraries: Guava, Commons IO, Commons CSV] | done
 | 12 | PostgreSQL 17 to 18, with an image of our own | planned
+| 13a | xref:clean-db.adoc[Delete the database only when somebody asks] | done
+| 13b | xref:review.adoc[What a review found] | started
 |===
 
 == The way of working

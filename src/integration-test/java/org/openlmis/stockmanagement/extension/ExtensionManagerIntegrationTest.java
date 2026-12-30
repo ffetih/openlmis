@@ -31,7 +31,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test-run")
+@ActiveProfiles({"test-run", "clean-db"})
 @SuppressWarnings("PMD.UnusedLocalVariable")
 public class ExtensionManagerIntegrationTest {
 

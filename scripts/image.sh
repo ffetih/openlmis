@@ -29,11 +29,15 @@ check() {
   [ "$code" = "$2" ] || { echo "  expected $2"; failed=1; }
 }
 
+count() { $compose exec -T db psql -U postgres -d open_lmis -Atc "select count(*) from stockmanagement.stock_cards"; }
+
+# the first start loads the demo data, the second one has no profile and must not touch them
+profiles=demo-data,clean-db
 # run.sh starts the jar in another way when there is a folder for extensions
 for extensions in "" "mkdir -p extensions;"; do
   echo "== ${extensions:-java -jar}"
   docker rm -f sm >/dev/null 2>&1
-  $compose run -d --name sm -p 18080:8080 stockmanagement sh -c "$extensions exec sh /run.sh" || exit 1
+  $compose run -d --name sm -p 18080:8080 -e spring_profiles_active=$profiles stockmanagement sh -c "$extensions exec sh /run.sh" || exit 1
   # Tomcat answers a moment before the service is ready, so ask for that
   for _ in $(seq 60); do curl -sf -o /dev/null localhost:18080/actuator/health/readiness && break; sleep 2; done
 
@@ -44,6 +48,12 @@ for extensions in "" "mkdir -p extensions;"; do
   check actuator/health/liveness 200
   check actuator/health/readiness 200
   check actuator/prometheus 200
+
+  cards=$(count)
+  echo "$cards stock cards with the profiles: ${profiles:-none}"
+  [ "${cards:-0}" -gt 0 ] && [ "$cards" = "${before:-$cards}" ] || { echo "  expected ${before:-some}"; failed=1; }
+  before=$cards
+  profiles=
 
   # 143 is the answer of Java to a polite stop, 137 is a kill after ten seconds
   docker stop sm >/dev/null

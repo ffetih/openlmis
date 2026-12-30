@@ -30,7 +30,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
 @TestPropertySource(locations = {"classpath:application.properties", "classpath:test.properties"})
-@ActiveProfiles("test-run")
+@ActiveProfiles({"test-run", "clean-db"})
 @DirtiesContext
 public abstract class BaseIntegrationTest {
 

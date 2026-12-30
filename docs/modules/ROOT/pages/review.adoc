@@ -1,0 +1,25 @@
+= Step 13b: What a review found
+
+After step 11 the code was read once more from the beginning. Most of this is older than the modernization. The order is by damage, not by size.
+
+[cols="3,3,1"]
+|===
+| What | Then | State
+
+| Every start deletes the database without the profile `production` | xref:clean-db.adoc[only with `clean-db`] | done
+| An organization cannot be updated when its name stays the same: two UUIDs are compared with `!=` | `equals` | next
+| The same `!=` for the draft of a physical inventory. It works only because Hibernate keeps the same object | `equals` | next
+| `xlsx` is sent with the type of a PDF, and so is `XLS` | the right type | next
+| One failed connection stops the emails to everybody else | catch it for each receiver | next
+| Checkstyle does not see a static import of the helpers of Spring | a prefix in the rule | next
+| Calls to other services wait forever | timeouts, with `RestClient` | planned
+| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | planned
+| The email about a stockout can leave before the commit | after the commit | planned
+| A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
+| One call for each lot and each facility | one call for all | planned
+| The reports are compiled again for each request | keep them | planned
+| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions, Dependabot | planned
+| Lists of permissions are in the log | `DEBUG` | planned
+| With more than one pod every pod sends the emails about expiry | a lock, before `replicas: 2` | later
+| Virtual threads | after the transactions, or they all wait for the database | later
+|===
