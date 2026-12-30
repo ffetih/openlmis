@@ -10,6 +10,9 @@ labels:
 
 # the start of the commit id, see .github/workflows/build.yml
 images:
+  # see .github/workflows/postgres.yml
+  - name: ghcr.io/ffetih/openlmis-postgres
+    newTag: "18-a5a51850"
   - name: ghcr.io/ffetih/openlmis-stockmanagement
     newTag: "a5a51850"
 
@@ -30,6 +33,3 @@ configMapGenerator:
   - name: stockmanagement-files
     files:
       - logback.xml
-  - name: postgres-init
-    files:
-      - init.sql

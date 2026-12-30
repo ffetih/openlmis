@@ -27,15 +27,9 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:17
+          image: ghcr.io/ffetih/openlmis-postgres
           ports:
             - containerPort: 5432
-          env:
-            - name: POSTGRES_DB
-              value: open_lmis
-            # a folder of its own, because the root of a volume may hold other files
-            - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
           # POSTGRES_USER and POSTGRES_PASSWORD
           envFrom:
             - secretRef:
@@ -51,14 +45,9 @@ spec:
             limits:
               memory: 512Mi
           volumeMounts:
+            # the image uses the folder 18/docker in it, and pgdata is the old database, version 17
             - name: data
-              mountPath: /var/lib/postgresql/data
-            - name: init
-              mountPath: /docker-entrypoint-initdb.d
-      volumes:
-        - name: init
-          configMap:
-            name: postgres-init
+              mountPath: /var/lib/postgresql
   volumeClaimTemplates:
     - metadata:
         name: data
