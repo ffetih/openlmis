@@ -25,6 +25,7 @@ import org.openlmis.stockmanagement.exception.JasperReportViewException;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.openlmis.stockmanagement.service.RequestHeaders;
 import org.openlmis.stockmanagement.util.RequestHelper;
+import org.openlmis.stockmanagement.util.RestTemplates;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,7 +35,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestOperations;
-import org.springframework.web.client.RestTemplate;
 
 /**
  * The Report service delegates the jasper report filling and generation to the report module.
@@ -49,7 +49,7 @@ public class ReportService {
 
   private final AuthService authService;
 
-  private final RestOperations restTemplate = new RestTemplate();
+  private final RestOperations restTemplate = RestTemplates.create();
 
   /**
    * Generate report byte [ ].

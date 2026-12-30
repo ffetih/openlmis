@@ -25,7 +25,6 @@ import static org.openlmis.stockmanagement.web.utils.WireMockResponses.MOCK_CHEC
 import static org.openlmis.stockmanagement.web.utils.WireMockResponses.MOCK_TOKEN_REQUEST_RESPONSE;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import guru.nidi.ramltester.RamlDefinition;
 import guru.nidi.ramltester.RamlLoaders;
@@ -33,6 +32,7 @@ import guru.nidi.ramltester.restassured3.RestAssuredClient;
 import io.restassured.RestAssured;
 import io.restassured.config.ObjectMapperConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.mapper.ObjectMapperType;
 import jakarta.annotation.PostConstruct;
 import java.util.UUID;
 import org.junit.Rule;
@@ -50,6 +50,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
+import tools.jackson.databind.ObjectMapper;
 
 
 @RunWith(SpringRunner.class)
@@ -101,7 +102,8 @@ public abstract class BaseWebIntegrationTest {
     RestAssured.baseURI = BASE_URL;
     RestAssured.port = serverPort;
     RestAssured.config = RestAssuredConfig.config().objectMapperConfig(
-        new ObjectMapperConfig().jackson2ObjectMapperFactory((clazz, charset) -> objectMapper)
+        new ObjectMapperConfig(ObjectMapperType.JACKSON_3)
+            .jackson3ObjectMapperFactory((clazz, charset) -> objectMapper)
     );
     RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
 

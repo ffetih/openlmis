@@ -17,23 +17,22 @@ package org.openlmis.stockmanagement.util;
 
 import static org.junit.Assert.assertEquals;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.io.IOException;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import org.junit.Test;
 import org.springframework.data.domain.Sort;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 public class CustomSortDeserializerTest {
 
-  private ObjectMapper mapper = new ObjectMapper();
+  private JsonMapper mapper = new JsonMapper();
 
   @Test
-  public void shouldDeserializeArraySort() throws IOException {
-    ObjectMapper mapper = new ObjectMapper();
+  public void shouldDeserializeArraySort() {
+    JsonMapper mapper = new JsonMapper();
 
     ObjectNode order = mapper.createObjectNode();
     order.put("direction", "DESC");
@@ -54,7 +53,7 @@ public class CustomSortDeserializerTest {
     assertEquals(Sort.Direction.DESC, sort.getOrderFor("startDate").getDirection());
   }
 
-  private Sort deserialize(String json) throws IOException {
+  private Sort deserialize(String json) {
     TestObject testObject = mapper.readValue(json, TestObject.class);
     return testObject.getSort();
   }

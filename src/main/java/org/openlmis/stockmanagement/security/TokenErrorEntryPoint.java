@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -28,6 +27,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.server.resource.BearerTokenError;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tells the client in the response body why a token was refused. Spring Security would do that
@@ -35,7 +35,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
  */
 public class TokenErrorEntryPoint implements AuthenticationEntryPoint {
 
-  private final ObjectMapper objectMapper = new ObjectMapper();
+  private final JsonMapper jsonMapper = new JsonMapper();
 
   @Override
   public void commence(HttpServletRequest request, HttpServletResponse response,
@@ -52,7 +52,7 @@ public class TokenErrorEntryPoint implements AuthenticationEntryPoint {
         error.getErrorCode(), error.getDescription()));
     response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-    objectMapper.writeValue(response.getOutputStream(), body);
+    jsonMapper.writeValue(response.getOutputStream(), body);
   }
 
   private BearerTokenError toError(AuthenticationException exception) {

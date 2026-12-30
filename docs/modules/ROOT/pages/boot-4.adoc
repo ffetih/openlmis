@@ -1,0 +1,74 @@
+= Step 7e: Spring Boot 3.5 to 4.2
+
+With Spring Boot 4.2.1 come Spring Framework 7.1, Spring Security 7.2, Hibernate 7.4 and Jackson 3.1. Steps 7c and 7d took the larger
+part of the work away. xref:boot-3-and-4.adoc[The comparison] has the full list of differences, this page has what happened here.
+
+Why 4.2 and not 4.1? Both have the same Hibernate. And 4.2 is the version that gets updates for longer.
+
+== What changed?
+
+[cols="2,3"]
+|===
+| What | How
+
+| Starters
+| `web` is `webmvc`, the resource server got `security` in its name, and Flyway has a starter now. With `flyway-core` alone no migration
+would run.
+
+| Jackson
+| Ten classes with another package, and two with another base class: `ValueSerializer` and `ValueDeserializer`. Their methods throw no
+checked exception any more, so some `try` and `catch` are gone.
+
+| Two classes of Spring Boot
+| `FlywayMigrationStrategy` and `HibernatePropertiesCustomizer` are in the module of their technology.
+
+| `new ResponseEntity<>(null, NO_CONTENT)`
+| `new ResponseEntity<>(NO_CONTENT)`. `HttpHeaders` is no longer a `MultiValueMap`, so there are two constructors that take `null`, and
+the compiler cannot choose.
+
+| REST Assured
+| Spring Boot no longer names a version. 6.3.0 is the line for Jackson 3 and Groovy 5.
+
+| `@Mock` in tests with `SpringRunner`
+| `MockitoAnnotations.openMocks(this)` in three tests. Spring Boot 3 did that for every test, version 4 does not.
+|===
+
+Nothing changed in the classes that use Spring Framework and Spring Security. All 1042 tests are there, and four new ones.
+
+== The two silent ones
+
+=== The error messages would be empty
+
+[source,properties]
+----
+server.error.include-message=always       # before
+spring.web.error.include-message=always   # after
+----
+
+Spring Boot does not complain about the old name. It ignores it, and the default is to hide the message. A client would get an error
+without a reason. This setting was a silent change once before, in xref:boot-2.7.adoc[step 3].
+
+=== null for a boolean
+
+[source,json]
+----
+{ "lotCode": "A1", "active": null }
+----
+
+Jackson 2 reads this as `false`. Jackson 3 refuses it. Nobody knows whether another service or a client sends such a thing, because it
+always worked.
+
+This project changes versions and not behaviour, so it keeps the old way:
+
+[source,properties]
+----
+spring.jackson.use-jackson2-defaults=true
+----
+
+That is for the API of this service. The calls to the other services use a `RestTemplate`, and that one does not know the settings of
+Spring Boot. So there is a small class, `RestTemplates`, that creates all of them with the same rules.
+
+This is Jackson 3 with the habits of Jackson 2, and not Jackson 2. The bridge `spring-boot-jackson2` would be something else, and
+is gone in Spring Boot 4.3.
+
+`JsonFormatIntegrationTest` and `RestTemplatesTest` hold this now: null, unknown fields and dates. No test did that before.

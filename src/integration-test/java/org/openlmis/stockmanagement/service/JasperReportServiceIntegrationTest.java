@@ -47,6 +47,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
+import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
@@ -100,6 +101,7 @@ public class JasperReportServiceIntegrationTest {
 
   @Before
   public void setUp() throws IOException {
+    MockitoAnnotations.openMocks(this);
     out = new ObjectOutputStream(bos);
   }
 

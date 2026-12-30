@@ -113,7 +113,7 @@ public class ValidReasonAssignmentController {
     }
     reasonAssignmentRepository.deleteById(assignmentId);
 
-    return new ResponseEntity<>(null, NO_CONTENT);
+    return new ResponseEntity<>(NO_CONTENT);
   }
 
   /**

@@ -35,6 +35,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.openlmis.stockmanagement.BaseIntegrationTest;
 import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.openlmis.stockmanagement.domain.event.StockEventLineItem;
@@ -120,6 +121,7 @@ public class StockEventProcessorIntegrationTest extends BaseIntegrationTest {
 
   @Before
   public void setUp() throws Exception {
+    MockitoAnnotations.openMocks(this);
     cardSize = stockCardRepository.count();
     eventSize = stockEventsRepository.count();
     lineItemSize = lineItemRepository.count();

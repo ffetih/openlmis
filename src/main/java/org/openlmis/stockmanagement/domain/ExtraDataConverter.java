@@ -15,24 +15,23 @@
 
 package org.openlmis.stockmanagement.domain;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.AttributeConverter;
 import jakarta.validation.constraints.NotNull;
-import java.io.IOException;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 public class ExtraDataConverter implements AttributeConverter<Map<String, String>, String> {
 
-  private static final ObjectMapper objectMapper = new ObjectMapper();
+  private static final JsonMapper objectMapper = new JsonMapper();
 
   @Override
   @NotNull
   public String convertToDatabaseColumn(Map<String, String> extraData) {
     try {
       return objectMapper.writeValueAsString(extraData);
-    } catch (JsonProcessingException ex) {
+    } catch (JacksonException ex) {
       throw new IllegalStateException(ex);
     }
   }
@@ -47,7 +46,7 @@ public class ExtraDataConverter implements AttributeConverter<Map<String, String
         };
         return objectMapper.readValue(databaseDataAsJsonString, typeRef);
       }
-    } catch (IOException ex) {
+    } catch (JacksonException ex) {
       throw new IllegalStateException(ex);
     }
   }

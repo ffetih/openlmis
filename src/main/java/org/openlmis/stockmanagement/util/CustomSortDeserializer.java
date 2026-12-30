@@ -15,25 +15,22 @@
 
 package org.openlmis.stockmanagement.util;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import java.io.IOException;
 import org.springframework.data.domain.Sort;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-public class CustomSortDeserializer extends JsonDeserializer<Sort> {
+public class CustomSortDeserializer extends ValueDeserializer<Sort> {
 
   @Override
-  public Sort deserialize(JsonParser parser, DeserializationContext context)
-      throws IOException {
-    ArrayNode node = parser.getCodec().readTree(parser);
+  public Sort deserialize(JsonParser parser, DeserializationContext context) {
+    JsonNode node = context.readTree(parser);
     Sort.Order[] orders = new Sort.Order[node.size()];
     int index = 0;
     for (JsonNode obj : node) {
-      orders[index] =  new Sort.Order(Sort.Direction.valueOf(obj.get("direction").asText()),
-          obj.get("property").asText());
+      orders[index] =  new Sort.Order(Sort.Direction.valueOf(obj.get("direction").asString()),
+          obj.get("property").asString());
       index++;
     }
     return Sort.by(orders);

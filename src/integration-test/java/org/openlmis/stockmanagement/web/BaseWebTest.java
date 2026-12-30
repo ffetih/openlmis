@@ -22,9 +22,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.openlmis.stockmanagement.web.utils.WireMockResponses.MOCK_TOKEN_REQUEST_RESPONSE;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import guru.nidi.ramltester.RamlDefinition;
 import guru.nidi.ramltester.RamlLoaders;
@@ -32,6 +29,7 @@ import guru.nidi.ramltester.restassured3.RestAssuredClient;
 import io.restassured.RestAssured;
 import io.restassured.config.ObjectMapperConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.mapper.ObjectMapperType;
 import jakarta.annotation.PostConstruct;
 import java.util.UUID;
 import org.junit.Before;
@@ -50,6 +48,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.filter.UrlHandlerFilter;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -116,7 +116,8 @@ public abstract class BaseWebTest extends BaseIntegrationTest {
     RestAssured.baseURI = BASE_URL;
     RestAssured.port = serverPort;
     RestAssured.config = RestAssuredConfig.config().objectMapperConfig(
-        new ObjectMapperConfig().jackson2ObjectMapperFactory((clazz, charset) -> objectMapper)
+        new ObjectMapperConfig(ObjectMapperType.JACKSON_3)
+            .jackson3ObjectMapperFactory((clazz, charset) -> objectMapper)
     );
     RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
 
@@ -139,10 +140,8 @@ public abstract class BaseWebTest extends BaseIntegrationTest {
     return "Bearer " + UUID.randomUUID().toString();
   }
 
-  protected String objectToJsonString(Object obj) throws JsonProcessingException {
-    ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule());
-    return mapper.writeValueAsString(obj);
+  protected String objectToJsonString(Object obj) {
+    return new JsonMapper().writeValueAsString(obj);
   }
 
   protected void mockExternalAuthorization() {

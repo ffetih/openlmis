@@ -1,0 +1,51 @@
+/*
+ * This program is part of the OpenLMIS logistics management information system platform software.
+ * Copyright © 2017 VillageReach
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms
+ * of the GNU Affero General Public License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Affero General Public License for more details. You should have received a copy of
+ * the GNU Affero General Public License along with this program. If not, see
+ * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org.
+ */
+
+package org.openlmis.stockmanagement.util;
+
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Creates the clients for the other services of OpenLMIS.
+ */
+public final class RestTemplates {
+
+  // Jackson 3 refuses null for a boolean or an int. The other services were never checked for that.
+  private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults()
+      .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+      .disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
+      .build();
+
+  private RestTemplates() {
+    throw new UnsupportedOperationException();
+  }
+
+  /**
+   * Creates a client that reads and writes JSON in the way of Jackson 2.
+   *
+   * @return a new client
+   */
+  public static RestTemplate create() {
+    RestTemplate restTemplate = new RestTemplate();
+    restTemplate.getMessageConverters().replaceAll(converter ->
+        converter instanceof JacksonJsonHttpMessageConverter
+            ? new JacksonJsonHttpMessageConverter(MAPPER) : converter);
+    return restTemplate;
+  }
+}

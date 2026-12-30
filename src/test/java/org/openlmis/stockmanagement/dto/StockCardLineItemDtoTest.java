@@ -20,9 +20,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.Test;
 import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.openlmis.stockmanagement.domain.event.EventOrigin;
@@ -31,6 +28,8 @@ import org.openlmis.stockmanagement.domain.physicalinventory.PhysicalInventoryLi
 import org.openlmis.stockmanagement.testutils.StockCardLineItemDataBuilder;
 import org.openlmis.stockmanagement.testutils.StockCardLineItemReasonDataBuilder;
 import org.openlmis.stockmanagement.testutils.StockEventDataBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 public class StockCardLineItemDtoTest {
 
@@ -68,11 +67,10 @@ public class StockCardLineItemDtoTest {
         .build();
     lineItem.setStockAdjustments(singletonList(adjustment));
 
-    String json = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
+    String json = new JsonMapper()
         .writeValueAsString(StockCardLineItemDto.createFrom(lineItem));
 
-    JsonNode adjustments = new ObjectMapper().readTree(json).get("stockAdjustments");
+    JsonNode adjustments = new JsonMapper().readTree(json).get("stockAdjustments");
     assertThat(adjustments.size(), is(1));
 
     JsonNode serialized = adjustments.get(0);

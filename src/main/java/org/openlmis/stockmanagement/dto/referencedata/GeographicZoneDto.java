@@ -15,7 +15,6 @@
 
 package org.openlmis.stockmanagement.dto.referencedata;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -23,6 +22,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.openlmis.stockmanagement.dto.BaseDto;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @Getter
 @Setter

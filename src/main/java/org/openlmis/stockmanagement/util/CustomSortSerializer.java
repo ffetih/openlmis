@@ -15,33 +15,19 @@
 
 package org.openlmis.stockmanagement.util;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
-import org.springframework.boot.jackson.JsonComponent;
+import org.springframework.boot.jackson.JacksonComponent;
 import org.springframework.data.domain.Sort;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-@JsonComponent
-public class CustomSortSerializer extends JsonSerializer<Sort> {
-
-  private static final XLogger XLOGGER = XLoggerFactory.getXLogger(CustomSortSerializer.class);
+@JacksonComponent
+public class CustomSortSerializer extends ValueSerializer<Sort> {
 
   @Override
-  public void serialize(Sort value, JsonGenerator gen, SerializerProvider serializers)
-      throws IOException {
+  public void serialize(Sort value, JsonGenerator gen, SerializationContext context) {
     gen.writeStartArray();
-
-    value.iterator().forEachRemaining(v -> {
-      try {
-        gen.writeObject(v);
-      } catch (IOException e) {
-        XLOGGER.warn("Could not serialize sort", e);
-      }
-    });
-
+    value.forEach(order -> context.writeValue(gen, order));
     gen.writeEndArray();
   }
 

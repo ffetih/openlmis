@@ -12,5 +12,6 @@
 ** xref:java-25.adoc[7b. Java 25]
 ** xref:boot-4-prepare.adoc[7c. Get ready for Spring Boot 4]
 ** xref:postgres-17.adoc[7d. PostgreSQL 17]
+** xref:boot-4.adoc[7e. Spring Boot 4]
 * xref:boot-3-and-4.adoc[Spring Boot 3.5 and 4 compared]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]

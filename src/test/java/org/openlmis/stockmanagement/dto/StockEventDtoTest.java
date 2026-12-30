@@ -24,8 +24,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 import org.junit.Test;
@@ -36,6 +34,7 @@ import org.openlmis.stockmanagement.testutils.StockEventLineItemDtoDataBuilder;
 import org.openlmis.stockmanagement.util.LazyList;
 import org.openlmis.stockmanagement.util.LazyResource;
 import org.openlmis.stockmanagement.util.StockEventProcessContext;
+import tools.jackson.databind.json.JsonMapper;
 
 public class StockEventDtoTest {
 
@@ -134,10 +133,9 @@ public class StockEventDtoTest {
     StockEventDto event = new StockEventDtoDataBuilder().build();
     event.setContext(context);
 
-    String json = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
+    String json = new JsonMapper()
         .writeValueAsString(event);
 
-    assertThat(new ObjectMapper().readTree(json).has("context"), is(false));
+    assertThat(new JsonMapper().readTree(json).has("context"), is(false));
   }
 }

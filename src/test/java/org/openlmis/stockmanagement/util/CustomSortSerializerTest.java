@@ -18,20 +18,19 @@ package org.openlmis.stockmanagement.util;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.assertThat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import org.junit.Test;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.json.JsonMapper;
 
 public class CustomSortSerializerTest {
 
-  private ObjectMapper mapper = new ObjectMapper();
+  private JsonMapper mapper = new JsonMapper();
 
   @Test
-  public void serializeShouldSerializeSort() throws JsonProcessingException {
+  public void serializeShouldSerializeSort() {
     TestObject testObject = new TestObject(Sort.by(Direction.DESC, "startDate"));
     String json = mapper.writeValueAsString(testObject);
 

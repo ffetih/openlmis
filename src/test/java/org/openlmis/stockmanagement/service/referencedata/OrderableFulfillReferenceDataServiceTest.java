@@ -21,9 +21,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
 import java.net.URI;
 import java.util.Collections;
 import java.util.HashMap;
@@ -44,6 +41,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.TypeFactory;
 
 @RunWith(MockitoJUnitRunner.class)
 public class OrderableFulfillReferenceDataServiceTest {
@@ -64,9 +65,7 @@ public class OrderableFulfillReferenceDataServiceTest {
 
   @Before
   public void setUp() {
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.findAndRegisterModules();
-    TypeFactory factory = mapper.getTypeFactory();
+    TypeFactory factory = new JsonMapper().getTypeFactory();
 
     when(objectMapper.getTypeFactory()).thenReturn(factory);
     when(authService.obtainAccessToken()).thenReturn("token");

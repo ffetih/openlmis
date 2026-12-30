@@ -20,6 +20,7 @@ import static org.openlmis.stockmanagement.util.RequestHelper.createUri;
 import java.util.Base64;
 import java.util.Map;
 import org.openlmis.stockmanagement.util.RequestParameters;
+import org.openlmis.stockmanagement.util.RestTemplates;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -29,7 +30,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestOperations;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 public class AuthService {
@@ -44,7 +44,7 @@ public class AuthService {
   @Value("${auth.server.authorizationUrl}")
   private String authorizationUrl;
 
-  private RestOperations restTemplate = new RestTemplate();
+  private RestOperations restTemplate = RestTemplates.create();
 
   /**
    * Retrieves access token from the auth service.

@@ -15,9 +15,6 @@
 
 package org.openlmis.stockmanagement.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.MapType;
-import com.fasterxml.jackson.databind.type.TypeFactory;
 import java.lang.reflect.Array;
 import java.net.URI;
 import java.util.ArrayList;
@@ -39,6 +36,7 @@ import org.openlmis.stockmanagement.util.Merger;
 import org.openlmis.stockmanagement.util.PageDto;
 import org.openlmis.stockmanagement.util.RequestHelper;
 import org.openlmis.stockmanagement.util.RequestParameters;
+import org.openlmis.stockmanagement.util.RestTemplates;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +49,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestOperations;
-import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.type.MapType;
+import tools.jackson.databind.type.TypeFactory;
 
 @SuppressWarnings("PMD.TooManyMethods")
 public abstract class BaseCommunicationService<T> {
@@ -66,7 +66,7 @@ public abstract class BaseCommunicationService<T> {
   @Value("${request.maxUrlLength}")
   private int maxUrlLength;
 
-  private RestOperations restTemplate = new RestTemplate();
+  private RestOperations restTemplate = RestTemplates.create();
 
   protected abstract String getServiceUrl();
 

@@ -37,6 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.openlmis.stockmanagement.BaseIntegrationTest;
 import org.openlmis.stockmanagement.domain.card.StockCard;
 import org.openlmis.stockmanagement.domain.event.EventOrigin;
@@ -134,6 +135,7 @@ public class StockEventCancelServiceIntegrationTest extends BaseIntegrationTest 
 
   @Before
   public void setUp() {
+    MockitoAnnotations.openMocks(this);
     node = new Node();
     node.setReferenceId(UUID.randomUUID());
     node.setRefDataFacility(false);

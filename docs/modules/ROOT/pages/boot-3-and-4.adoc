@@ -17,11 +17,11 @@ The versions are Spring Boot 3.5.16 and 4.2.1, with Spring Framework 7.1, Spring
 
 | Jackson 3 refuses `null` for `int`, `boolean` and so on. Jackson 2 made it 0 or `false`.
 | Send a request with `"active": null`. Before 200, now an error.
-| *Yes.* Several DTOs have primitive fields, also those for the answers of other services.
+| *Yes.* Several DTOs have primitive fields. `use-jackson2-defaults` keeps the old way.
 
 | Jackson 3 sorts the fields of a JSON object by name.
 | Compare the text of an answer before and after. Clients that read JSON properly do not care.
-| *Yes*, all answers.
+| Not with `use-jackson2-defaults`
 
 | Jackson 3 writes enums with `toString()` and not with `name()`.
 | Look for enums with their own `toString()`.
@@ -31,9 +31,13 @@ The versions are Spring Boot 3.5.16 and 4.2.1, with Spring Framework 7.1, Spring
 | Look for "version" and "not supported" in the log of the start.
 | Done in 7d, it was PostgreSQL 12.
 
-| Names of settings changed. Spring Boot ignores a name that it does not know.
+| `server.error.include-message` is now `spring.web.error.include-message`. Without it the answers have no error message.
+| Send a wrong request and read the answer.
+| *Yes*
+
+| More names of settings changed. Spring Boot ignores a name that it does not know.
 | Add `spring-boot-properties-migrator` for one start and read the log. Then remove it again.
-| To check. FTGO lost its traces this way, see below.
+| Only the one above. FTGO lost its traces this way, see below.
 
 | A CORS preflight request is no longer refused when there is no CORS configuration.
 | `curl -X OPTIONS` with the headers `Origin` and `Access-Control-Request-Method`.
@@ -72,6 +76,10 @@ small module for each technology, and *without the module the library is there b
 | `@SpringBootTest` brings `MockMvc` and `TestRestTemplate`
 | Needs `@AutoConfigureMockMvc` or `@AutoConfigureTestRestTemplate`
 | No, the tests build their own `MockMvc`.
+
+| Spring Boot fills the `@Mock` fields of every test
+| It does not. `MockitoAnnotations.openMocks(this)` or a runner of Mockito has to do it, or the fields are null.
+| *Yes*, three tests
 
 | REST Assured has its version from Spring Boot
 | It is no longer in the list. The build has to name a version.
@@ -133,8 +141,8 @@ the block can throw one.
 | Done in step 6
 
 | `HttpHeaders` is a `MultiValueMap`
-| It is not any more.
-| To check
+| It is not any more. `new ResponseEntity<>(null, status)` does not compile, because two constructors fit.
+| *Yes*, one place
 |===
 
 == Still there, but not for long
