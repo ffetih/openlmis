@@ -57,8 +57,7 @@ public class Application {
    */
   @Bean
   public LocaleResolver localeResolver() {
-    CookieLocaleResolver lr = new CookieLocaleResolver();
-    lr.setCookieName("lang");
+    CookieLocaleResolver lr = new CookieLocaleResolver("lang");
     lr.setDefaultLocale(locale);
     return lr;
   }

@@ -19,10 +19,12 @@ import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.reason.ValidReasonAssignment;
 import org.openlmis.stockmanagement.repository.custom.ValidReasonAssignmentRepositoryCustom;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface ValidReasonAssignmentRepository extends
+    CrudRepository<ValidReasonAssignment, UUID>,
     PagingAndSortingRepository<ValidReasonAssignment, UUID>, ValidReasonAssignmentRepositoryCustom {
 
   List<ValidReasonAssignment> findByProgramIdAndFacilityTypeId(

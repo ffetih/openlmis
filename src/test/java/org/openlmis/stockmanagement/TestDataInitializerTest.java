@@ -16,6 +16,7 @@
 package org.openlmis.stockmanagement;
 
 import static org.mockito.Mockito.verify;
+import static org.openlmis.stockmanagement.TestDataInitializer.CALCULATED_STOCKS_ON_HAND_TABLE;
 import static org.openlmis.stockmanagement.TestDataInitializer.NODES_TABLE;
 import static org.openlmis.stockmanagement.TestDataInitializer.ORGANIZATIONS_TABLE;
 import static org.openlmis.stockmanagement.TestDataInitializer.PHYSICAL_INVENTORIES_TABLE;
@@ -65,6 +66,9 @@ public class TestDataInitializerTest {
   private Resource stockCardLineItemsResource;
 
   @Mock
+  private Resource calculatedStocksOnHandResource;
+
+  @Mock
   private Resource stockCardsResource;
 
   @Mock
@@ -111,6 +115,8 @@ public class TestDataInitializerTest {
     verify(loader).insertToDbFromCsv(STOCK_EVENT_LINE_ITEMS_TABLE, stockEventLineItemsResource);
     verify(loader).insertToDbFromCsv(STOCK_CARDS_TABLE, stockCardsResource);
     verify(loader).insertToDbFromCsv(STOCK_CARD_LINE_ITEMS_TABLE, stockCardLineItemsResource);
+    verify(loader).insertToDbFromCsv(
+        CALCULATED_STOCKS_ON_HAND_TABLE, calculatedStocksOnHandResource);
     verify(loader).insertToDbFromCsv(PHYSICAL_INVENTORIES_TABLE, physicalInventoriesResource);
     verify(loader).insertToDbFromCsv(
         PHYSICAL_INVENTORY_LINE_ITEMS_TABLE, physicalInventoryLineItemsResource);

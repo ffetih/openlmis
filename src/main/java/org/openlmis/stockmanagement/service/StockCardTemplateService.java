@@ -21,11 +21,11 @@ import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_FACILITY_TYPE_
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_PROGRAM_ID_MISSING;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_STOCK_CARD_FIELD_DUPLICATED;
 
+import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.transaction.Transactional;
 import org.openlmis.stockmanagement.domain.template.AvailableStockCardFields;
 import org.openlmis.stockmanagement.domain.template.AvailableStockCardLineItemFields;
 import org.openlmis.stockmanagement.domain.template.StockCardTemplate;
@@ -39,7 +39,7 @@ import org.openlmis.stockmanagement.repository.StockCardTemplatesRepository;
 import org.openlmis.stockmanagement.service.referencedata.ProgramFacilityTypeExistenceService;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
 /**
@@ -147,13 +147,13 @@ public class StockCardTemplateService {
   }
 
   private <F, T> List<T> convertAllFieldsToDto(
-      PagingAndSortingRepository<F, UUID> repo, Function<F, T> converter) {
+      CrudRepository<F, UUID> repo, Function<F, T> converter) {
     return findAllFieldsFrom(repo)
         .map(converter)
         .collect(toList());
   }
 
-  private <F> Stream<F> findAllFieldsFrom(PagingAndSortingRepository<F, UUID> repo) {
+  private <F> Stream<F> findAllFieldsFrom(CrudRepository<F, UUID> repo) {
     return stream(repo.findAll().spliterator(), false);
   }
 

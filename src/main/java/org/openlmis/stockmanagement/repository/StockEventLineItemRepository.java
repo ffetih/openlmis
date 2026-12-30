@@ -19,10 +19,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.event.StockEventLineItem;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
 public interface StockEventLineItemRepository
-    extends PagingAndSortingRepository<StockEventLineItem, UUID> {
+    extends CrudRepository<StockEventLineItem, UUID>,
+    PagingAndSortingRepository<StockEventLineItem, UUID> {
 
   /**
    * Returns the cancellation line items that reverse any of the given original line items. Used to

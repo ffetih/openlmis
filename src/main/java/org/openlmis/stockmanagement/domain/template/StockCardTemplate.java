@@ -15,19 +15,18 @@
 
 package org.openlmis.stockmanagement.domain.template;
 
-import static javax.persistence.CascadeType.ALL;
+import static jakarta.persistence.CascadeType.ALL;
 import static org.hibernate.annotations.LazyCollectionOption.FALSE;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
 import lombok.Data;
 import org.hibernate.annotations.LazyCollection;
-import org.hibernate.annotations.Type;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
 @Entity
@@ -36,11 +35,9 @@ import org.openlmis.stockmanagement.domain.BaseEntity;
 public class StockCardTemplate extends BaseEntity {
 
   @Column(nullable = false)
-  @Type(type = PG_UUID)
   private UUID programId;
 
   @Column(nullable = false)
-  @Type(type = PG_UUID)
   private UUID facilityTypeId;
 
   @LazyCollection(FALSE)

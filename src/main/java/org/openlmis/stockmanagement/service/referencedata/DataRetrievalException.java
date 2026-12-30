@@ -16,7 +16,7 @@
 package org.openlmis.stockmanagement.service.referencedata;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.HttpStatusCodeException;
 
 /**
@@ -29,7 +29,7 @@ public class DataRetrievalException extends RuntimeException {
   private final String resource;
 
   @Getter
-  private final HttpStatus status;
+  private final HttpStatusCode status;
 
   @Getter
   private final String response;
@@ -51,7 +51,7 @@ public class DataRetrievalException extends RuntimeException {
    * @param status   the http status that was returned
    * @param response the response from referencedata service
    */
-  public DataRetrievalException(String resource, HttpStatus status, String response) {
+  public DataRetrievalException(String resource, HttpStatusCode status, String response) {
     super(String.format("Unable to retrieve %s. Error code: %d, response message: %s",
         resource, status.value(), response));
     this.resource = resource;

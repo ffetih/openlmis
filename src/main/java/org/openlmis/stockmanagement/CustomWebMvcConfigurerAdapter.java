@@ -16,19 +16,20 @@
 package org.openlmis.stockmanagement;
 
 import java.util.concurrent.TimeUnit;
-
 import org.openlmis.stockmanagement.interceptor.MvcInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.util.pattern.PathPatternParser;
 
 @Configuration
-public class CustomWebMvcConfigurerAdapter extends WebMvcConfigurerAdapter {
+public class CustomWebMvcConfigurerAdapter implements WebMvcConfigurer {
 
   @Value("${service.url}")
   private String serviceUrl;
@@ -36,13 +37,20 @@ public class CustomWebMvcConfigurerAdapter extends WebMvcConfigurerAdapter {
   @Autowired
   private MvcInterceptor mvcInterceptor;
 
+  // Spring 6 no longer takes /api/organizations/ for /api/organizations, but a client may use it
+  @Override
+  public void configurePathMatch(PathMatchConfigurer configurer) {
+    PathPatternParser parser = new PathPatternParser();
+    parser.setMatchOptionalTrailingSeparator(true);
+    configurer.setPatternParser(parser);
+  }
+
   @Override
   public void addViewControllers(ViewControllerRegistry registry) {
     registry.addViewController("/stockmanagement/docs")
             .setViewName("redirect:" + serviceUrl + "/stockmanagement/docs/");
     registry.addViewController("/stockmanagement/docs/")
             .setViewName("forward:/stockmanagement/docs/index.html");
-    super.addViewControllers(registry);
   }
 
   @Override
@@ -50,7 +58,6 @@ public class CustomWebMvcConfigurerAdapter extends WebMvcConfigurerAdapter {
     registry.addResourceHandler("/stockmanagement/webjars/**")
             .addResourceLocations("classpath:/META-INF/resources/webjars/")
             .setCacheControl(CacheControl.maxAge(7, TimeUnit.DAYS));
-    super.addResourceHandlers(registry);
   }
 
   @Override

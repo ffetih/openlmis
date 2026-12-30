@@ -15,8 +15,8 @@
 
 package org.openlmis.stockmanagement.security;
 
+import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
-import javax.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -59,28 +59,27 @@ public class ResourceServerSecurityConfiguration {
         new ProviderManager(tokenAuthenticationProvider);
     AuthenticationEntryPoint entryPoint = new TokenErrorEntryPoint();
 
-    http.oauth2ResourceServer()
-        .authenticationManagerResolver(request -> authenticationManager)
-        .bearerTokenResolver(new AccessTokenResolver())
-        .authenticationEntryPoint(entryPoint);
-    http.exceptionHandling().authenticationEntryPoint(entryPoint);
-    http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-    http.csrf().disable();
-
     http
-        .authorizeRequests()
-        // or the client gets 401 in place of the error, because the token is not checked again
-        .requestMatchers(request -> request.getDispatcherType() == DispatcherType.ERROR)
-        .permitAll()
-        .antMatchers(
-            "/actuator/health",
-            "/actuator/prometheus",
-            "/stockmanagement",
-            "/webjars/**",
-            "/stockmanagement/webjars/**",
-            "/stockmanagement/docs/**"
-        ).permitAll()
-        .anyRequest().fullyAuthenticated();
+        .oauth2ResourceServer(server -> server
+            .authenticationManagerResolver(request -> authenticationManager)
+            .bearerTokenResolver(new AccessTokenResolver())
+            .authenticationEntryPoint(entryPoint))
+        .exceptionHandling(errors -> errors.authenticationEntryPoint(entryPoint))
+        .sessionManagement(session -> session
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .csrf(csrf -> csrf.disable())
+        .authorizeHttpRequests(requests -> requests
+            // or the client gets 401 in place of the error, because the token is not checked again
+            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+            .requestMatchers(
+                "/actuator/health",
+                "/actuator/prometheus",
+                "/stockmanagement",
+                "/webjars/**",
+                "/stockmanagement/webjars/**",
+                "/stockmanagement/docs/**"
+            ).permitAll()
+            .anyRequest().fullyAuthenticated());
 
     return http.build();
   }

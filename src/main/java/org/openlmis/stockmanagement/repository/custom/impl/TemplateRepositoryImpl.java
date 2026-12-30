@@ -15,8 +15,8 @@
 
 package org.openlmis.stockmanagement.repository.custom.impl;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.repository.custom.TemplateRepositoryCustom;
 

@@ -17,11 +17,11 @@ package org.openlmis.stockmanagement.service;
 
 import static org.openlmis.stockmanagement.dto.PhysicalInventoryDto.fromEventDto;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.sql.PreparedStatement;
 import java.util.List;
 import java.util.UUID;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Session;
 import org.openlmis.stockmanagement.domain.event.StockEvent;

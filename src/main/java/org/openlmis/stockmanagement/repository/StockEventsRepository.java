@@ -22,10 +22,12 @@ import org.openlmis.stockmanagement.domain.event.StockEvent;
 import org.openlmis.stockmanagement.repository.custom.StockEventLineItemAggregate;
 import org.openlmis.stockmanagement.repository.custom.StockEventsRepositoryCustom;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface StockEventsRepository extends
+    CrudRepository<StockEvent, UUID>,
     PagingAndSortingRepository<StockEvent, UUID>, StockEventsRepositoryCustom {
 
   /**

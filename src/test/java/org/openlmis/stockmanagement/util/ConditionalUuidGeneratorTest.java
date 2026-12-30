@@ -16,71 +16,38 @@
 package org.openlmis.stockmanagement.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.Serializable;
 import java.util.UUID;
-import org.hibernate.engine.spi.SessionImplementor;
-import org.hibernate.id.UUIDGenerationStrategy;
-import org.hibernate.type.descriptor.java.UUIDTypeDescriptor;
-import org.junit.Before;
+import org.hibernate.engine.spi.SharedSessionContractImplementor;
+import org.hibernate.generator.EventType;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
 import org.openlmis.stockmanagement.domain.BaseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
 
-@RunWith(MockitoJUnitRunner.class)
 public class ConditionalUuidGeneratorTest {
 
-  @Mock
-  private SessionImplementor session;
-
-  @Mock
-  private UUIDTypeDescriptor.ValueTransformer valueTransformer;
-
-  @Mock
-  private UUIDGenerationStrategy strategy;
-
-  @Mock
-  private BaseEntity entity;
-
-  private ConditionalUuidGenerator generator;
-
-  @Before
-  public void setUp() {
-    generator = new ConditionalUuidGenerator();
-    ReflectionTestUtils.setField(generator, "strategy", strategy);
-    ReflectionTestUtils.setField(generator, "valueTransformer", valueTransformer);
-  }
+  private final SharedSessionContractImplementor session =
+      mock(SharedSessionContractImplementor.class);
+  private final BaseEntity entity = mock(BaseEntity.class);
+  private final ConditionalUuidGenerator generator = new ConditionalUuidGenerator();
 
   @Test
   public void shouldReturnExistingId() {
     UUID expected = UUID.randomUUID();
-
     when(entity.getId()).thenReturn(expected);
-    Serializable actual = generator.generate(session, entity);
 
-    assertThat(actual)
-        .isInstanceOf(UUID.class)
-        .isEqualTo(expected);
+    assertThat(generate()).isEqualTo(expected);
   }
 
   @Test
   public void shouldGenerateNewId() {
-    UUID expected = UUID.randomUUID();
-
-    when(strategy.generateUUID(session)).thenReturn(expected);
-    when(valueTransformer.transform(any(UUID.class)))
-        .thenAnswer(args -> args.getArgument(0, UUID.class));
-
     when(entity.getId()).thenReturn(null);
-    Serializable actual = generator.generate(session, entity);
 
-    assertThat(actual)
-        .isInstanceOf(UUID.class)
-        .isEqualTo(expected);
+    assertThat(generate()).isInstanceOf(UUID.class).isNotEqualTo(generate());
+  }
+
+  private Object generate() {
+    return generator.generate(session, entity, null, EventType.INSERT);
   }
 }

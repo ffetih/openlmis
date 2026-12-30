@@ -18,7 +18,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 4 | xref:oauth2.adoc[The old Spring Security OAuth2 to the resource server of Spring Security] | done
 | 5a | xref:gradle-7.adoc[Gradle 6.9 to 7.6] | done
 | 5b | xref:java-17.adoc[Java 8 to 17] | done
-| 6 | Spring Boot 3.5, `javax` to `jakarta`, Hibernate 6 | planned
+| 6 | xref:boot-3.adoc[Spring Boot 3.5, `javax` to `jakarta`, Hibernate 6] | done
 | 7 | Java 25, Spring Boot 4.1, Hibernate 7 | planned
 | 8 | Jenkins to GitHub Actions | planned
 | 9 | Deployment with Argo CD, and Kubernetes in place of Consul | planned

@@ -18,11 +18,13 @@ package org.openlmis.stockmanagement.repository;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.repository.custom.TemplateRepositoryCustom;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface TemplateRepository
-    extends PagingAndSortingRepository<JasperTemplate, UUID>, TemplateRepositoryCustom {
+    extends CrudRepository<JasperTemplate, UUID>,
+    PagingAndSortingRepository<JasperTemplate, UUID>, TemplateRepositoryCustom {
 
   JasperTemplate findByName(@Param("name") String name);
 

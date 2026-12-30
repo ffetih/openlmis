@@ -17,8 +17,10 @@ package org.openlmis.stockmanagement.repository;
 
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.template.AvailableStockCardFields;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
 public interface AvailableStockCardFieldsRepository extends
+        CrudRepository<AvailableStockCardFields, UUID>,
         PagingAndSortingRepository<AvailableStockCardFields, UUID> {
 }

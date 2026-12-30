@@ -21,10 +21,12 @@ import java.util.UUID;
 import org.openlmis.stockmanagement.domain.reason.ReasonType;
 import org.openlmis.stockmanagement.domain.reason.StockCardLineItemReason;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface StockCardLineItemReasonRepository extends
+    CrudRepository<StockCardLineItemReason, UUID>,
     PagingAndSortingRepository<StockCardLineItemReason, UUID> {
   List<StockCardLineItemReason> findAll();
 

@@ -15,12 +15,11 @@
 
 package org.openlmis.stockmanagement.domain.sourcedestination;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.UUID;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
 import lombok.Data;
-import org.hibernate.annotations.Type;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
 
@@ -29,7 +28,6 @@ import org.openlmis.stockmanagement.domain.BaseEntity;
 @Table(name = "nodes", schema = "stockmanagement")
 public class Node extends BaseEntity {
   @Column(nullable = false)
-  @Type(type = PG_UUID)
   UUID referenceId;
 
   @Column(nullable = false)

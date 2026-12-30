@@ -15,25 +15,19 @@
 
 package org.openlmis.stockmanagement.domain;
 
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 import java.util.UUID;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Type;
+import org.openlmis.stockmanagement.util.ConditionalUuid;
 
 @MappedSuperclass
 public abstract class BaseEntity {
   protected static final String TEXT_COLUMN_DEFINITION = "text";
-  protected static final String PG_UUID = "pg-uuid";
 
   @Id
-  @GeneratedValue(generator = "uuid-gen")
-  @GenericGenerator(name = "uuid-gen",
-      strategy = "org.openlmis.stockmanagement.util.ConditionalUuidGenerator")
-  @Type(type = PG_UUID)
+  @ConditionalUuid
   @Getter
   @Setter
   private UUID id;

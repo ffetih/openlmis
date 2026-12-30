@@ -20,8 +20,8 @@ import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_EVENT_CANCELLATION_CONCURRENT_MODIFICATION;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_LINE_ITEM_REASON_TAGS_INVALID;
 
+import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
-import javax.persistence.PersistenceException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;

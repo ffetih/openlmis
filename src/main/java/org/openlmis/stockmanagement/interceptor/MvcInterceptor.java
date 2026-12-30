@@ -15,19 +15,19 @@
 
 package org.openlmis.stockmanagement.interceptor;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.i18n.MessageKeys;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 @Service
-public class MvcInterceptor extends HandlerInterceptorAdapter {
+public class MvcInterceptor implements HandlerInterceptor {
 
   private static final String SIZE_PARAM = "size";
   private static final String PAGE_PARAM = "page";

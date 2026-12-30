@@ -18,10 +18,9 @@ package org.openlmis.stockmanagement.interceptor;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;

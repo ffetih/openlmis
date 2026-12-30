@@ -18,10 +18,12 @@ package org.openlmis.stockmanagement.repository;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.sourcedestination.Organization;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface OrganizationRepository extends PagingAndSortingRepository<Organization, UUID> {
+public interface OrganizationRepository extends CrudRepository<Organization, UUID>,
+    PagingAndSortingRepository<Organization, UUID> {
   Organization findByName(@Param("name") String name);
 
   @Override

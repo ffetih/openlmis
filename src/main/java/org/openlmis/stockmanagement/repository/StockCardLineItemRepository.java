@@ -19,11 +19,13 @@ import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.card.StockCardLineItem;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface StockCardLineItemRepository
-    extends PagingAndSortingRepository<StockCardLineItem, UUID> {
+    extends CrudRepository<StockCardLineItem, UUID>,
+    PagingAndSortingRepository<StockCardLineItem, UUID> {
 
   /**
    * Returns the ids of the stock cards touched by the given origin event. Uses a scalar

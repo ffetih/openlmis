@@ -18,10 +18,10 @@ package org.openlmis.stockmanagement.errorhandling;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_EVENT_CANCELLATION_CONCURRENT_MODIFICATION;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_LINE_ITEM_REASON_TAGS_INVALID;
 
+import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.persistence.PersistenceException;
 import org.apache.commons.lang3.StringUtils;
 import org.openlmis.stockmanagement.dto.StockEventCancellationErrorDto;
 import org.openlmis.stockmanagement.dto.StockEventCancellationLineErrorDto;

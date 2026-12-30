@@ -19,10 +19,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.sourcedestination.Node;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
-public interface NodeRepository extends PagingAndSortingRepository<Node, UUID> {
+public interface NodeRepository extends CrudRepository<Node, UUID>,
+    PagingAndSortingRepository<Node, UUID> {
 
   Node findByReferenceId(@Param("referenceId") UUID referenceId);
 

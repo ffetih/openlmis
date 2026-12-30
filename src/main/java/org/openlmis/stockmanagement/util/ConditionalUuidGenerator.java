@@ -15,19 +15,34 @@
 
 package org.openlmis.stockmanagement.util;
 
-import java.io.Serializable;
+import java.util.EnumSet;
+import java.util.UUID;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
-import org.hibernate.id.UUIDGenerator;
+import org.hibernate.generator.BeforeExecutionGenerator;
+import org.hibernate.generator.EventType;
+import org.hibernate.generator.EventTypeSets;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
-public class ConditionalUuidGenerator extends UUIDGenerator {
+public class ConditionalUuidGenerator implements BeforeExecutionGenerator {
 
   @Override
-  public Serializable generate(SharedSessionContractImplementor session, Object object) {
-    if ((((BaseEntity) object).getId()) == null) {
-      return super.generate(session, object);
-    } else {
-      return ((BaseEntity) object).getId();
-    }
+  public Object generate(SharedSessionContractImplementor session, Object owner,
+                         Object currentValue, EventType eventType) {
+    UUID id = ((BaseEntity) owner).getId();
+    return id == null ? UUID.randomUUID() : id;
+  }
+
+  @Override
+  public EnumSet<EventType> getEventTypes() {
+    return EventTypeSets.INSERT_ONLY;
+  }
+
+  /**
+   * Without this Hibernate takes a new entity with an id for one that was deleted, and refuses to
+   * save it.
+   */
+  @Override
+  public boolean allowAssignedIdentifiers() {
+    return true;
   }
 }

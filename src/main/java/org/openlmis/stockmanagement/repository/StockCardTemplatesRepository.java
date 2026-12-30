@@ -17,10 +17,12 @@ package org.openlmis.stockmanagement.repository;
 
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.template.StockCardTemplate;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface StockCardTemplatesRepository extends
+        CrudRepository<StockCardTemplate, UUID>,
         PagingAndSortingRepository<StockCardTemplate, UUID> {
 
   StockCardTemplate findByProgramIdAndFacilityTypeId(

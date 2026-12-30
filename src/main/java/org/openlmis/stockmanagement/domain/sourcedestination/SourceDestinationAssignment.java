@@ -15,30 +15,26 @@
 
 package org.openlmis.stockmanagement.domain.sourcedestination;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import java.util.UUID;
-import javax.persistence.Column;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.MappedSuperclass;
 import lombok.Data;
-import org.hibernate.annotations.Type;
 import org.openlmis.stockmanagement.domain.BaseEntity;
 
 @MappedSuperclass
 @Data
 public class SourceDestinationAssignment extends BaseEntity {
   @Column(nullable = false)
-  @Type(type = PG_UUID)
   UUID programId;
 
   @Column(nullable = false)
-  @Type(type = PG_UUID)
   UUID facilityTypeId;
 
   @ManyToOne
   @JoinColumn(nullable = false)
   Node node;
   
-  @Type(type = PG_UUID)
   UUID geoLevelAffinityId;
 }

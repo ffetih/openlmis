@@ -18,12 +18,14 @@ package org.openlmis.stockmanagement.repository;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.event.DocumentNumberSequence;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface DocumentNumberSequenceRepository
-    extends PagingAndSortingRepository<DocumentNumberSequence, UUID> {
+    extends CrudRepository<DocumentNumberSequence, UUID>,
+    PagingAndSortingRepository<DocumentNumberSequence, UUID> {
 
   @Transactional
   @Query(value = "INSERT INTO stockmanagement.document_number_sequences "

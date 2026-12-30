@@ -23,7 +23,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.inject.Inject;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -47,6 +46,7 @@ import org.openlmis.stockmanagement.util.deferredloading.ReasonByNameDeferredLoa
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.profiler.Profiler;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -72,7 +72,7 @@ public class StockEventsAdapterBuilder {
    * @param lotReferenceDataService       the lot reference data service
    * @param reasonRepository              the reason repository
    */
-  @Inject
+  @Autowired
   public StockEventsAdapterBuilder(FacilityReferenceDataService facilityReferenceDataService,
       ProgramReferenceDataService programReferenceDataService,
       OrderableReferenceDataService orderableReferenceDataService,

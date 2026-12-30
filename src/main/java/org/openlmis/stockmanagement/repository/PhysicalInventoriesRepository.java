@@ -21,11 +21,13 @@ import java.util.List;
 import java.util.UUID;
 import org.openlmis.stockmanagement.domain.physicalinventory.PhysicalInventory;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface PhysicalInventoriesRepository
-    extends PagingAndSortingRepository<PhysicalInventory, UUID> {
+    extends CrudRepository<PhysicalInventory, UUID>,
+    PagingAndSortingRepository<PhysicalInventory, UUID> {
 
   String PROGRAM_ID = "programId";
   String FACILITY_ID = "facilityId";

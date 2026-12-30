@@ -17,9 +17,9 @@ package org.openlmis.stockmanagement.repository;
 
 import static org.junit.Assert.assertNotNull;
 
+import jakarta.transaction.Transactional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.transaction.Transactional;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;

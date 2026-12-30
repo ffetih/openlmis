@@ -1,0 +1,166 @@
+= Step 6: Spring Boot 2.7 to 3.5
+
+Three things have to change at the same time here: `javax` becomes `jakarta`, Hibernate goes from 5 to 6, and Spring Security
+from 5 to 6. So everything that could move before did move before.
+
+== First the tests
+
+Still on Spring Boot 2.7:
+
+* REST-assured 2.7 to 4.5. The old Groovy that step 3 had to keep for it is gone.
+* WireMock was in the jar of the application, although only the tests use it. Now it is not.
+* `AuthService` used a Base64 class that came along with some other library. Now it is the one of Java.
+
+== What breaks loudly
+
+`javax` to `jakarta` in about 55 files. `javax.sql` stays, because it belongs to Java and not to Jakarta EE. The rest is small:
+new names in Spring MVC, Spring Data and Spring Security. The compiler finds all of it.
+
+== What breaks silently
+
+[cols="1,2,2"]
+|===
+| Where | What is different | What I did
+
+| Hibernate 6.6
+| A new entity that has an id already is taken for a deleted one, and is refused.
+| See the next section.
+
+| Hibernate 6
+| Dates with a time zone are stored in another way.
+| `hibernate.timezone.default_storage=NORMALIZE`, the way of Hibernate 5.
+
+| Flyway 9
+| `clean()` is forbidden. The application calls it at every start that is not production.
+| `spring.flyway.clean-disabled=false`
+
+| Spring 6
+| `/api/organizations/` is no longer the same as `/api/organizations`.
+| Both still work. A client may use the first one.
+
+| Spring Boot 3.2
+| `PropertiesLauncher` is in another package. The start script needs it for extensions.
+| The script is now in this repository, `docker/run.sh`. No test covers it, so both ways to start were tried by hand in the real image.
+|===
+
+== An id does not say whether a row exists
+
+This is the most important part of the step. The application does two things with ids:
+
+. It saves new entities that have an id already.
+. It points to an existing row with an object that has nothing but the id:
+
+[source,java]
+----
+StockEvent event = new StockEvent();
+event.setId(savedEventId);
+builder.originEvent(event);
+----
+
+For Hibernate both look the same: an object with an id, and it does not know the object. Is it new, or is it in the database?
+
+[cols="2,1,1"]
+|===
+| | 1. Save a new one with an id | 2. Point to a row by its id
+
+| Hibernate 5
+| works
+| works
+
+| Hibernate 6.6, as it is
+| *refused*, "the row was deleted"
+| works
+
+| with `allowAssignedIdentifiers`
+| works
+| *refused*, "unsaved transient instance"
+
+| and with the interceptor
+| works
+| works
+|===
+
+`ConditionalUuidGenerator` says with `allowAssignedIdentifiers` that an id may be set by hand. That repairs the first case. But now
+Hibernate is not sure about the second one. It looks for the row, and the row is not there yet, because Hibernate writes it
+only at the end of the transaction.
+
+=== The interceptor
+
+An interceptor is a class that Hibernate asks before it decides something. Hibernate has a question here, "is this object new?",
+and the application knows the answer: whatever has an id is in the database.
+
+[source,java]
+----
+@Component // <1>
+public class ReferenceByIdInterceptor
+    implements Interceptor, HibernatePropertiesCustomizer { // <2>
+
+  @Override
+  public Boolean isTransient(Object entity) { // <3>
+    return entity instanceof BaseEntity && ((BaseEntity) entity).getId() != null
+        ? Boolean.FALSE  // <4>
+        : null;          // <5>
+  }
+
+  @Override
+  public void customize(Map<String, Object> hibernateProperties) {
+    hibernateProperties.put(AvailableSettings.INTERCEPTOR, this); // <6>
+  }
+}
+----
+<1> Spring creates it. Without this nobody would.
+<2> Two roles. `Interceptor` is from Hibernate and answers the question. `HibernatePropertiesCustomizer` is from Spring Boot and
+connects the two.
+<3> "Transient" is the word of Hibernate for "new, not in the database".
+<4> It has an id, so it is not new. Hibernate writes the id into the foreign key and does not look for the row.
+<5> No id, or not one of our entities: "I do not know, decide yourself". This is why the return type is `Boolean` and not `boolean`.
+<6> Spring Boot calls this before it starts Hibernate. Hibernate does not know the beans of Spring, so the interceptor has to be
+handed over.
+
+What happens when a stock card is saved:
+
+. The code makes a `StockEvent` with nothing but the id and gives it to the stock card.
+. Hibernate saves the stock card and finds the event. "Is it new?"
+. The interceptor says no.
+. Hibernate writes the stock card with the id of the event.
+
+The price: Hibernate no longer warns when the id is wrong. The foreign key in the database does.
+
+New entities that have an id already, the first case, still work. `save()` does a merge for them, and a merge that finds no row
+asks the generator and not the interceptor.
+
+=== Why not getReference
+
+Another way is `entityManager.getReference(StockEvent.class, id)`, which is what JPA has for this. It is cleaner, but the
+objects are built in the domain classes, which have no `EntityManager`. That would be a new design and not an upgrade.
+
+== What went wrong
+
+*137 of 1042 tests failed in the first run, for three reasons.* The code compiled at once and the application started. Counting the
+messages helped more than reading the tests:
+
+----
+grep -hoE '^ +[a-zA-Z0-9.]+(Exception|Error): .{0,200}' ../openlmis-test-all.log | sort | uniq -c | sort -rn
+----
+
+* 118 tests: the library that checks the API against the RAML file needs SnakeYAML 1. Spring Boot 3 brings version 2. The integration
+tests get the old one, the application keeps the new one.
+* About 18 tests: the references by id, see above. This was my own change, and without the tests it would have failed in
+production, when somebody saves a movement of stock.
+* 1 test: `TestDataInitializerTest` had a mock for every file but one, `calculatedStocksOnHandResource`. Mockito 4 left the field
+empty and said nothing, so nobody saw that this table was never checked. Mockito 5 refuses to guess. The test has the mock now,
+and checks the table too.
+
+The last one is easy to miss in other projects too. This is the whole repair:
+
+[source,java]
+----
+@Mock
+private Resource calculatedStocksOnHandResource; // <1>
+
+verify(loader).insertToDbFromCsv(
+    CALCULATED_STOCKS_ON_HAND_TABLE, calculatedStocksOnHandResource); // <2>
+----
+<1> The name has to be the name of the field in `TestDataInitializer`. There are 15 fields of the type `Resource`, and Mockito can
+tell them apart only by name.
+<2> The mock alone makes the test green. This line makes it check something.
