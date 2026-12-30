@@ -30,6 +30,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -68,6 +69,14 @@ public class PhysicalInventoryController {
 
   public static final String PRINT_PI = "Print PI";
   public static final String ID_PATH_VARIABLE = "/{id}";
+
+  private static final Map<String, MediaType> MEDIA_TYPES = Map.of(
+      "csv", new MediaType("text", "csv", StandardCharsets.UTF_8),
+      "html", new MediaType("text", "html", StandardCharsets.UTF_8),
+      "pdf", new MediaType("application", "pdf", StandardCharsets.UTF_8),
+      "xls", new MediaType("application", "vnd.ms-excel", StandardCharsets.UTF_8),
+      "xlsx", new MediaType("application",
+          "vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
 
   private final PhysicalInventoriesRepository repository;
   private final JasperReportService jasperReportService;
@@ -189,7 +198,8 @@ public class PhysicalInventoryController {
       @RequestParam(defaultValue = "en") String lang
   ) {
     checkPermission(id);
-    checkFormat(format.toLowerCase());
+    String fileType = format.toLowerCase(Locale.ENGLISH);
+    checkFormat(fileType);
 
     JasperTemplate printTemplate = templateService.getByName(PRINT_PI);
     if (printTemplate == null) {
@@ -197,29 +207,19 @@ public class PhysicalInventoryController {
           new Message(ERROR_REPORTING_TEMPLATE_NOT_FOUND_WITH_NAME, PRINT_PI));
     }
 
-    Map<String, Object> params = getParams(id, format, showInDoses);
+    Map<String, Object> params = getParams(id, fileType, showInDoses);
     params.put("lang", lang);
     byte[] bytes = reportService.generateReport(
         printTemplate,
         params
     );
 
-    MediaType mediaType;
-    if ("csv".equals(format)) {
-      mediaType = new MediaType("text", "csv", StandardCharsets.UTF_8);
-    } else if ("xls".equals(format)) {
-      mediaType = new MediaType("application", "vnd.ms-excel", StandardCharsets.UTF_8);
-    } else if ("html".equals(format)) {
-      mediaType = new MediaType("text", "html", StandardCharsets.UTF_8);
-    } else {
-      mediaType = new MediaType("application", "pdf", StandardCharsets.UTF_8);
-    }
     String fileName = printTemplate.getName().replaceAll("\\s+", "_");
 
     return ResponseEntity
         .ok()
-        .contentType(mediaType)
-        .header("Content-Disposition", "inline; filename=" + fileName + "." + format)
+        .contentType(MEDIA_TYPES.get(fileType))
+        .header("Content-Disposition", "inline; filename=" + fileName + "." + fileType)
         .body(bytes);
   }
 

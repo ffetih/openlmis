@@ -17,7 +17,9 @@ package org.openlmis.stockmanagement.service.notification;
 
 import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -40,6 +42,7 @@ import org.openlmis.stockmanagement.service.AuthService;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -86,6 +89,14 @@ public class NotificationServiceTest {
     assertTrue(
         EqualsBuilder.reflectionEquals(getNotificationRequest(user),
             captor.getValue().getBody()));
+  }
+
+  @Test
+  public void shouldNotThrowWhenServiceDoesNotAnswer() {
+    when(restTemplate.postForObject(any(URI.class), any(), eq(Object.class)))
+        .thenThrow(new ResourceAccessException("Connection refused"));
+
+    assertFalse(notificationService.notify(mock(UserDto.class), MAIL_SUBJECT, MAIL_CONTENT));
   }
 
   private NotificationDto getNotificationRequest(UserDto user) {

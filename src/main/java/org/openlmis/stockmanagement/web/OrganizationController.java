@@ -101,12 +101,12 @@ public class OrganizationController {
   private void checkIsValidUpdateModel(UUID id, Organization organization) {
     checkUpdateIdExists(id);
     checkRequiredFieldsExist(organization);
-    checkUpdateOrganizationDuplicate(organization);
+    checkUpdateOrganizationDuplicate(id, organization);
   }
 
-  private void checkUpdateOrganizationDuplicate(Organization organization) {
+  private void checkUpdateOrganizationDuplicate(UUID id, Organization organization) {
     Organization foundByName = organizationRepository.findByName(organization.getName());
-    if (foundByName != null && foundByName.getId() != organization.getId()) {
+    if (foundByName != null && !id.equals(foundByName.getId())) {
       throw new ValidationMessageException(
           new Message(ERROR_ORGANIZATION_UPDATE_CONTENT_DUPLICATE));
     }

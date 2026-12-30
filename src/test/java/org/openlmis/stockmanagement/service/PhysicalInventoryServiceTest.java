@@ -268,7 +268,8 @@ public class PhysicalInventoryServiceTest {
     PhysicalInventoryDto piDto = createInventoryDto(programId, facilityId);
 
     PhysicalInventory mock = mock(PhysicalInventory.class);
-    when(mock.getId()).thenReturn(piDto.getId());
+    // an equal id, and not the same object
+    when(mock.getId()).thenReturn(UUID.fromString(piDto.getId().toString()));
     when(physicalInventoryRepository
         .findByProgramIdAndFacilityIdAndIsDraft(programId, facilityId, true))
         .thenReturn(Collections.singletonList(mock));

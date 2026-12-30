@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 
 @Service
@@ -65,6 +66,10 @@ public class NotificationService {
           "Unable to send notification. Error code: {}, response message: {}",
           ex.getStatusCode(), ex.getResponseBodyAsString()
       );
+      return false;
+    } catch (RestClientException ex) {
+      // no answer at all, and the other receivers still have to get their emails
+      logger.error("Unable to send notification", ex);
       return false;
     }
     return true;

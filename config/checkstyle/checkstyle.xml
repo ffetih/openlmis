@@ -45,7 +45,9 @@
     <module name="AvoidStarImport"/>
     <!-- one set of helpers: first the JDK, then Apache Commons -->
     <module name="IllegalImport">
-      <property name="illegalPkgs" value="com.google.common, sun"/>
+      <!-- the classes are here too, because illegalClasses does not see a static import -->
+      <property name="illegalPkgs" value="com.google.common, sun,
+        org.springframework.util.CollectionUtils, org.springframework.util.StringUtils"/>
       <property name="illegalClasses" value="org.springframework.util.CollectionUtils,
         org.springframework.util.StringUtils"/>
     </module>

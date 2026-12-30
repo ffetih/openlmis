@@ -335,6 +335,32 @@ public class PhysicalInventoryControllerIntegrationTest extends BaseWebIntegrati
 
   @Test
   public void shouldPrintInventoryItem() {
+    assertEquals("application/pdf;charset=UTF-8", print("pdf"));
+  }
+
+  @Test
+  public void shouldPrintXlsxWithItsOwnType() {
+    assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        print("xlsx"));
+  }
+
+  @Test
+  public void shouldPrintFormatInUpperCase() {
+    assertEquals("application/vnd.ms-excel;charset=UTF-8", print("XLS"));
+  }
+
+  @Test
+  public void shouldPrintCsv() {
+    assertEquals("text/csv;charset=UTF-8", print("csv"));
+  }
+
+  @Test
+  public void shouldPrintHtml() {
+    assertEquals("text/html;charset=UTF-8", print("html"));
+  }
+
+  // only once in a test, because the client keeps the parameters of the request before
+  private String print(String format) {
     PhysicalInventory physicalInventory = generatePhysicalInventory()
         .toPhysicalInventoryForSubmit();
     JasperTemplate template = new JasperTemplate();
@@ -347,14 +373,16 @@ public class PhysicalInventoryControllerIntegrationTest extends BaseWebIntegrati
     when(reportService.generateReport(any(JasperTemplate.class), anyMap()))
         .thenReturn(new byte[1]);
 
-    restAssured.given()
+    return restAssured.given()
         .header(HttpHeaders.AUTHORIZATION, getTokenHeader())
         .pathParam("id", physicalInventory.getId())
-        .queryParam("format", "pdf")
+        .queryParam("format", format)
         .when()
         .get(ID_URL)
         .then()
-        .statusCode(200);
+        .statusCode(200)
+        .extract()
+        .contentType();
   }
 
   private PhysicalInventoryDto generatePhysicalInventory() {
