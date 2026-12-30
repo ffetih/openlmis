@@ -15,6 +15,7 @@
 
 package org.openlmis.stockmanagement.util;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
 import tools.jackson.databind.DeserializationFeature;
@@ -46,6 +47,9 @@ public final class RestTemplates {
     restTemplate.getMessageConverters().replaceAll(converter ->
         converter instanceof JacksonJsonHttpMessageConverter
             ? new JacksonJsonHttpMessageConverter(MAPPER) : converter);
+    // JasperReports brings Jackson for XML, and Spring would offer XML to the other services
+    restTemplate.getMessageConverters().removeIf(converter ->
+        converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
     return restTemplate;
   }
 }

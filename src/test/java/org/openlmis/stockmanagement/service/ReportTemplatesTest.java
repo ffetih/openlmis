@@ -176,7 +176,7 @@ public class ReportTemplatesTest {
       StringBuilder lines) {
     for (JRPrintElement element : elements) {
       int x = left + element.getX();
-      Color background = element.getModeValue() == ModeEnum.OPAQUE
+      Color background = element.getMode() == ModeEnum.OPAQUE
           ? element.getBackcolor() : behind;
       if (element instanceof JRPrintFrame) {
         describe(((JRPrintFrame) element).getElements(), x, background, lines);
@@ -184,7 +184,7 @@ public class ReportTemplatesTest {
         JRPrintText text = (JRPrintText) element;
         lines.append(String.format(Locale.ENGLISH, "x=%d width=%d %s %s %.0f%s%s | %s\n",
             x, text.getWidth(), text.getHorizontalTextAlign(), text.getFontName(),
-            text.getFontsize(), text.isBold() ? " bold" : "",
+            text.getFontSize(), text.isBold() ? " bold" : "",
             background == null ? "" : String.format(" #%06x", background.getRGB() & 0xffffff),
             text.getFullText()));
       }
