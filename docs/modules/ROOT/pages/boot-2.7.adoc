@@ -1,0 +1,78 @@
+= Step 3: Spring Boot 2.2 to 2.7
+
+Spring Boot goes from 2.2.2 to 2.7.18, the last version of the 2.x line that is free. Java stays at 8.
+All 1032 tests pass.
+
+== Why 2.7 and not 3 directly?
+
+Spring Boot 3 needs Java 17, `jakarta` instead of `javax`, and Hibernate 6, all at once. When a test breaks then, there are
+too many possible reasons. 2.7 still runs on Java 8, so this step has only one reason: Spring Boot.
+
+== First the tests, then the version
+
+Spring Boot 2.7 brings Mockito 4, and Mockito 4 removed old names. The new names already exist in the Mockito 3 of
+Spring Boot 2.2, so 63 test files could change first, with the old version still in place:
+
+[cols="1,1"]
+|===
+| Old | New
+
+| `org.mockito.Matchers` | `org.mockito.ArgumentMatchers`
+| `org.mockito.runners.MockitoJUnitRunner` | `org.mockito.junit.MockitoJUnitRunner`
+| `verifyZeroInteractions` | `verifyNoInteractions`
+| `anyListOf(X.class)` | `anyList()`
+|===
+
+After that the new version needed no change in any Java file, only in `build.gradle` and `application.properties`.
+
+== What breaks loudly
+
+These changes stop the build or the tests, so they are easy to find.
+
+* *Validation* no longer comes with the web starter, since 2.3. It has its own: `spring-boot-starter-validation`.
+* *Groovy.* The tests use REST-assured 2.7, which needs Groovy 2. Spring Boot 2.7 brings Groovy 3.
+`dependencyManagement` in `build.gradle` keeps 2.5 for this library. It is the same idea as `<dependencyManagement>` in Maven:
+the version of the project wins over the version of the Spring Boot BOM.
+
+== What breaks silently
+
+A changed default gives no error and no warning. The release notes are the only place to find it.
+
+[cols="1,2,2"]
+|===
+| Since | New default | What I did
+
+| 2.3
+| The error response no longer contains the message.
+| `server.error.include-message=always`, and the same for binding errors. A client may read it.
+
+| 2.5
+| The `jar` task makes a second file, `*-plain.jar`.
+| Turned off. The `Dockerfile` copies `build/libs/*.jar` to one file and fails when there are two. No test builds the
+image, so all tests would have been green.
+
+| 2.6
+| Circular dependencies between beans are forbidden.
+| Nothing. There are none here.
+|===
+
+== Why are circular dependencies forbidden?
+
+Bean A needs B, and B needs A. With constructors that is impossible: which one comes first? With field injection Spring
+could do it, by handing out A before it was finished. It worked, and it hid that the two classes are really one, or that a
+third one is missing. The check can be switched off with `spring.main.allow-circular-references`, but that only moves the
+problem.
+
+== What is still old
+
+`spring-security-oauth2-autoconfigure` is now 2.6.8, and there will be no newer line. The library behind it is at its end
+of life. It does not exist for Spring Boot 3, so it has to go before that. This is the next step.
+
+== What went wrong
+
+*The first run had 0 of 1032 tests.* It looked like a broken upgrade, but Gradle had never started: the container had no
+network for a moment and could not download it. The script deleted the Gradle cache together with the database before every
+run, so every run needed the network. Now it deletes only the database.
+
+The lesson: read where the log stops before you look for the reason in your change. A line with `org.gradle.wrapper` means
+that `build.gradle` was not even read.
