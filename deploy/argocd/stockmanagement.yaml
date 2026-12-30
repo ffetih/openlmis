@@ -1,0 +1,25 @@
+# Argo CD keeps the cluster equal to the folder deploy of this branch.
+# This file is applied once by hand, everything else comes from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: stockmanagement
+  namespace: argocd
+  annotations:
+    # the cluster fills in default values, for example in the disk of the database, and they are no difference
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ffetih/openlmis.git
+    targetRevision: modernize
+    path: deploy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openlmis
+  syncPolicy:
+    automated:
+      prune: true # gone from Git, gone from the cluster
+      selfHeal: true # changed by hand, changed back
+    syncOptions:
+      - ServerSideApply=true

@@ -27,7 +27,7 @@ This site is the history of that work: for every step what changed, why, and wha
 | 8 | xref:github-actions.adoc[Jenkins to GitHub Actions] | done
 | 9a | xref:consul.adoc[Without Consul] | done
 | 9b | xref:kubernetes.adoc[Kubernetes, with k3d] | done
-| 9c | Deployment with Argo CD | planned
+| 9c | xref:argocd.adoc[Deployment with Argo CD] | done
 | 9d | The folders of the project | planned
 |===
 
