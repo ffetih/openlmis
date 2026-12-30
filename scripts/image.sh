@@ -34,7 +34,8 @@ for extensions in "" "mkdir -p extensions;"; do
   echo "== ${extensions:-java -jar}"
   docker rm -f sm >/dev/null 2>&1
   $compose run -d --name sm -p 18080:8080 stockmanagement sh -c "$extensions exec sh /run.sh" || exit 1
-  for _ in $(seq 60); do curl -sf -o /dev/null localhost:18080/stockmanagement && break; sleep 2; done
+  # Tomcat answers a moment before the service is ready, so ask for that
+  for _ in $(seq 60); do curl -sf -o /dev/null localhost:18080/actuator/health/readiness && break; sleep 2; done
 
   check stockmanagement 200
   check api/reasonTypes 401

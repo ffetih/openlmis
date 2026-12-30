@@ -48,6 +48,17 @@ Kubernetes a pod starts again whenever it wants: a new version, a new node, too 
 Spring Boot 4 has them without any setting, at `/actuator/health/liveness` and `/readiness`. The security refused them with 401, because it knew
 only `/actuator/health`. Kubernetes has no token. It would have started the pod again and again, forever.
 
+The difference showed itself in the build, by accident. `scripts/image.sh` waited until `/stockmanagement` answered and then asked the probes:
+
+----
+200 stockmanagement
+200 actuator/health/liveness
+503 actuator/health/readiness
+----
+
+Tomcat was up, but the start was not finished. The script was too fast by a moment, and only on the machine of GitHub. Kubernetes would have
+waited, and this is what readiness is for. Now the script waits for it too.
+
 Neither of them asks the database. If the database is away for a minute, a new start of the service does not bring it back.
 
 == Small things that matter
