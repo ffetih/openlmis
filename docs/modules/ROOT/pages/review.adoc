@@ -17,9 +17,9 @@ After step 11 the code was read once more from the beginning. Most of this is ol
 | The email about a stockout can leave before the commit | after the commit | done
 | A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
 | One call for each lot and each facility | one call for all | done
-| The reports are compiled again for each request | keep them | planned
-| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions, Dependabot | planned
-| Lists of permissions are in the log | `DEBUG` | planned
+| The reports are compiled again for each request | keep them | done
+| Branches without a pull request are not built, and nobody watches the versions | GitHub Actions for all branches, Dependabot | done
+| Lists of permissions are in the log | `DEBUG` | done
 | With more than one pod every pod sends the emails about expiry | a lock, before `replicas: 2` | later
 | Virtual threads | after the transactions, or they all wait for the database | later
 |===
@@ -87,3 +87,16 @@ A stock event with 200 lots asked the reference data 200 times, once for each lo
 used it. The same was true for the facilities of a stock card: every line asked for its source and its destination, also when it was always the same one.
 
 A lot that does not exist is simply missing in the answer. Before, it was a `null` in the list.
+
+== Things around the code
+
+*Branches.* GitHub Actions built only `modernize`, so a branch was tested on one laptop. Now every branch is built. Only `modernize` pushes an image.
+
+*Versions.* This whole project exists because nobody looked for some years. Dependabot looks every month now. Small updates come together in one pull
+request, and the tests decide. Large ones come alone, because somebody has to read about them first.
+
+*The log.* The permissions of a user were written to the log at every request. That is a lot of text, and it does not belong there. It is `DEBUG` now.
+Three messages had no value in them, because they used `%s` or nothing where SLF4J wants `{}`.
+
+*Reports.* The reports in the jar were compiled again for every PDF. They cannot change while the service runs, so once is enough. Those from the
+database are still compiled each time, because somebody can upload a new one.

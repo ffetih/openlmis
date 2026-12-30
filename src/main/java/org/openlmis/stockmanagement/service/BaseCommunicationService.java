@@ -176,7 +176,7 @@ public abstract class BaseCommunicationService<T> {
   protected <P> ServiceResponse<List<P>> tryFindAll(String resourceUrl, Class<P[]> type,
       String etag) {
     String url = getServiceUrl() + getUrl() + resourceUrl;
-    logger.info("permissionStrings url: {}", url);
+    logger.debug("permissionStrings url: {}", url);
 
     try {
       ResponseEntity<P[]> response = runWithTokenRetry(() -> serviceClient.exchange(
@@ -184,7 +184,7 @@ public abstract class BaseCommunicationService<T> {
           HttpMethod.GET,
           RequestHelper.createEntity(null, createHeadersWithAuth().setIfNoneMatch(etag)),
           type));
-      logger.info("permissionStrings responseEntity: {}", response);
+      logger.debug("permissionStrings responseEntity: {}", response);
 
       if (response.getStatusCode() == HttpStatus.NOT_MODIFIED) {
         return new ServiceResponse<>(null, response.getHeaders(), false);

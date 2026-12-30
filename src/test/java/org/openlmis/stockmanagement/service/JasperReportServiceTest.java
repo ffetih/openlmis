@@ -17,6 +17,7 @@ package org.openlmis.stockmanagement.service;
 
 import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.spy;
@@ -350,5 +351,11 @@ public class JasperReportServiceTest {
     DecimalFormat decimalFormat = new DecimalFormat("", decimalFormatSymbols);
     decimalFormat.setGroupingSize(Integer.parseInt(GROUPING_SIZE));
     return decimalFormat;
+  }
+
+  @Test
+  public void shouldCompileReportOnlyOnce() {
+    assertSame(jasperReportService.getPhysicalInventoryLines(),
+        jasperReportService.getPhysicalInventoryLines());
   }
 }

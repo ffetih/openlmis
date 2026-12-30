@@ -309,11 +309,11 @@ public class StockCardService extends StockCardBaseService {
     Page<StockCard> page;
     if (!authentication.isClientOnly()) {
       UserDto user = authenticationHelper.getCurrentUser();
-      LOGGER.info("list of ids:" + ids);
+      LOGGER.debug("list of ids: {}", ids);
 
       PermissionStrings.Handler handler = permissionService.getPermissionStrings(user.getId());
       Set<PermissionStringDto> permissionStrings = handler.get();
-      LOGGER.info("list of permission strings:" + permissionStrings);
+      LOGGER.debug("list of permission strings: {}", permissionStrings);
 
       Set<UUID> facilityIds = new HashSet<>();
       Set<UUID> programIds = new HashSet<>();
@@ -326,8 +326,8 @@ public class StockCardService extends StockCardBaseService {
             facilityIds.add(permission.getFacilityId());
             programIds.add(permission.getProgramId());
           });
-      LOGGER.info("list of facility ids:" + facilityIds);
-      LOGGER.info("list of program ids:" + programIds);
+      LOGGER.debug("list of facility ids: {}", facilityIds);
+      LOGGER.debug("list of program ids: {}", programIds);
 
       if (isEmpty(ids)) {
         page = cardRepository.findByFacilityIdInAndProgramIdIn(facilityIds, programIds, pageable);
