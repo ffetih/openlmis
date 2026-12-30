@@ -1,0 +1,73 @@
+= Step 5b: Java 8 to 17
+
+The service is built, tested and run with Java 17. All 1042 tests pass, and the finished image starts and answers.
+Not one line of the application had to change for Java 17 itself.
+
+== First the tools, then Java
+
+As in the step before, the tools moved first, still on Java 8. When something breaks after that, the reason is Java.
+
+[cols="1,1,2"]
+|===
+| Tool | Version | Why
+
+| PMD | 5.4 to 6.55 | Version 5 does not know Java 17.
+| EqualsVerifier | 2.4 to 3.19 | It generates classes, and version 2 does not know the class files of Java 17. Version 3.19 is
+the last line for Java 8.
+|===
+
+PMD 6 found four new things in the code. Two were a real, small improvement (`append('|')` in place of `append("|")`). One
+class got the same exception as its neighbours. And PMD 6 also counts `throw` as a branch, so the limit for one method went from
+11 to 12.
+
+== Two images
+
+OpenLMIS has a build image and a base image, both with Java 8 and Node 14. Now the project has its own:
+
+* `docker/dev/Dockerfile` builds and tests.
+* `Dockerfile` is the service. It takes the start scripts out of the old base image, so only Java and Node are different:
+
+[source,dockerfile]
+----
+FROM eclipse-temurin:17-jre-alpine
+COPY --from=openlmis/service-base:7 /run.sh /wait-for-postgres.sh /
+----
+
+`docker-compose.builder.yml`, which Jenkins uses, still has the old image. It goes together with Jenkins.
+
+== Do the tests prove that the service starts?
+
+No. They run the classes and not the jar, and not in the image of the service. So this was tried by hand, with a real database:
+
+----
+GET /stockmanagement     200, and the version
+GET /api/reasonTypes     401, {"error":"unauthorized", ...}
+----
+
+The second line is the security of step 4, in the real image.
+
+== What went wrong
+
+*Four tests worked with an empty stream.* They used a Mockito spy around an `InputStream`:
+
+[source,java]
+----
+InputStream inputStream = spy(IOUtils.toInputStream("Col1,Col2\na,b"));
+----
+
+A spy is a copy: Mockito creates a new object and copies the fields. Since Java 17 nobody may look into the classes of the JDK,
+so the copy stayed empty, without an error. Two tests failed because they read the data.
+
+The other two stayed green, although they read nothing. They only checked that the stream is closed. Mockito found them, but only
+after the first two were repaired: "unnecessary stubbings", a `when(...)` that nobody called. Now they use a small class of
+their own that counts the calls of `close()`.
+
+The lesson: a green test after an upgrade can still have stopped testing. "Unnecessary stubbing" is a good hint, and
+the silent runner of Mockito would have hidden it.
+
+*What I expected to break did not.* JasperReports 6.5 compiles the reports with an old compiler of its own. It works.
+
+== For later
+
+The build prints warnings of Lombok: with `@Builder`, a default such as `= new ArrayList<>()` is ignored, and the field is null.
+This is not new and has nothing to do with Java 17, so it is not changed here.

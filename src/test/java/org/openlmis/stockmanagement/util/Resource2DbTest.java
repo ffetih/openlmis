@@ -19,11 +19,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
@@ -51,7 +51,7 @@ public class Resource2DbTest {
   public void updateDbFromSqlShouldCloseInputStream() throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = spy(IOUtils.toInputStream("some data"));
+    CountingInputStream inputStream = new CountingInputStream("some data");
     when(resource.getInputStream()).thenReturn(inputStream);
     when(template.batchUpdate(any(String.class))).thenReturn(new int[]{1});
 
@@ -59,7 +59,7 @@ public class Resource2DbTest {
     resource2Db.updateDbFromSql(resource);
 
     // then
-    verify(inputStream, times(1)).close();
+    assertEquals(1, inputStream.closed);
     assertFalse(resource.isOpen());
   }
 
@@ -67,7 +67,7 @@ public class Resource2DbTest {
   public void insertToDbFromCsvShouldCloseInputStream() throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = spy(IOUtils.toInputStream("some data"));
+    CountingInputStream inputStream = new CountingInputStream("some data");
     when(resource.getInputStream()).thenReturn(inputStream);
     when(template.batchUpdate(any(String.class), any(List.class))).thenReturn(new int[]{1});
 
@@ -75,7 +75,7 @@ public class Resource2DbTest {
     resource2Db.insertToDbFromCsv("sometable", resource);
 
     // then
-    verify(inputStream, times(1)).close();
+    assertEquals(1, inputStream.closed);
     assertFalse(resource.isOpen());
   }
 
@@ -83,7 +83,7 @@ public class Resource2DbTest {
   public void resourceCsvToBatchedPairShouldReturnListPair() throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = spy(IOUtils.toInputStream("Col1,Col2\na,b"));
+    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b");
     when(resource.getInputStream()).thenReturn(inputStream);
 
     // when
@@ -108,7 +108,7 @@ public class Resource2DbTest {
       throws IOException {
     // given
     Resource resource = mock(Resource.class);
-    InputStream inputStream = spy(IOUtils.toInputStream("Col1,Col2\na,b,c"));
+    InputStream inputStream = IOUtils.toInputStream("Col1,Col2\na,b,c");
     when(resource.getInputStream()).thenReturn(inputStream);
 
     // when
@@ -149,5 +149,20 @@ public class Resource2DbTest {
   @Test(expected = NullPointerException.class)
   public void insertToDbFromCsvWithNullResourceShouldThrowException() throws IOException {
     resource2Db.insertToDbFromCsv("test", null);
+  }
+
+  // not a spy, because Mockito cannot copy the fields of a JDK class since Java 17
+  private static class CountingInputStream extends ByteArrayInputStream {
+    private int closed;
+
+    CountingInputStream(String text) {
+      super(text.getBytes());
+    }
+
+    @Override
+    public void close() throws IOException {
+      closed++;
+      super.close();
+    }
   }
 }

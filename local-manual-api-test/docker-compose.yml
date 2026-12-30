@@ -23,7 +23,8 @@ services:
     depends_on: [consul]
 
   stockmanagement:
-    image: openlmis/dev:10
+    image: stockmanagement-dev
+    build: ../docker/dev
     ports:
       - "5005:5005"
       - "8080:8080"

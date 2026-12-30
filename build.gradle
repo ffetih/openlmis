@@ -20,8 +20,7 @@ group = serviceGroup
 version = serviceVersion
 description = serviceDescription
 project.ext.buildTime = java.time.Instant.now().toString() // for versioning
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+sourceCompatibility = 17
 
 repositories {
     mavenCentral()

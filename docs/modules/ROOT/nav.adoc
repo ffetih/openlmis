@@ -6,4 +6,5 @@
 ** xref:boot-2.7.adoc[3. Spring Boot 2.7]
 ** xref:oauth2.adoc[4. OAuth2]
 ** xref:gradle-7.adoc[5a. Gradle 7]
+** xref:java-17.adoc[5b. Java 17]
 * xref:gradle-for-maven-users.adoc[Gradle for Maven users]
