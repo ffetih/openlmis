@@ -35,3 +35,5 @@ takes their builders.
 
 The tools of the tests: WireMock 1.58 and the RAML tester. Their newer versions have other names and other methods, and nothing depends on them in the
 running service.
+
+All versions, also those that nobody writes down, are in xref:versions.adoc[Before and after].
