@@ -12,7 +12,7 @@ clean
 trap clean EXIT
 
 rm -f build/libs/*.jar
-docker compose run --rm -T --no-deps --build stockmanagement sh -c "
+docker compose run --rm -T --no-deps --build -e BUILD_NUMBER -e GIT_BRANCH stockmanagement sh -c "
   ./gradlew --no-daemon --project-cache-dir /tmp/gradle assemble; rc=\$?
   chown -R $(id -u):$(id -g) build node_modules; exit \$rc" || exit 1
 mkdir -p build/schema

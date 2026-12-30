@@ -1,0 +1,38 @@
+= Step 10a: Reports as source
+
+The report of the physical inventory lives in the database, because a country may upload its own. It was kept compiled: a Java object of
+JasperReports 6, written with `ObjectOutputStream`. Only JasperReports 6 can read it again.
+
+It is like frozen food that only one kitchen can open. The source, the `.jrxml` file, is the recipe. Every kitchen can cook from it.
+
+== What changed
+
+* An upload keeps the file as it came. It is still compiled once, but only to see if it is valid.
+* Printing compiles it. The other four reports have always been compiled for every print.
+* The download returns exactly the uploaded file. Before, JasperReports wrote it again from the object, and left a temporary file behind each time.
+* A migration turns what is already in the database into source.
+
+== A migration in Java
+
+SQL cannot open a Java object, so this one is a class, `ReportsAsSource`. For Flyway it is a migration like the others, with a version and a row in
+the history. Spring Boot finds it because it is a bean.
+
+It has to run *before* the update to JasperReports 7. Afterwards nobody can read the old objects, and a report that a country made itself would
+be lost. That is why this is a step of its own, on the old version:
+
+----
+version with 10a: reads the old object, writes the source
+version with JasperReports 7: reads only the source
+----
+
+An installation must not jump over the first one.
+
+== No way back for the data
+
+`git revert` brings back the old code, but not the old data. The version before this one expects a compiled report and finds a source, so it can not
+print the physical inventory until somebody uploads the file again. Everything else works.
+
+== Proof
+
+`ReportTemplatesTest` takes the compiled report out of the last SQL migration, turns it into source, compiles that and prints it. The result is the
+same as the recorded one, text for text. A second test starts the whole service and looks into the database.

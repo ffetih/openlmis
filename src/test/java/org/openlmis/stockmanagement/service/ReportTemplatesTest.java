@@ -17,10 +17,12 @@ package org.openlmis.stockmanagement.service;
 
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.awt.Color;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Timestamp;
@@ -31,10 +33,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JRException;
@@ -42,6 +47,7 @@ import net.sf.jasperreports.engine.JRPrintElement;
 import net.sf.jasperreports.engine.JRPrintFrame;
 import net.sf.jasperreports.engine.JRPrintPage;
 import net.sf.jasperreports.engine.JRPrintText;
+import net.sf.jasperreports.engine.JRRewindableDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
@@ -49,6 +55,8 @@ import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.engine.type.ModeEnum;
 import org.junit.Test;
+import org.openlmis.stockmanagement.migration.ReportsAsSource;
+import org.openlmis.stockmanagement.service.report.ReportCompiler;
 
 /**
  * Prints every template with fixed data and compares what is on the paper with a recorded file:
@@ -117,6 +125,25 @@ public class ReportTemplatesTest {
 
   @Test
   public void shouldPrintPhysicalInventory() throws JRException, IOException {
+    assertPrinted("physicalInventory", inventory(), inventoryParameters());
+  }
+
+  @Test
+  public void shouldPrintPhysicalInventoryOfTheDatabase() throws JRException, IOException {
+    String sql = new String(getClass().getResourceAsStream("/db/migration/20260924125637189"
+        + "__fix_physical_inventory_report_bold_and_borders.sql").readAllBytes(),
+        StandardCharsets.UTF_8);
+    Matcher compiled = Pattern.compile("decode\\('([0-9A-F]+)'").matcher(sql);
+    assertTrue(compiled.find());
+
+    byte[] source = ReportsAsSource.toSource(HexFormat.of().parseHex(compiled.group(1)));
+
+    assertPrinted("physicalInventory",
+        ReportCompiler.compileReport(source),
+        inventory(), inventoryParameters());
+  }
+
+  private JRDataSource inventory() {
     Map<String, Object> inventory = new HashMap<>();
     inventory.put("event_id", "1");
     inventory.put(FACILITY, FACILITY_NAME);
@@ -124,13 +151,16 @@ public class ReportTemplatesTest {
     inventory.put("occurreddate", DATE);
     inventory.put("processeddate", new Timestamp(0L));
     inventory.put("username", "srmanager");
+    return rows(inventory);
+  }
 
+  private Map<String, Object> inventoryParameters() throws JRException {
     Map<String, Object> params = parameters(true);
     params.put("pi_id", "'1'");
     // the lines need the database, so they have a test of their own
     params.put("subreport", compile("/empty-report.jrxml"));
 
-    assertPrinted("physicalInventory", rows(inventory), params);
+    return params;
   }
 
   @Test
@@ -147,8 +177,17 @@ public class ReportTemplatesTest {
 
   private void assertPrinted(String template, JRDataSource data, Map<String, Object> params)
       throws JRException, IOException {
-    String printed = describe(JasperFillManager.fillReport(
-        compile("/jasperTemplates/" + template + ".jrxml"), params, data));
+    assertPrinted(template, compile("/jasperTemplates/" + template + ".jrxml"), data, params);
+
+    // the same file, but still for JasperReports 6
+    byte[] old = getClass().getResourceAsStream("/jrxml6/" + template + ".jrxml").readAllBytes();
+    ((JRRewindableDataSource) data).moveFirst();
+    assertPrinted(template, ReportCompiler.compileReport(old), data, params);
+  }
+
+  private void assertPrinted(String template, JasperReport report, JRDataSource data,
+      Map<String, Object> params) throws JRException, IOException {
+    String printed = describe(JasperFillManager.fillReport(report, new HashMap<>(params), data));
 
     Path file = RECORDED.resolve(template + ".txt");
     if (Files.notExists(file)) {

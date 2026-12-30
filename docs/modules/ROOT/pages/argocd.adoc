@@ -1,0 +1,53 @@
+= Step 9c: Argo CD
+
+In the last step `kubectl apply` brought the change into the cluster. That works, but afterwards nobody can say what is running and who changed it.
+Now it is the other way round: Argo CD lives in the cluster and reads this repository. What is in Git, runs. What is not in Git, does not.
+
+It works like the thermostat of a heating. Nobody turns the heating on and off. One sets the temperature, and the thermostat compares and
+corrects, again and again.
+
+[source,bash]
+----
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts \
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+kubectl -n argocd rollout status deployment/argocd-server
+kubectl apply -f deploy/argocd/stockmanagement.yaml
+kubectl -n argocd get application stockmanagement
+----
+
+The version is written down on purpose. The address with `stable` in it gives another version every few weeks.
+
+== A new version
+
+. A push to `modernize` builds the image and names it after the commit.
+. When the build is green, one line in `deploy/kustomization.yaml` changes:
++
+[source,yaml]
+----
+newTag: "e6657de8"
+----
+. Within three minutes Argo CD sees the commit and replaces the pod.
+
+So a deployment is a commit. `git log deploy` is the list of all deployments, and `git revert` goes back to the last one.
+
+The build does not change the line itself. Then every push would go live, and here a person decides. For a test system the other way would be good.
+
+To see which version runs, `/stockmanagement` now shows the commit. Before, the field was there, but it always said `local`, because only
+Jenkins had filled it.
+
+== By hand does not work any more
+
+[source,bash]
+----
+kubectl -n openlmis scale deployment/stockmanagement --replicas=3
+----
+
+A moment later there is one pod again, because `selfHeal` is on. This is unusual at first, and it is the point: the cluster cannot drift away
+from Git without anyone knowing.
+
+== What is still not in Git
+
+The password of the database. It was made once with `kubectl create secret`, and Argo CD does not touch it, because it does not know it. In a real
+system it would come from a vault, for example with the External Secrets Operator. What must never happen is that it stands readable in this
+repository.

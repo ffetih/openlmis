@@ -34,6 +34,9 @@ jobs:
           cp ../openlmis-test-all.log build/ || true
       - name: Build the image and try it
         run: scripts/image.sh
+        env: # the address /stockmanagement shows them
+          BUILD_NUMBER: ${{ github.sha }}
+          GIT_BRANCH: ${{ github.ref_name }}
 
       - name: Keep the reports of a failed build
         if: failure()

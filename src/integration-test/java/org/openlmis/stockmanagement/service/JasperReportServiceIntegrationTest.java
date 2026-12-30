@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.util.ArrayDeque;
@@ -51,6 +52,8 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.JasperReportViewException;
+import org.openlmis.stockmanagement.repository.TemplateRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
@@ -88,6 +91,9 @@ public class JasperReportServiceIntegrationTest {
     }
   };
 
+  @Autowired
+  private TemplateRepository templateRepository;
+
   @InjectMocks
   private JasperReportService service;
 
@@ -103,6 +109,13 @@ public class JasperReportServiceIntegrationTest {
   public void setUp() throws IOException {
     MockitoAnnotations.openMocks(this);
     out = new ObjectOutputStream(bos);
+  }
+
+  @Test
+  public void shouldKeepSourceInDatabase() {
+    byte[] data = templateRepository.findByName("Print PI").getData();
+
+    assertTrue(new String(data, StandardCharsets.UTF_8).startsWith("<?xml"));
   }
 
   @Test

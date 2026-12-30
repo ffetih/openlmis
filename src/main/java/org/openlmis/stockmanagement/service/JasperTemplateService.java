@@ -15,27 +15,20 @@
 
 package org.openlmis.stockmanagement.service;
 
-import static java.io.File.createTempFile;
-import static org.apache.commons.io.FileUtils.writeByteArrayToFile;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_IO;
-import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_CREATION;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_EMPTY;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_INCORRECT_TYPE;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_INVALID;
 import static org.openlmis.stockmanagement.i18n.MessageKeys.ERROR_REPORTING_FILE_MISSING;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.ObjectOutputStream;
 import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperReport;
 import org.openlmis.stockmanagement.domain.JasperTemplate;
 import org.openlmis.stockmanagement.exception.ValidationMessageException;
 import org.openlmis.stockmanagement.repository.TemplateRepository;
+import org.openlmis.stockmanagement.service.report.ReportCompiler;
 import org.openlmis.stockmanagement.util.Message;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -66,21 +59,6 @@ public class JasperTemplateService {
   }
 
   /**
-   * Convert template from ".jasper" format in database to ".jrxml"(extension) format.
-   */
-  public File convertJasperToXml(JasperTemplate template) {
-    try (InputStream inputStream = new ByteArrayInputStream(template.getData());
-         ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-      JasperCompileManager.writeReportToXmlStream(inputStream, outputStream);
-      File xmlReport = createTempFile(template.getName(), ".jrxml");
-      writeByteArrayToFile(xmlReport, outputStream.toByteArray());
-      return xmlReport;
-    } catch (JRException | IOException ex) {
-      throw new ValidationMessageException(ex, ERROR_REPORTING_CREATION);
-    }
-  }
-
-  /**
    * Validate ".jrxml" report file. If it is valid, create template parameters.
    */
   private void validateFileAndSetData(JasperTemplate template, MultipartFile file) {
@@ -102,7 +80,7 @@ public class JasperTemplateService {
   }
 
   /**
-   * Save report file as ".jasper" in byte array in Template class.
+   * Keep the source of the report in the template. It is compiled here only to see if it is valid.
    * If report is not valid throw exception.
    *
    * @param template The template to insert parameters to
@@ -110,17 +88,15 @@ public class JasperTemplateService {
    */
   private void createTemplate(JasperTemplate template, InputStream inputStream) {
     try {
-      JasperReport report = JasperCompileManager.compileReport(inputStream);
+      byte[] source = inputStream.readAllBytes();
+      JasperReport report = ReportCompiler.compileReport(source);
 
       String reportType = report.getProperty("reportType");
       if (reportType != null) {
         template.setType(reportType);
       }
 
-      ByteArrayOutputStream bos = new ByteArrayOutputStream();
-      ObjectOutputStream out = new ObjectOutputStream(bos);
-      out.writeObject(report);
-      template.setData(bos.toByteArray());
+      template.setData(source);
     } catch (JRException ex) {
       throw new ValidationMessageException(ex,
           new Message(ERROR_REPORTING_FILE_INVALID, ex.getMessage()));

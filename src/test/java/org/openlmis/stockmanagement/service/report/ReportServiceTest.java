@@ -25,9 +25,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import net.sf.jasperreports.engine.JasperReport;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -53,7 +57,6 @@ public class ReportServiceTest {
   private static final String BASE_URL = "https://localhost";
   private static final String REPORT_URL = BASE_URL + "/api/reports/generate";
   private static final String TEMPLATE_NAME = "templateName";
-  private static final byte[] TEMPLATE_DATA = "templateData".getBytes();
   private static final byte[] REPORT_RESULT = "reportResult".getBytes();
 
   @Mock
@@ -76,10 +79,11 @@ public class ReportServiceTest {
   }
 
   @Test
-  public void shouldGenerateReportFromTemplate() {
+  public void shouldGenerateReportFromTemplate() throws IOException, ClassNotFoundException {
     JasperTemplate template = mock(JasperTemplate.class);
     when(template.getName()).thenReturn(TEMPLATE_NAME);
-    when(template.getData()).thenReturn(TEMPLATE_DATA);
+    when(template.getData()).thenReturn(
+        getClass().getResourceAsStream("/empty-report.jrxml").readAllBytes());
 
     Map<String, Object> params = new HashMap<>();
     params.put("param1", "value1");
@@ -105,7 +109,10 @@ public class ReportServiceTest {
 
     GenerateReportDto request = entityCaptor.getValue().getBody();
     assertThat(request.getName(), is(TEMPLATE_NAME));
-    assertThat(request.getTemplate(), is(TEMPLATE_DATA));
+    try (ObjectInputStream compiled =
+             new ObjectInputStream(new ByteArrayInputStream(request.getTemplate()))) {
+      assertThat(((JasperReport) compiled.readObject()).getName(), is("test"));
+    }
     assertThat(request.getParams(), is(params));
   }
 
