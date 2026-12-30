@@ -24,8 +24,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -51,6 +54,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 
 public class UserReferenceDataServiceTest extends BaseReferenceDataServiceTest<UserDto> {
 
@@ -112,6 +116,23 @@ public class UserReferenceDataServiceTest extends BaseReferenceDataServiceTest<U
     assertEquals(ETAG, serviceResponse.getETag());
     assertNull(serviceResponse.getBody());
     assertFalse(serviceResponse.isModified());
+  }
+
+  @Test
+  public void shouldGetPermissionStringsWithNewToken() {
+    when(stringArrayResponse.getHeaders()).thenReturn(new HttpHeaders());
+    when(stringArrayResponse.getStatusCode()).thenReturn(HttpStatus.OK);
+    doThrow(HttpClientErrorException.create(
+        HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
+        .doReturn(stringArrayResponse)
+        .when(restTemplate)
+        .exchange(any(String.class), any(HttpMethod.class), any(HttpEntity.class),
+            any(Class.class));
+
+    assertTrue(service.getPermissionStrings(userId, ETAG).isModified());
+
+    verify(authService).clearTokenCache();
+    verify(authService, times(2)).obtainAccessToken();
   }
 
   @Test

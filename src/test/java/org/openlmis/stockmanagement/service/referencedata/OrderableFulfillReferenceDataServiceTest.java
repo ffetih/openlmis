@@ -19,6 +19,9 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.net.URI;
@@ -36,10 +39,12 @@ import org.openlmis.stockmanagement.dto.referencedata.OrderableFulfillDto;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.openlmis.stockmanagement.testutils.OrderableFulfillDtoDataBuilder;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
@@ -87,5 +92,22 @@ public class OrderableFulfillReferenceDataServiceTest {
     Map<UUID, OrderableFulfillDto> result = service.findByIds(Collections.singletonList(id));
 
     assertEquals(result, map);
+  }
+
+  @Test
+  public void shouldRetryWithNewToken() {
+    doThrow(HttpClientErrorException.create(
+        HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
+        .doReturn(new ResponseEntity<>(new HashMap<>(), HttpStatus.OK))
+        .when(restTemplate)
+        .exchange(any(URI.class), eq(HttpMethod.GET), any(HttpEntity.class), eq(Map.class));
+
+    when(objectMapper.convertValue(any(Object.class), any(JavaType.class)))
+        .thenReturn(new HashMap<>());
+
+    service.findByIds(Collections.singletonList(id));
+
+    verify(authService).clearTokenCache();
+    verify(authService, times(2)).obtainAccessToken();
   }
 }

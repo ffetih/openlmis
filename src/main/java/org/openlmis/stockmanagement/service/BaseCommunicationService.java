@@ -180,10 +180,11 @@ public abstract class BaseCommunicationService<T> {
     logger.info("permissionStrings url: {}", url);
 
     try {
-      RequestHeaders headers = RequestHeaders.init().setIfNoneMatch(etag);
-      ResponseEntity<P[]> response = restTemplate.exchange(
-          url, HttpMethod.GET, RequestHelper.createEntity(null, addAuthHeader(headers)), type
-      );
+      ResponseEntity<P[]> response = runWithTokenRetry(() -> restTemplate.exchange(
+          url,
+          HttpMethod.GET,
+          RequestHelper.createEntity(null, createHeadersWithAuth().setIfNoneMatch(etag)),
+          type));
       logger.info("permissionStrings responseEntity: {}", response);
 
       if (response.getStatusCode() == HttpStatus.NOT_MODIFIED) {
@@ -281,11 +282,11 @@ public abstract class BaseCommunicationService<T> {
     TypeFactory factory = objectMapper.getTypeFactory();
     MapType mapType = factory.constructMapType(HashMap.class, keyType, valueType);
 
-    HttpEntity<Object> entity = createEntity();
     List<Map<K, V>> maps = new ArrayList<>();
 
     for (URI uri : RequestHelper.splitRequest(url, parameters, maxUrlLength)) {
-      ResponseEntity<Map> response = restTemplate.exchange(uri, HttpMethod.GET, entity, Map.class);
+      ResponseEntity<Map> response = runWithTokenRetry(
+          () -> restTemplate.exchange(uri, HttpMethod.GET, createEntity(), Map.class));
       Map<K, V> map = objectMapper.convertValue(response.getBody(), mapType);
       maps.add(map);
     }
@@ -364,12 +365,6 @@ public abstract class BaseCommunicationService<T> {
 
   private <E> HttpEntity<E> createEntity() {
     return RequestHelper.createEntity(createHeadersWithAuth());
-  }
-
-  private RequestHeaders addAuthHeader(RequestHeaders headers) {
-    return null == headers
-        ? RequestHeaders.init().setAuth(authService.obtainAccessToken())
-        : headers.setAuth(authService.obtainAccessToken());
   }
 
   private RequestHeaders createHeadersWithAuth() {

@@ -15,8 +15,10 @@
 
 package org.openlmis.stockmanagement.util;
 
+import java.time.Duration;
 import java.util.Map;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
 import tools.jackson.core.type.TypeReference;
@@ -34,6 +36,10 @@ public final class RestTemplates {
       .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
       .disable(MapperFeature.DEFAULT_VIEW_INCLUSION)
       .build();
+
+  // a call without an end keeps a thread, and often a connection to the database too
+  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+  private static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
 
   private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
 
@@ -53,12 +59,20 @@ public final class RestTemplates {
   }
 
   /**
-   * Creates a client that reads and writes JSON in the way of Jackson 2.
+   * Creates a client that reads and writes JSON in the way of Jackson 2, and does not wait forever.
    *
    * @return a new client
    */
   public static RestTemplate create() {
-    RestTemplate restTemplate = new RestTemplate();
+    return create(CONNECT_TIMEOUT, READ_TIMEOUT);
+  }
+
+  static RestTemplate create(Duration connectTimeout, Duration readTimeout) {
+    SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+    requestFactory.setConnectTimeout(connectTimeout);
+    requestFactory.setReadTimeout(readTimeout);
+
+    RestTemplate restTemplate = new RestTemplate(requestFactory);
     restTemplate.getMessageConverters().replaceAll(converter ->
         converter instanceof JacksonJsonHttpMessageConverter
             ? new JacksonJsonHttpMessageConverter(MAPPER) : converter);

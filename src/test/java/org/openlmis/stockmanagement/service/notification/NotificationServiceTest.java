@@ -22,6 +22,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.openlmis.stockmanagement.service.notification.NotificationChannelDto.EMAIL;
@@ -41,7 +42,9 @@ import org.openlmis.stockmanagement.dto.referencedata.UserDto;
 import org.openlmis.stockmanagement.service.AuthService;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -97,6 +100,19 @@ public class NotificationServiceTest {
         .thenThrow(new ResourceAccessException("Connection refused"));
 
     assertFalse(notificationService.notify(mock(UserDto.class), MAIL_SUBJECT, MAIL_CONTENT));
+  }
+
+  @Test
+  public void shouldRetryWithNewToken() {
+    when(restTemplate.postForObject(any(URI.class), any(), eq(Object.class)))
+        .thenThrow(HttpClientErrorException.create(
+            HttpStatus.UNAUTHORIZED, "", new HttpHeaders(), new byte[0], null))
+        .thenReturn(null);
+
+    assertTrue(notificationService.notify(mock(UserDto.class), MAIL_SUBJECT, MAIL_CONTENT));
+
+    verify(authService).clearTokenCache();
+    verify(authService, times(2)).obtainAccessToken();
   }
 
   private NotificationDto getNotificationRequest(UserDto user) {

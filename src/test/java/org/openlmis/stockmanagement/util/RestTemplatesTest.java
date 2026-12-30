@@ -16,13 +16,19 @@
 package org.openlmis.stockmanagement.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
+import java.time.Duration;
 import org.junit.Test;
 import org.openlmis.stockmanagement.dto.referencedata.LotDto;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 public class RestTemplatesTest {
@@ -46,5 +52,20 @@ public class RestTemplatesTest {
     assertThat(RestTemplates.create().getMessageConverters())
         .noneMatch(converter ->
             converter.getSupportedMediaTypes().contains(MediaType.APPLICATION_XML));
+  }
+
+  @Test(timeout = 10_000)
+  public void shouldNotWaitForever() throws Exception {
+    Duration timeout = Duration.ofMillis(200);
+    RestTemplate restTemplate = RestTemplates.create(timeout, timeout);
+
+    // it takes the connection, and never answers
+    try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+      String url = "http://127.0.0.1:" + server.getLocalPort();
+
+      assertThatThrownBy(() -> restTemplate.getForObject(url, String.class))
+          .isInstanceOf(ResourceAccessException.class)
+          .hasCauseInstanceOf(SocketTimeoutException.class);
+    }
   }
 }

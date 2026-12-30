@@ -34,6 +34,7 @@ import org.springframework.web.client.RestOperations;
 @Service
 public class AuthService {
   public static final String ACCESS_TOKEN = "access_token";
+  public static final String TOKEN_CACHE = "token";
 
   @Value("${auth.server.clientId}")
   private String clientId;
@@ -51,7 +52,7 @@ public class AuthService {
    *
    * @return token.
    */
-  @Cacheable("token")
+  @Cacheable(cacheNames = AuthService.TOKEN_CACHE, sync = true)
   public String obtainAccessToken() {
     String plainCreds = clientId + ":" + clientSecret;
     String base64Creds = Base64.getEncoder().encodeToString(plainCreds.getBytes());
@@ -72,7 +73,7 @@ public class AuthService {
     return ((Map<String, String>) response.getBody()).get(ACCESS_TOKEN);
   }
 
-  @CacheEvict(cacheNames = "token", allEntries = true)
+  @CacheEvict(cacheNames = AuthService.TOKEN_CACHE, allEntries = true)
   public void clearTokenCache() {
     // Intentionally blank
   }

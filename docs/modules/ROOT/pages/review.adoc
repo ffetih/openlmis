@@ -12,8 +12,8 @@ After step 11 the code was read once more from the beginning. Most of this is ol
 | `xlsx` is sent with the type of a PDF, and so is `XLS` | the right type | done
 | One failed connection stops the emails to everybody else | catch it for each receiver | done
 | Checkstyle does not see a static import of the helpers of Spring | a prefix in the rule | done
-| Calls to other services wait forever | timeouts, with `RestClient` | planned
-| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | planned
+| Calls to other services wait forever | timeouts: 5 seconds to connect, 60 to answer | done
+| Every call asks for a new token: `@Cacheable` does nothing without `@EnableCaching` | first try again after a 401, then the cache | done
 | The email about a stockout can leave before the commit | after the commit | planned
 | A stock event keeps its connection to the database while it calls other services | ask them before the transaction | planned
 | One call for each lot and each facility | one call for all | planned
@@ -48,3 +48,24 @@ cannot look like another one.
 
 *A static import is another import.* The rule `IllegalImport` of xref:libraries.adoc[step 11] compared the whole name, and `CollectionUtils.isEmpty` is
 not `CollectionUtils`. As a prefix it finds both.
+
+== Calls to other services
+
+*A call without an end.* `RestTemplate` has no timeout. When another service takes the connection and says nothing, the thread waits forever, and with it
+often a connection to the database. A few of those, and this service does not answer either. Now it waits 5 seconds for a connection and 60 for an
+answer. The test has a server that accepts everything and never replies.
+
+*A cache that was never there.* `AuthService` had `@Cacheable` for the token, and nobody had written `@EnableCaching`. Spring says nothing about that. So
+every call to another service was two calls, the first one for a new token.
+
+----
+before:  token, lots,  token, orderables,  token, facility
+now:     token, lots,         orderables,         facility
+----
+
+*The order mattered.* A token expires. With a cache the old one is still used, and the answer is 401. The code for that existed, but three places did not
+use it: the permissions of a user, what can be fulfilled by what, and the emails. They had worked only because there was no cache. So first those three
+learned to ask for a new token and try once more, and then the cache was switched on.
+
+`RestTemplate` itself stays for now. `RestClient` would do the same work, and nearly all tests of these classes imitate `RestTemplate`. It has to change
+with Spring 8.
