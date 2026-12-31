@@ -14,7 +14,7 @@ images:
   - name: ghcr.io/ffetih/openlmis-postgres
     newTag: "18-a5a51850"
   - name: ghcr.io/ffetih/openlmis-stockmanagement
-    newTag: "a5a51850"
+    newTag: "fc2dd07b"
 
 # the name of a generated ConfigMap ends with a hash, so a change starts the pods again
 configMapGenerator:
