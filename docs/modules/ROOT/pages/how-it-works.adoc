@@ -1,0 +1,31 @@
+= How it works
+
+Three pictures: who talks to whom, what happens to one request, and how a change gets into the cluster.
+
+== The service and its neighbours
+
+image::services.svg[A client calls stockmanagement over HTTP. It asks auth and referencedata, sends emails with notification, and has its own schema in PostgreSQL]
+
+OpenLMIS is a group of services, and this is one of them. It knows how much stock is where. It does not know who the user is, or what a product is
+called. For that it asks its neighbours, with xref:rest-client.adoc[one client for all calls].
+
+There is no message broker between them. Every question is an HTTP call, and the answer comes before the work goes on.
+
+== The way of a stock event
+
+A stock event changes the stock: something was received, issued, lost or counted. It is the only way to change a stock card.
+
+image::stock-event.svg[The token is checked. In one transaction: the rights, the lock, the lots, the data, the validation, saving and the commit. After that the answer and the email]
+
+* *The lock:* two events for the same facility and program never run at the same time. Otherwise both could read 10 and both could take 8.
+* *One transaction:* the event and the stock cards are saved together, or not at all.
+* *The email comes last:* it leaves only when the data is saved, see xref:review.adoc[What a review found].
+
+The two calls while the lock is held are the weak place. If reference data is slow, the next event waits. Why this is not changed yet is in
+xref:open-points.adoc[Open points].
+
+== From a commit to the cluster
+
+image::from-commit-to-cluster.svg[A push starts GitHub Actions, which puts an image into the registry. A second commit changes the tag in the folder deploy. Argo CD reads it and changes the cluster]
+
+Nobody runs `kubectl apply` for a new version. The tag in Git is the version in the cluster, and xref:argocd.adoc[Argo CD] makes it true.

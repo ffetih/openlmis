@@ -9,6 +9,7 @@ This site is the history of that work: for every step what changed, why, and wha
 
 *Start here:*
 
+* xref:how-it-works.adoc[How it works]: three pictures
 * xref:dependencies.adoc[Clean dependencies]: seven rules, each with the mistake that led to it
 * xref:versions.adoc[Before and after]: every version, taken from Gradle
 * xref:review.adoc[What a review found]: bugs that no upgrade shows, and that all tests had missed

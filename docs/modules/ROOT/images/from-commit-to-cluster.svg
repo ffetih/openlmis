@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" role="img" font-family="Roboto,Segoe UI,Helvetica,Arial,sans-serif"><title>From a commit to the cluster</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#52606d"/></marker></defs>
+<rect width="860" height="420" fill="#fff"/>
+<rect x="20" y="30" width="190" height="76" rx="6" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="115.0" y="64.0" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">git push</text>
+<text x="115.0" y="84.0" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">branch modernize</text>
+<rect x="335" y="30" width="190" height="76" rx="6" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="430.0" y="54.5" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">GitHub Actions</text>
+<text x="430.0" y="74.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">all tests,</text>
+<text x="430.0" y="93.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">then the image</text>
+<rect x="650" y="30" width="190" height="76" rx="6" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="745.0" y="54.5" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">ghcr.io</text>
+<text x="745.0" y="74.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">image with the</text>
+<text x="745.0" y="93.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">commit as its tag</text>
+<path d="M210 68H333" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M525 68H648" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="20" y="190" width="190" height="76" rx="6" fill="#e8f1fb" stroke="#1565c0" stroke-width="1.5"/>
+<text x="115.0" y="214.5" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">deploy/</text>
+<text x="115.0" y="234.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">the new tag,</text>
+<text x="115.0" y="253.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">one more commit</text>
+<rect x="335" y="190" width="190" height="76" rx="6" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="430.0" y="214.5" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">Argo CD</text>
+<text x="430.0" y="234.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">compares Git</text>
+<text x="430.0" y="253.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">with the cluster</text>
+<rect x="650" y="190" width="190" height="76" rx="6" fill="#fff" stroke="#7b8794" stroke-width="1.5"/>
+<text x="745.0" y="214.5" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">Kubernetes</text>
+<text x="745.0" y="234.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">service and</text>
+<text x="745.0" y="253.5" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">PostgreSQL 18</text>
+<path d="M115 106V188" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="127" y="152" font-size="14" fill="#52606d" text-anchor="start" font-weight="400">when the build is green</text>
+<path d="M335 228H212" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="273" y="218" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">reads</text>
+<path d="M525 228H648" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="587" y="218" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">changes</text>
+<path d="M745 190V108" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="733" y="152" font-size="14" fill="#52606d" text-anchor="end" font-weight="400">pulls the image</text>
+<rect x="20" y="340" width="820" height="56" rx="6" fill="#fdf3e1" stroke="#b45309" stroke-width="1.5"/>
+<text x="430.0" y="364.0" font-size="16" fill="#1f2933" text-anchor="middle" font-weight="600">Changed by hand in the cluster? Argo CD changes it back.</text>
+<text x="430.0" y="384.0" font-size="14" fill="#52606d" text-anchor="middle" font-weight="400">The way back is git revert.</text>
+</svg>

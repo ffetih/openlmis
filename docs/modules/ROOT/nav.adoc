@@ -1,4 +1,5 @@
 * xref:index.adoc[Overview]
+* xref:how-it-works.adoc[How it works]
 * xref:dependencies.adoc[Clean dependencies]
 * xref:review.adoc[What a review found]
 * xref:versions.adoc[Before and after]
